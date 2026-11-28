@@ -105,6 +105,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             listensOnceOpen = false
             drawingAhead?.cancel()
             drawingAhead = nil
+            thumbnails = [:]
             CarPlayArtwork.forget()
         }
     }
@@ -218,7 +219,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             // A card made from a thumbnail takes the shape of its picture, which fills it: a wide
             // picture makes a card nearly twice as wide as one with a square picture set inside.
             if #available(iOS 26.4, *) {
-                return CPListImageRowItemCardElement(thumbnail: CPThumbnailImage(image: CarPlayArtwork.startCard(start, look: look)),
+                return CPListImageRowItemCardElement(thumbnail: thumbnail("start \(start) \(look.rawValue)") { CarPlayArtwork.startCard(start, look: look) },
                                                      title: Self.title(start), subtitle: Self.subtitle(start), tintColor: nil)
             }
             return CPListImageRowItemCardElement(image: CarPlayArtwork.startCard(start, look: look, wide: false), showsImageFullHeight: false,
@@ -635,14 +636,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     /// The server's bots as the tab shows them, read again first. Not private, for the tests.
     func botRows() async -> [any CPListTemplateItem] {
-        await freshRoster().map { botRows($0).rows } ?? []
+        await freshRoster().flatMap(botCards).map(botRows) ?? []
     }
 
     /// The Bots tab brought up to date with these bots, unless it shows them as they are already.
+    /// The cards are made only then: CarPlay scales a card's picture and hashes its pixels as it
+    /// is made, some 45 ms a card on the simulator, and the whole tab was made twice at every
+    /// look, once to compare and once more to watch, so four times over at a press or a tab
+    /// opened (11-25: a third of a 1.4-second stall at a press on a bot's card in the car).
     private func showBots(_ roster: BotRoster?, in list: CPListTemplate) {
-        let (rows, shown) = roster.map(botRows) ?? ([], [])
+        let cards = roster.flatMap(botCards)
+        let shown = cards?.shown ?? []
         armBotsObservation()
-        guard shown != botsShown || rows.isEmpty != list.sections.isEmpty || botsShown.isEmpty else { return }
+        guard shown != botsShown || shown.isEmpty != list.sections.isEmpty || botsShown.isEmpty else { return }
+        let rows = cards.map(botRows) ?? []
         botsShown = shown
         list.emptyViewTitleVariants = rows.isEmpty ? [String(localized: "No bots yet")] : []
         list.emptyViewSubtitleVariants = rows.isEmpty ? [String(localized: "Make one in Redde on your iPhone")] : []
@@ -651,12 +658,24 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         drawAhead()
     }
 
-    /// The bots as rows of cards, in the look Settings → Appearance → CarPlay bot cards names,
-    /// each face in its bot's mood; and what the cards say, to tell whether anything changed.
-    /// Above them, whose chat is open, as the Ask tab says which conversation it carries on.
-    private func botRows(_ roster: BotRoster) -> (rows: [any CPListTemplateItem], shown: [String]) {
+    /// What the Bots tab's cards are made from, worked out without making them: what is watched
+    /// for changes (`armBotsObservation`), and what the cards say, to tell whether anything changed.
+    private struct BotCards {
+        struct Card { let bot: HermesBot, name: String, face: BotFace, mood: CarPlayArtwork.BotMood, detail: String, key: String }
+        let all: [HermesBot], faces: [String: BotFace], look: CarPlayBotLook
+        let cards: [Card]
+        /// The bots past those with a card of their own, behind an All Bots card, and the faces on it.
+        let rest: [HermesBot], others: [(face: BotFace, name: String)], othersKey: String
+        /// Whose chat is open.
+        let open: String?
+        let shown: [String]
+    }
+
+    /// The bots as the Bots tab shows them, in the look Settings → Appearance → CarPlay bot cards
+    /// names, each face in its bot's mood; nil for none.
+    private func botCards(_ roster: BotRoster) -> BotCards? {
         let all = roster.listed(in: settings.botOrderHere)
-        guard !all.isEmpty else { return ([], []) }
+        guard !all.isEmpty else { return nil }
         let faces = roster.faces
         let look = settings.carPlayBots
         // One row of cards, never more. Two rows sent CarPlay's own process round its layout
@@ -667,40 +686,51 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // its last card opens them all as a plain list, whose rows are as tall at any width.
         let perRow = look == .wide ? 3 : 4
         let listed = all.count > perRow ? Array(all.prefix(perRow - 1)) : all
-        let rest = all.dropFirst(listed.count)
-        var shown: [String] = []
-        var cards = listed.map { bot in
+        let rest = Array(all.dropFirst(listed.count))
+        let cards = listed.map { bot in
             let name = bot.label(mainName: botsMainName)
             let face = faces[bot.name] ?? BotFace(seed: bot.name)
             let mood = botMood(bot)
-            let detail = botDetail(bot, mood)
-            let picture = CarPlayArtwork.botCard(face, named: name, mood: mood, look: look)
-            shown.append("\(bot.name)|\(name)|\(detail)|" + CarPlayArtwork.botCardKey(face, named: name, mood: mood, look: look))
-            if #available(iOS 26.4, *) {
-                let card = CPListImageRowItemCardElement(thumbnail: CPThumbnailImage(image: picture), title: name, subtitle: detail, tintColor: nil)
-                card.accessibilityLabel = String(localized: "\(name), \(botDetail(bot, mood, spoken: true))",
-                                                 comment: "CarPlay, VoiceOver: a bot's card, its name and what it is doing")
-                return card
-            }
-            return CPListImageRowItemCardElement(image: picture, showsImageFullHeight: false, title: name, subtitle: detail, tintColor: nil)
+            return BotCards.Card(bot: bot, name: name, face: face, mood: mood, detail: botDetail(bot, mood),
+                                 key: CarPlayArtwork.botCardKey(face, named: name, mood: mood, look: look))
         }
-        if !rest.isEmpty {
-            let others = rest.prefix(4).map { (face: faces[$0.name] ?? BotFace(seed: $0.name), name: $0.label(mainName: botsMainName)) }
-            let picture = CarPlayArtwork.allBotsCard(others, look: look)
-            let title = String(localized: "All Bots", comment: "CarPlay: the card and list with every bot, when more than fit on the Bots tab")
-            shown.append("all|\(rest.map(\.name).joined(separator: ","))|" + CarPlayArtwork.allBotsCardKey(others, look: look))
-            if #available(iOS 26.4, *) {
-                cards.append(CPListImageRowItemCardElement(thumbnail: CPThumbnailImage(image: picture), title: title, subtitle: nil, tintColor: nil))
-            } else {
-                cards.append(CPListImageRowItemCardElement(image: picture, showsImageFullHeight: false, title: title, subtitle: nil, tintColor: nil))
-            }
-        }
+        var shown = cards.map { "\($0.bot.name)|\($0.name)|\($0.detail)|\($0.key)" }
+        let others = rest.prefix(4).map { (face: faces[$0.name] ?? BotFace(seed: $0.name), name: $0.label(mainName: botsMainName)) }
+        let othersKey = rest.isEmpty ? "" : CarPlayArtwork.allBotsCardKey(others, look: look)
+        if !rest.isEmpty { shown.append("all|\(rest.map(\.name).joined(separator: ","))|" + othersKey) }
         let open = conversation?.bot.flatMap { open in all.first { $0.name == open.profile } }?.label(mainName: botsMainName)
         shown.append("open|\(open ?? "")")
-        let row = CPListImageRowItem(text: open.map { String(localized: "Now with \($0)", comment: "CarPlay: the bot whose chat is open") },
+        return BotCards(all: all, faces: faces, look: look, cards: cards, rest: rest, others: others, othersKey: othersKey, open: open, shown: shown)
+    }
+
+    /// The bots as a row of cards; above them, whose chat is open, as the Ask tab says which
+    /// conversation it carries on.
+    private func botRows(_ plan: BotCards) -> [any CPListTemplateItem] {
+        let look = plan.look
+        var cards: [CPListImageRowItemCardElement] = plan.cards.map { card in
+            let picture = { CarPlayArtwork.botCard(card.face, named: card.name, mood: card.mood, look: look) }
+            if #available(iOS 26.4, *) {
+                let element = CPListImageRowItemCardElement(thumbnail: thumbnail(card.key, picture), title: card.name, subtitle: card.detail, tintColor: nil)
+                element.accessibilityLabel = String(localized: "\(card.name), \(botDetail(card.bot, card.mood, spoken: true))",
+                                                    comment: "CarPlay, VoiceOver: a bot's card, its name and what it is doing")
+                return element
+            }
+            return CPListImageRowItemCardElement(image: picture(), showsImageFullHeight: false, title: card.name, subtitle: card.detail, tintColor: nil)
+        }
+        if !plan.rest.isEmpty {
+            let picture = { CarPlayArtwork.allBotsCard(plan.others, look: look) }
+            let title = String(localized: "All Bots", comment: "CarPlay: the card and list with every bot, when more than fit on the Bots tab")
+            if #available(iOS 26.4, *) {
+                cards.append(CPListImageRowItemCardElement(thumbnail: thumbnail("all " + plan.othersKey, picture), title: title, subtitle: nil, tintColor: nil))
+            } else {
+                cards.append(CPListImageRowItemCardElement(image: picture(), showsImageFullHeight: false, title: title, subtitle: nil, tintColor: nil))
+            }
+        }
+        let row = CPListImageRowItem(text: plan.open.map { String(localized: "Now with \($0)", comment: "CarPlay: the bot whose chat is open") },
                                      cardElements: cards, allowsMultipleLines: false)
         // The card spins until the completion is called: here, until the voice card is on its way
         // up, or the list of all the bots is.
+        let listed = plan.cards.map(\.bot), rest = plan.rest, all = plan.all, faces = plan.faces
         row.listImageRowHandler = { [weak self] _, index, completion in
             Task { @MainActor in
                 if listed.indices.contains(index) {
@@ -711,8 +741,24 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 completion()
             }
         }
-        return ([row], shown)
+        return [row]
     }
+
+    /// A card's picture as CarPlay takes it, kept by what it was drawn from (its key): a card made
+    /// again with it costs CarPlay some 28 ms on the simulator, against 46 with a new one (the
+    /// card converts the picture again either way). Let go with the car.
+    @available(iOS 26.4, *)
+    private func thumbnail(_ key: String, _ picture: () -> UIImage) -> CPThumbnailImage {
+        if let kept = thumbnails[key] as? CPThumbnailImage { return kept }
+        // Every look, mood and theme of a few bots is a few dozen; past that, the ones of earlier
+        // drives' themes and bots go.
+        if thumbnails.count >= Self.thumbnailsKept { thumbnails.removeAll() }
+        let made = CPThumbnailImage(image: picture())
+        thumbnails[key] = made
+        return made
+    }
+    private var thumbnails: [String: NSObject] = [:]
+    private static let thumbnailsKept = 64
 
     /// Every bot as a plain row, its face beside its name, for when more bots than a row of cards
     /// holds: pressed, Redde talks to it, as a card does.
@@ -829,7 +875,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let armed = botsArmed
         withObservationTracking {
             _ = settings.carPlayBots
-            if let roster = cachedRoster() { _ = botRows(roster) }
+            if let roster = cachedRoster() { _ = botCards(roster) }
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self, armed == self.botsArmed, let list = self.botsTab else { return }
@@ -845,13 +891,16 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// between pressing the bot button and it switching to the listening/speaking screen").
     /// Returns once the card is on its way up; the chat opens on.
     private func talk(to bot: HermesBot) async {
-        guard conversation != nil, session != nil else { return }
+        // Another card pressed while the first one's pictures are drawn: the first one's card comes.
+        guard conversation != nil, session != nil, !cardWaits else { return }
         stopVoice()
         note("pressed \(bot.name)")
         // Another server's bot (the car is on a bridge): to its server first.
         if let away = awayServer { switchServer(to: away.id) }
         guard let conversation, let session else { return }
+        let profile = bot.name == "default" ? nil : bot.name
         guard conversation.bot?.profile != bot.name else {
+            await drawCard(faced: profile)
             reloadChats()
             reloadBots()
             listenAsSet()
@@ -866,7 +915,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // The request goes out first: making the card and handing it to the car hold the phone a
         // third of a second.
         await Task.yield()
-        showVoiceCard(faced: bot.name == "default" ? nil : bot.name)
+        await drawCard(faced: profile)
+        showVoiceCard(faced: profile)
         Task { [weak self] in
             let opened = await opening.result
             guard let self else { return }
@@ -911,7 +961,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private static let botsDrawnAhead = 5
 
     private func drawAhead() {
-        guard controller != nil else { return }
+        guard controller != nil, !cardWaits else { return }
         drawingAhead?.cancel()
         let look = settings.carPlayVoice, scale = pictureScale()
         var faces: [String?] = [facedBot]
@@ -932,6 +982,25 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
+    /// The voice card's pictures in a bot's face, drawn now if they aren't drawn ahead yet: a
+    /// picture at a time, the phone let go between them, and the card put up once they are (the
+    /// card spins on the car meanwhile). Made with the card, they held the phone and the car in
+    /// one go, a second or more for a face (11-25: 1.4 s at a press on a bot's card, with the
+    /// handing over and the tab made again). Nothing to draw, nothing waits.
+    private func drawCard(faced profile: String?) async {
+        drawingAhead?.cancel()
+        cardWaits = true
+        let started = Date.now
+        let drawn = await CarPlayArtwork.drawVoiceAhead(look: settings.carPlayVoice, face: face(of: profile), movingAt: pictureScale())
+        cardWaits = false
+        if drawn > 0 { note(String(format: "drew %d pictures for the card in %.1f s", drawn, Date.now.timeIntervalSince(started))) }
+        // The other faces from where they got to, once the card is handed over.
+        drawAhead()
+    }
+
+    /// A press's card is waiting for its pictures (`drawCard`). Not private, for the tests.
+    private(set) var cardWaits = false
+
     // MARK: - Voice card
 
     /// CPVoiceControlTemplate is a modal template: present and dismiss it, never push it.
@@ -946,6 +1015,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard voiceCard == nil else { return }
         note("card up")
         barShown = nil
+        stateResend.newCard()
         cardFace = profile
         present(voiceTemplate(faced: profile)) { [weak self] in self?.phaseChanged() }
     }
@@ -963,6 +1033,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard voiceCard != nil, facedBot != cardFace else { return }
         note("card again for \(facedBot ?? "Redde")")
         barShown = nil
+        stateResend.newCard()
         cardFace = facedBot
         present(voiceTemplate(faced: facedBot), animated: false) { [weak self] in self?.phaseChanged() }
     }
@@ -1049,7 +1120,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// The face of whoever Redde is being: the bot whose chat it is (his ask 2026-10-22, "like on
     /// the phone"), else Redde's own (nil).
     private func face(of profile: String?) -> BotFace? {
-        profile.flatMap { BotDirectory.shared.roster?.faces[$0] }
+        profile.flatMap { bots.roster?.faces[$0] }
     }
 
     private func voiceTemplate(moving: Bool = !UIAccessibility.isReduceMotionEnabled, faced profile: String?) -> CPVoiceControlTemplate {
@@ -1326,6 +1397,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private var heardCheck: Task<Void, Never>?
+    /// The card's state said again once it has settled (GitHub issue 87).
+    private let stateResend = CardStateResend()
 
     private func phaseChanged() {
         guard let session else { return }
@@ -1347,6 +1420,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                          opening: listensOnceOpen) {
         case .showing(let state):
             voiceCard.activateVoiceControlState(withIdentifier: state.rawValue)
+            stateResend.changed(to: state.rawValue) { [weak self, weak voiceCard] state in
+                guard let self, let voiceCard, self.voiceCard === voiceCard else { return }
+                voiceCard.activateVoiceControlState(withIdentifier: state)
+            }
             // The bar only when its buttons change: Listening, Thinking and Speaking share one.
             let buttons = Self.barButtons(for: state)
             if barShown != buttons.leading + buttons.trailing {
@@ -1390,5 +1467,42 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         } else {
             show()
         }
+    }
+}
+
+/// Says the voice card's state once more when it has stopped changing. CarPlay ignores a state
+/// change that comes too soon after another ("the template will ignore voice control state changes
+/// that occur too rapidly or frequently", CPVoiceControlTemplate.h), and one made before the card
+/// is up. A bot's card goes up on Thinking and turns to Listening as soon as the bot's chat is
+/// open, often well under a second later: that change could be dropped, nothing said it again,
+/// and the card stayed on "Thinking…" while the person talked (GitHub issue 87).
+@MainActor
+final class CardStateResend {
+    /// Past CarPlay's rate limit (it isn't documented); at worst the card is that much late.
+    static let settle: Duration = .milliseconds(1500)
+
+    private let after: Duration
+    private var last: String?
+    private var pending: Task<Void, Never>?
+
+    init(after: Duration = settle) { self.after = after }
+
+    /// The card was told `state`: once `after` passes with no other change, `send` says it again.
+    /// The same state said again (a mute, the sound reaching the car) schedules nothing new.
+    func changed(to state: String, send: @escaping @MainActor (String) -> Void) {
+        guard state != last else { return }
+        last = state
+        pending?.cancel()
+        pending = Task { [after] in
+            try? await Task.sleep(for: after)
+            guard !Task.isCancelled else { return }
+            send(state)
+        }
+    }
+
+    /// A card of its own was put up: its first state is a change, whatever the last card showed.
+    func newCard() {
+        last = nil
+        pending?.cancel()
     }
 }

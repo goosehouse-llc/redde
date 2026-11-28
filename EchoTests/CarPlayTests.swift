@@ -657,6 +657,89 @@ struct CarPlayTests {
         return shownBots(tabs).first?.thumbnail?.image.pngData()
     }
 
+    /// The Bots tab is made again only when a card changed, and a card that didn't keeps the
+    /// thumbnail CarPlay already took: making one, CarPlay scales its picture and hashes the
+    /// pixels (11-25: a press on a bot's card in the car held the phone 1.4 seconds, a third of it
+    /// the tab made twice over, every card again).
+    @Test func cardsThatDidNotChangeAreNotMadeAgain() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        let earlier = Date.now.addingTimeInterval(-600)
+        let (h, directory) = botsHarness([HermesBot(name: "scout", chatID: "s-scout", lastActive: earlier),
+                                          HermesBot(name: "quill", chatID: "s-quill", lastActive: earlier)])
+        let tabs = h.delegate.rootTemplate()
+        let list = try #require(tabs.templates.last as? CPListTemplate)
+        h.delegate.tabBarTemplate(tabs, didSelect: list)
+        try await waitUntil("the cards") { shownBots(tabs).count == 2 }
+        let row = try #require(list.sections.first?.items.first as? CPListImageRowItem)
+        func thumbnail(_ name: String) -> CPThumbnailImage? { shownBots(tabs).first { $0.title == name }?.thumbnail }
+        let scout = try #require(thumbnail("scout")), quill = try #require(thumbnail("quill"))
+
+        // The bots read again, just as they were: the tab stays as it is.
+        directory.set(BotRoster(bots: [HermesBot(name: "scout", chatID: "s-scout", lastActive: earlier),
+                                       HermesBot(name: "quill", chatID: "s-quill", lastActive: earlier)]), key: h.settings.connectionKey)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(list.sections.first?.items.first === row, "nothing changed, nothing made again")
+
+        // One starts work: its card is new, the other keeps its thumbnail.
+        directory.set(BotRoster(bots: [HermesBot(name: "scout", chatID: "s-scout", lastActive: .now, workerActive: .now),
+                                       HermesBot(name: "quill", chatID: "s-quill", lastActive: earlier)]), key: h.settings.connectionKey)
+        try await waitUntil("working") { shownBots(tabs).first { $0.title == "scout" }?.subtitle == "Working" }
+        #expect(thumbnail("scout") !== scout)
+        #expect(thumbnail("quill") === quill, "CarPlay's thumbnail kept for the card that didn't change")
+    }
+
+    /// Issue 87: CarPlay drops a state change that comes too soon after another, so the card's state
+    /// is said once more when it has settled: the last one only, once, and not for a state said again.
+    @Test func theCardsStateIsSaidAgainOnceItSettles() async throws {
+        let resend = CardStateResend(after: .milliseconds(80))
+        var said: [String] = []
+        let send: @MainActor (String) -> Void = { said.append($0) }
+        resend.changed(to: "thinking", send: send)
+        resend.changed(to: "listening", send: send)   // well inside the car's limit: the one it could drop
+        resend.changed(to: "listening", send: send)   // the same again (a mute, the sound reaching the car)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(said == ["listening"])
+        resend.changed(to: "listening", send: send)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(said == ["listening"], "nothing changed: nothing said again")
+        resend.newCard()
+        resend.changed(to: "listening", send: send)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(said == ["listening", "listening"], "a new card's first state is said again too")
+        resend.changed(to: "speaking", send: send)
+        resend.newCard()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(said.count == 2, "a card put up again drops the last one's resend")
+    }
+
+    /// A press on a bot whose face isn't drawn yet waits for its card's pictures with the phone
+    /// let go, drawn a picture at a time, and the card is made from them; a second press meanwhile
+    /// is let go (11-25: drawn with the card, in one go, they held the phone a second or more).
+    @Test func aPressDrawsItsCardsPicturesWithoutHoldingThePhone() async throws {
+        // A face nothing has drawn in this run.
+        var face = BotFace(seed: UUID().uuidString)
+        while CarPlayArtwork.hasVoicePicture(.listening, look: .redde, face: face, movingAt: 2) { face = BotFace(seed: UUID().uuidString) }
+        var probe = HermesBot(name: "probe", chatID: "s-probe")
+        probe.face = face
+        let (h, _) = botsHarness([HermesBot(name: "default", isDefault: true), probe])
+        h.settings.carPlayVoice = .redde
+        let opened = Opened()
+        h.delegate.openBot = { opened.bots.append($0.name) }
+        let shown = try #require(h.delegate.bots.roster?.faces["probe"])
+        let row = try #require(await h.delegate.botRows().first as? CPListImageRowItem)
+
+        let pressed = Task { try await press(card: 1, in: row) }
+        // Seen only if the phone is let go while the pictures are drawn.
+        try await waitUntil("the card waiting on its pictures") { h.delegate.cardWaits }
+        try await press(card: 1, in: row)
+        try await pressed.value
+        #expect(!h.delegate.cardWaits)
+        #expect(opened.bots == ["probe"], "the second press was let go")
+        for state in CarPlayArtwork.VoiceState.allCases {
+            #expect(CarPlayArtwork.hasVoicePicture(state, look: .redde, face: shown, movingAt: 2), "\(state)")
+        }
+    }
+
     /// The tab picked last is the one the car opens on next time (asked 2026-10-22: "make the tab
     /// selected sticky"), and Ask when that tab has gone.
     @Test func theCarOpensOnTheTabLeftLastTime() async throws {
