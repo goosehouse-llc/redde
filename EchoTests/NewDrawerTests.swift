@@ -110,4 +110,19 @@ struct NewDrawerTests {
         #expect(DrawerTone(Theme.paper.resolved(with: nil)).design == .serif)
         #expect(DrawerTone(Theme.standard.resolved(with: nil)).design == .rounded)
     }
+
+    /// The ideas line under what waits (2026-11-28): a face per agent, in the order their ideas
+    /// came, three at most, and the first idea by whose it is.
+    @Test func theIdeasLineNamesTheFirstIdeaAndEachAgentOnce() {
+        func idea(_ n: Int, _ profile: String, _ agent: String) -> AgentIdea {
+            AgentIdea(id: "i/\(n)", profile: profile, agent: agent, title: "Idea \(n)", why: nil, request: "Do \(n)", at: .now)
+        }
+        let ideas = [idea(0, "default", "Sol"), idea(1, "ops", "Home"), idea(2, "default", "Sol"),
+                     idea(3, "writer", "Quill"), idea(4, "scout", "Scout")]
+        #expect(ConversationsList.ideaFaces(ideas).map(\.name) == ["Sol", "Home", "Quill"])
+        #expect(ConversationsList.ideaFaces([ideas[0], ideas[2]]).count == 1)
+        #expect(ConversationsList.ideaLine(ideas) == "Sol: Idea 0")
+        #expect(ConversationsList.ideaLine([idea(5, "default", "")]) == "Idea 5", "no agent's name: the title alone")
+        #expect(ConversationsList.ideaLine([]).isEmpty)
+    }
 }

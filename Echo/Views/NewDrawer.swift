@@ -11,7 +11,7 @@ enum NewDrawer {
     static let key = "drawer.new"
 
     enum Page: Hashable, Identifiable {
-        case today, planned, board, made, bots
+        case today, planned, board, made, bots, ideas
         var id: Self { self }
 
         var title: LocalizedStringResource {
@@ -21,6 +21,7 @@ enum NewDrawer {
             case .board: LocalizedStringResource("Board")
             case .made: LocalizedStringResource("Made", comment: "The list's section with the pages, pictures and files the agents made")
             case .bots: LocalizedStringResource("Bots", comment: "CarPlay: the tab with your bots")
+            case .ideas: LocalizedStringResource("Ideas for you", comment: "The chat list's deck of the agent's ideas")
             }
         }
     }
@@ -71,10 +72,10 @@ extension ConversationsList {
     func watchDrawerWaits() async {
         guard isShowing, scenePhase == .active, pace.onScreen else { return }
         #if DEBUG
-        // `-echo.drawerPage today|planned|board|made|bots`: that page open (screenshots).
+        // `-echo.drawerPage today|planned|board|made|bots|ideas`: that page open (screenshots).
         if let name = DevHooks.value("-echo.drawerPage"), drawerPage == nil {
             try? await Task.sleep(for: .seconds(1))
-            drawerPage = ["today": .today, "planned": .planned, "board": .board, "made": .made, "bots": .bots][name]
+            drawerPage = ["today": .today, "planned": .planned, "board": .board, "made": .made, "bots": .bots, "ideas": .ideas][name]
         }
         // `-echo.demoBotWait`: Quill waiting on server steps from a card (screenshots).
         if DevHooks.has("-echo.demoBotWait") {
@@ -120,6 +121,9 @@ extension ConversationsList {
             AnyView(drawerHeader(tone))
             AnyView(drawerStats(tone, needs: needs.count))
             if !needs.isEmpty { AnyView(drawerStack(needs, tone: tone)) }
+            // As Settings › Chat List has them (read for redraws).
+            let _ = settings.hiddenChatListCards
+            if ChatListCard.ideas.isShown, case let ideas = IdeasInbox.shared.ideas, !ideas.isEmpty { AnyView(drawerIdeas(ideas, tone: tone)) }
             AnyView(drawerPlaces(tone))
             if usesLedger, botsHere || awayBots != nil, let bots = serverBots, !bots.isEmpty { AnyView(drawerTeam(tone)) }
             if usesLedger, viaServe || settings.transport == .acp, settings.projectsInChatList, !hidesProjectsForDemo, !projects.isEmpty || viaServe { projectsSection }
@@ -518,6 +522,57 @@ extension ConversationsList {
         }
     }
 
+    /// The agents' ideas as one line under what waits (asked 2026-11-28, "sometimes I don't see
+    /// them": they were only on the Today page, under every tile): whose they are, how many, and
+    /// the first one's title. A tap opens them as the deck (`Page.ideas`). Not a card of the
+    /// stack above: an idea waits on nobody, and Waiting counts what does.
+    private func drawerIdeas(_ ideas: [AgentIdea], tone: DrawerTone) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        return Button { drawerPage = .ideas } label: {
+            HStack(spacing: 12) {
+                FaceStack(faces: Self.ideaFaces(ideas), size: 30)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(ideas.count) ideas for you", comment: "The drawer's line of the agents' ideas, under what waits on you: how many there are")
+                        .font(.system(.subheadline, design: tone.design, weight: .bold))
+                        .foregroundStyle(tone.ink)
+                    Text(verbatim: Self.ideaLine(ideas))
+                        .font(.system(.caption, design: tone.design, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(tone.surface, in: shape)
+            .overlay { shape.strokeBorder(tone.places[2].opacity(0.4), lineWidth: 1) }
+            .contentShape(shape)
+        }
+        .buttonStyle(DrawerSquish())
+        .accessibilityIdentifier("drawer.ideas")
+        .drawerRow(top: 2, bottom: 10)
+    }
+
+    /// Whose ideas they are: a face for each agent, in the order their ideas came, three at most.
+    static func ideaFaces(_ ideas: [AgentIdea]) -> [(face: BotFace, name: String)] {
+        var seen: Set<String> = []
+        var faces: [(face: BotFace, name: String)] = []
+        for idea in ideas where seen.insert(idea.profile).inserted {
+            faces.append((DeckCard.face(profile: idea.profile), idea.agent))
+            if faces.count == 3 { break }
+        }
+        return faces
+    }
+
+    /// The first idea, by whose it is: "Sol: Book the vet for Pickles".
+    static func ideaLine(_ ideas: [AgentIdea]) -> String {
+        guard let first = ideas.first else { return "" }
+        guard !first.agent.isEmpty else { return first.title }
+        return String(localized: "\(first.agent): \(first.title)", comment: "The drawer's line of the agents' ideas: the first one, as the agent's name and the idea's title")
+    }
+
     // Places: Today, Planned, Board and Made as four round buttons that open pages, so the chats
     // stay put. Flat fills, no blur or shadow: cheap to scroll.
     private func drawerPlaces(_ tone: DrawerTone) -> some View {
@@ -663,6 +718,16 @@ extension ConversationsList {
         case .made:
             MadeView(openChat: openMadeIn)
                 .navigationTitle(NewDrawer.Page.made.title)
+        case .ideas:
+            // The drawer's ideas line, opened: the deck alone, with no header to fold it away.
+            List { IdeasSection(take: takeIdea, folds: false) }
+                .listStyle(.plain)
+                .themedPage(settings.theme.listPage)
+                .navigationTitle(NewDrawer.Page.ideas.title)
+                // The last one done or put away: back to the drawer, with nothing left here.
+                .onChange(of: IdeasInbox.shared.ideas.isEmpty) { _, empty in
+                    if empty, drawerPage == .ideas { drawerPage = nil }
+                }
         case .bots:
             // Reorder Bots, from a bot's menu here, puts this page's rows in order (the list
             // behind it has its own Done).

@@ -200,23 +200,32 @@ struct NotSuggestedSection: View {
 /// don't tilt or fly; they fade.
 struct IdeasSection: View {
     let take: (AgentIdea) -> Void
+    /// Under a header that folds it away, as on the Today page; the drawer's Ideas page shows the
+    /// deck alone (`NewDrawer.Page.ideas`).
+    var folds = true
     @State private var inbox = IdeasInbox.shared
     @AppStorage(ChatListCard.ideas.foldKey) private var isOpen = true
 
     var body: some View {
         if !inbox.ideas.isEmpty {
-            Section {
-                if isOpen {
-                    IdeaDeck(ideas: inbox.ideas, take: take, put: { idea in inbox.remove(idea) },
-                             later: { inbox.later($0, until: $1) }, said: { inbox.said($0, liked: $1) }, block: { inbox.block($0) })
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 10, trailing: 16))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+            if folds {
+                Section {
+                    if isOpen { deck }
+                } header: {
+                    FoldingHeader(title: ChatListCard.ideas.title, count: inbox.ideas.count, isOpen: $isOpen)
                 }
-            } header: {
-                FoldingHeader(title: ChatListCard.ideas.title, count: inbox.ideas.count, isOpen: $isOpen)
+            } else {
+                deck
             }
         }
+    }
+
+    private var deck: some View {
+        IdeaDeck(ideas: inbox.ideas, take: take, put: { idea in inbox.remove(idea) },
+                 later: { inbox.later($0, until: $1) }, said: { inbox.said($0, liked: $1) }, block: { inbox.block($0) })
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 10, trailing: 16))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }
 
