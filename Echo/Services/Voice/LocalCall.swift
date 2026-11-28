@@ -456,8 +456,13 @@ final class LocalHearing {
     }
 
     static func start(_ heard: @escaping @MainActor (String, Bool) -> Void) async throws -> LocalHearing {
-        try await SpeechRecognizer.prepareAssets()
-        let transcriber = try await SpeechRecognizer.makeTranscriber()
+        try await start(heard, chosen: Settings.shared.speechLocale, with: .onThisDevice)
+    }
+
+    private static func start(_ heard: @escaping @MainActor (String, Bool) -> Void,
+                              chosen: Locale, with kind: Transcriber.Kind) async throws -> LocalHearing {
+        let transcriber = try await SpeechRecognizer.preparedTranscriber(for: chosen, with: kind)
+        try Task.checkCancellation()
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module]) else {
             throw SpeechRecognizer.Failure.assetsUnavailable
         }
@@ -476,7 +481,31 @@ final class LocalHearing {
                 Logger(subsystem: "com.goosehouse.echo", category: "live").error("local call transcriber: \(error.localizedDescription, privacy: .public)")
             }
         }
-        try await analyzer.start(inputSequence: input)
+        do {
+            try await analyzer.start(inputSequence: input)
+            try Task.checkCancellation()
+        } catch {
+            hearing.feeder.finish()
+            hearing.results?.cancel()
+            await analyzer.cancelAndFinishNow()
+            await hearing.results?.value
+            let missingModel = SpeechRecognizer.isMissingModel(error) && !Task.isCancelled
+            if missingModel {
+                if case .speech = transcriber { SpeechRecognizer.modelStartFailed(for: chosen, with: .speech) }
+                else { SpeechRecognizer.modelStartFailed(for: chosen, with: .dictation) }
+            }
+            let retrySpeech: Bool
+            if case .speech = transcriber { retrySpeech = missingModel && kind != .dictation }
+            else { retrySpeech = false }
+            if retrySpeech,
+               await Transcriber.Kind.dictation.supportedLocale(equivalentTo: chosen) != nil {
+                try Task.checkCancellation()
+                return try await start(heard, chosen: chosen, with: .dictation)
+            }
+            throw error
+        }
+        if case .speech = transcriber { SpeechRecognizer.modelStartSucceeded(for: chosen, with: .speech) }
+        else { SpeechRecognizer.modelStartSucceeded(for: chosen, with: .dictation) }
         return hearing
     }
 

@@ -155,6 +155,14 @@ struct SpeechModelFailureTests {
         #expect(message != SpeechRecognizer.Failure.assetsUnavailable.localizedDescription)
     }
 
+    @Test func onlySpeechMissingModelCanTriggerStartFallback() {
+        let missing = SFSpeechError(.noModel) as NSError
+        #expect(SpeechRecognizer.isMissingModel(missing))
+        #expect(!SpeechRecognizer.isMissingModel(SFSpeechError(.unexpectedAudioFormat)))
+        #expect(!SpeechRecognizer.isMissingModel(SpeechRecognizer.Failure.noMicrophone))
+        #expect(!SpeechRecognizer.isMissingModel(CancellationError()))
+    }
+
     @Test func norwegianToo() {
         #expect(SpeechRecognizer.languageName(Locale(identifier: "nb-NO")) == Locale.current.localizedString(forLanguageCode: "nb"))
     }
