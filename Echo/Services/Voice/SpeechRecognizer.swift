@@ -350,7 +350,7 @@ final class SpeechRecognizer {
         // it to unwind, or this one installs a second tap (an ObjC exception) or gets torn down
         // by the old one's cleanup.
         if let pending = setupTask { _ = try? await pending.value }
-        let task = Task { [self] in try await begin(held: held, onEnd: onEnd) }
+        let task = Task { [self] in try await begin(held: held, onEnd: onEnd, for: Settings.shared.speechLocale) }
         setupTask = task
         defer { if setupTask == task { setupTask = nil } }
         try await task.value
@@ -421,9 +421,8 @@ final class SpeechRecognizer {
     }
 
     private func begin(held: Bool, onEnd: @escaping (String) -> Void,
-                       using requested: Transcriber.Kind? = nil) async throws {
+                       using requested: Transcriber.Kind? = nil, for chosen: Locale) async throws {
         guard state == .idle else { throw Failure.busy }
-        let chosen = Settings.shared.speechLocale
         let requested = requested ?? kind
         state = .preparing
         generation += 1
@@ -544,7 +543,7 @@ final class SpeechRecognizer {
                await Transcriber.Kind.dictation.supportedLocale(equivalentTo: chosen) != nil {
                 try stillPreparing()
                 state = .idle
-                return try await begin(held: held, onEnd: onEnd, using: .dictation)
+                return try await begin(held: held, onEnd: onEnd, using: .dictation, for: chosen)
             }
             abandon()
             throw error
