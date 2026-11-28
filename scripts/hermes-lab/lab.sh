@@ -29,6 +29,7 @@
 #   scripts/hermes-lab/lab.sh switch [tag ...]     a turn left for another conversation goes on (issue 12), then the app's conversation
 #   scripts/hermes-lab/lab.sh projects [tag ...]   projects made in the app: a folder in ~/Projects (the lab's own home), a conversation in it
 #   scripts/hermes-lab/lab.sh search [tag ...]     searching inside messages: words said on either connection, found through the Dashboard
+#   scripts/hermes-lab/lab.sh surface [tag ...]    a chat reopened after a restart is still told it is in the app, not a terminal (issue 86)
 #   scripts/hermes-lab/lab.sh context [tag ...]    Settings' context and memory files, found where Hermes keeps them (issue 15)
 #   scripts/hermes-lab/lab.sh speech [tag ...]     replies read out with the voice Hermes is set up with, streamed and whole (issue 7)
 #   scripts/hermes-lab/lab.sh pictures [tag ...]   pictures sent from the app kept where other clients find them, on both connections (issue 18)
@@ -1045,6 +1046,23 @@ open_access() {
 }
 
 mkdir -p "$LAB_HOME"
+# Issue 86 (surface_check.py): a chat reopened after Hermes restarts is told the interface the app
+# names on resume, on `hermes serve` and, from 0.23, the Webapp too. With that release's Python.
+surface() {
+  local tags=("${@:-v0.23.2}") failed=() tag dir
+  for tag in $tags; do
+    dir="$LAB_HOME/hermes-$tag"
+    echo "===== Hermes $tag / approval (surface)"
+    if [[ "$tag" == v0.2[3-9]* ]]; then export LAB_WEBAPP=1; else unset LAB_WEBAPP 2>/dev/null || true; fi
+    if ! up "$tag" approval; then failed+=("$tag (lab)"); continue; fi
+    "$dir/.venv/bin/python" "$HERE/surface_check.py" || failed+=("$tag")
+  done
+  down
+  unset LAB_WEBAPP 2>/dev/null || true
+  (( ${#failed} )) && { echo "FAILED: $failed"; return 1; }
+  return 0
+}
+
 # The replay tests' fixtures (record_fixtures.py): what each release answers to the routes the app
 # parses, saved under EchoTests/Fixtures/Hermes/<tag>/ for EchoTests/HermesReplayTests. Only releases
 # already installed here (never one cloned or installed for this; the owner's hermes-sam-* builds
@@ -1114,6 +1132,7 @@ case "${1:-}" in
   calls) shift; calls "$@" ;;
   apibots) shift; apibots "$@" ;;
   search) shift; search "$@" ;;
+  surface) shift; surface "$@" ;;
   context) shift; context "$@" ;;
   speech) shift; speech "$@" ;;
   pictures) shift; pictures "$@" ;;

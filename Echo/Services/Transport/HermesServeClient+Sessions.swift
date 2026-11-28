@@ -38,7 +38,7 @@ extension HermesServeClient {
         // renders: full GitHub markdown, and files delivered as MEDIA:/path tags, which the app
         // fetches via resolveServeMedia. (Desktop-only tools like terminal.read fail gracefully:
         // an unanswered server→client request returns empty.) Existing sessions keep their
-        // stored source; only new conversations pick this up.
+        // stored source; a resume names this surface for its live run (`CanonicalRequests.resume`).
         // (The canonical session owner calls the same surface "gui": `CanonicalRequests.create`.)
         let params = CanonicalRequests.create(model: model, provider: provider, reasoningEffort: reasoningEffort, folder: folder,
                                               hidden: hidden, profile: profile, canonical: sessionAuthority)

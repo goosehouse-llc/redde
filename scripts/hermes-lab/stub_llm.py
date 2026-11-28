@@ -88,6 +88,7 @@ from lab_tone import tone, wav
 
 PORT, NAME, MODELS = int(sys.argv[1]), sys.argv[2], sys.argv[3].split(",")
 HITS = os.environ["LAB_HITS"]
+SWITCHED = "now being answered on a different interface: "
 TARGET = os.environ.get("LAB_TARGET", "")
 #: The to-do tool's name from Hermes 0.21.3, and before: the stub calls whichever it is offered.
 TODO = ("todo_list", "todo")
@@ -344,6 +345,13 @@ class Handler(BaseHTTPRequestHandler):
                                 "call_note": "[Redde: to ring the user's iPhone" in last_user,
                                 # A reminder's run (lab.sh routines): the plugin answers it, so the model is never asked.
                                 "reminder": "Tell the person in one line" in last_user,
+                                # The interface the agent was told it is on (GitHub issue 86): the system
+                                # prompt's "Platform:" line, and a later "now being answered on …" note.
+                                "asked": last_user[:160],
+                                "platform": next((line[len("Platform:"):].strip() for m in messages if m.get("role") == "system"
+                                                  for line in text_of(m).splitlines() if line.startswith("Platform:")), None),
+                                "switched_to": next((text_of(m).split(SWITCHED, 1)[1].split(" \u2014 ", 1)[0] for m in reversed(messages)
+                                                     if SWITCHED in text_of(m)), None),
                                 # What the last tool answered, when the model is shown one.
                                 "tool_said": text_of(messages[-1])[:300] if messages and messages[-1].get("role") == "tool" else None}) + "\n")
         text, call = f"[{NAME}:{model}]", None

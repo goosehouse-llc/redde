@@ -483,6 +483,14 @@ final class HermesServeClient {
         return .object(fields)
     }
 
+    /// Every `session.resume` says it is Redde, as `session.create` does (`CanonicalRequests.resume`):
+    /// all of them, since any one can be the one that starts the chat's agent again (on `hermes
+    /// serve` after a restart, measured with `scripts/hermes-lab/lab.sh surface`).
+    private func withSurface(_ params: JSONValue, for method: String) -> JSONValue {
+        guard method == "session.resume", case .object(let fields) = params else { return params }
+        return .object(CanonicalRequests.resume(fields, canonical: sessionAuthority))
+    }
+
     /// Bots' chats this app has opened, by stored session id: the profile each belongs to. A bot's
     /// chat is a session of the bot's own profile, whichever profile Redde is set to, and Hermes
     /// only finds it when told which (`session.resume` without it finds none).
@@ -517,7 +525,7 @@ final class HermesServeClient {
         let id = "echo-\(nextID)"
         nextID += 1
         let frame = JSONValue.object(["jsonrpc": .string("2.0"), "id": .string(id),
-                                      "method": .string(method), "params": withProfile(params, for: method)])
+                                      "method": .string(method), "params": withProfile(withSurface(params, for: method), for: method)])
         let timer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(timeout))
             guard !Task.isCancelled, let self, let cont = pending.removeValue(forKey: id) else { return }

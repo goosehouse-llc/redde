@@ -13,14 +13,30 @@ nonisolated enum CanonicalRequests {
     /// outlast every connection), and the reasoning level is `reasoning`.
     static func create(model: String?, provider: String?, reasoningEffort: String?, folder: String?,
                        hidden: Bool, profile: String?, canonical: Bool) -> [String: JSONValue] {
-        var params: [String: JSONValue] = canonical ? ["source": .string("gui")]
-            : ["source": .string("desktop"), "close_on_disconnect": .bool(false)]
+        var params: [String: JSONValue] = ["source": .string(surface(canonical: canonical))]
+        if !canonical { params["close_on_disconnect"] = .bool(false) }
         if let model, !model.isEmpty { params["model"] = .string(model) }
         if let provider, !provider.isEmpty { params["provider"] = .string(provider) }
         if let reasoningEffort, !reasoningEffort.isEmpty { params[canonical ? "reasoning" : "reasoning_effort"] = .string(reasoningEffort) }
         if let folder, !folder.isEmpty { params["cwd"] = .string(folder) }
         if hidden { params["hidden"] = .bool(true) }
         if let profile { params["profile"] = .string(profile) }
+        return params
+    }
+
+    /// What Redde says it is to Hermes, for the platform hint in the agent's system prompt.
+    static func surface(canonical: Bool) -> String { canonical ? "gui" : "desktop" }
+
+    /// `session.resume` names the surface as `session.create` does (GitHub issue 86). Without it
+    /// Hermes takes its own process's (`_resolve_session_source`: "tui" unless its environment
+    /// says it is the desktop app), so every chat Redde opened again was told it ran in a terminal:
+    /// MEDIA: tags print as text, no inline previews, for the rest of that chat. Only the live run
+    /// takes it: the stored row keeps the source the chat was made with, and the list its label.
+    /// Both owners take the key (`SessionResumeParams` from 0.21.3, the canonical owner's from 0.23).
+    static func resume(_ params: [String: JSONValue], canonical: Bool) -> [String: JSONValue] {
+        guard params["source"] == nil else { return params }
+        var params = params
+        params["source"] = .string(surface(canonical: canonical))
         return params
     }
 

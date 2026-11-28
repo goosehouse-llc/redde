@@ -38,6 +38,19 @@ struct CanonicalRequestsTests {
         #expect(!CanonicalRequests.waitsBehindATurn(.object(["status": .string("started")]), canonical: false))
     }
 
+    /// Issue 86: a chat opened again says it is Redde, as a new one does; without it Hermes takes
+    /// its own process's surface ("tui") for the rest of the chat. One the call names stays.
+    @Test func aResumeNamesTheSameSurfaceAsACreate() {
+        let resume: [String: JSONValue] = ["session_id": .string("s"), "omit_messages": .bool(true)]
+        for canonical in [false, true] {
+            let made = CanonicalRequests.create(model: nil, provider: nil, reasoningEffort: nil, folder: nil, hidden: false, profile: nil, canonical: canonical)
+            let resumed = CanonicalRequests.resume(resume, canonical: canonical)
+            #expect(resumed["source"] == made["source"] && resumed["source"] != nil, "canonical \(canonical)")
+            #expect(resumed["session_id"] == .string("s") && resumed["omit_messages"] == .bool(true))
+        }
+        #expect(CanonicalRequests.resume(["source": .string("tui")], canonical: false)["source"] == .string("tui"))
+    }
+
     @Test func watchingASessionAsksNoAgentOnlyOnServe() {
         #expect(CanonicalRequests.resumeToWatch(stored: "s", canonical: false)["lazy"] == .bool(true))
         #expect(CanonicalRequests.resumeToWatch(stored: "s", canonical: true)["lazy"] == nil)
