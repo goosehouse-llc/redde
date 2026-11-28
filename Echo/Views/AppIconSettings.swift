@@ -5,8 +5,11 @@ import UIKit
 /// `AppIconFaceMist`, is the primary): Matte Graphite (the primary before it), the glass Graphite
 /// (`AppIcon`) and the rest, alternates listed in ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES. Each
 /// has a small copy under IconPreviews/ because app icon sets can't be loaded as images. The glass
-/// orbs first, their matte partners and the matte-only colors, then Classic.
+/// orbs first, their matte partners and the matte-only colors, then Classic. Code Blue leads them
+/// (asked 2026-11-28, from the bot-icon mockups): Redde's face in the Code theme's pale sky on GitHub
+/// dark, drawn by design/icons/make-face-icons.py; not a colour of the face rows, whose tile is Mist.
 enum AppIconChoice: String, CaseIterable, Identifiable {
+    case codeBlue = "AppIconCodeBlue"
     case graphite = "AppIcon"
     case graphiteBlock = "AppIconGraphiteBlock"
     case steelBlock = "AppIconSteelBlock"
@@ -28,6 +31,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
+        case .codeBlue: String(localized: "Code Blue", comment: "A bot face's colour: the Code theme's pale blue")
         case .graphite: String(localized: "Graphite")
         case .graphiteBlock: String(localized: "Graphite Block", comment: "An app icon's name")
         case .steelBlock: String(localized: "Steel", comment: "An app icon's name")

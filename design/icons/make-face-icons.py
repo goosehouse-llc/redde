@@ -12,6 +12,13 @@ other icons are. iOS can only switch between icons built into the app, so every 
 is its own icon; Settings shows them as a shape row and a colour row (AppIconSettings.swift).
 Kept names: AppIconFaceMist (blue bubble, the primary) and AppIconStarMist (blue star); the rest
 are AppIcon<Shape><Colour>.
+
+Besides the shape-and-colour grid, Code Blue (AppIconCodeBlue, asked 2026-11-28 from the bot-icon
+mockups): Redde's bubble in the Code theme's pale sky (BotFace.codeBlue) on GitHub dark, its eyes
+rimmed as the app rims them on a pale body. Its own icon under More Icons (AppIconChoice.codeBlue),
+as its tile isn't Matte Mist. To install only some icons, name them:
+
+    python3 design/icons/make-face-icons.py --install AppIconCodeBlue
 """
 import math
 import os
@@ -39,6 +46,10 @@ COLOURS = {
 }
 SHAPES = ["Bubble", "Star", "Ghost"]
 KEPT = {("Bubble", "Blue"): "AppIconFaceMist", ("Star", "Blue"): "AppIconStarMist"}
+# Icons outside the grid: name → (shape, colour, tile). Code Blue is #CBF0FF, its light end 14% toward
+# white, as BotAvatar draws Redde's own colours.
+CODE_BLUE = ("#D2F2FF", "#CBF0FF")
+EXTRAS = {"AppIconCodeBlue": ("Bubble", "CodeBlue", "code")}
 
 
 def icon_name(shape, colour):
@@ -90,10 +101,28 @@ GEOMETRY = {
 }
 
 
-def svg(shape, colour):
+# The tiles: Matte Mist, and GitHub dark (the Code theme's page) with a soft blue glow behind the face.
+TILES = {
+    "mist": ("Matte Mist", '<linearGradient id="tx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8D5EA"/>'
+                           '<stop offset="1" stop-color="#9FB3D4"/></linearGradient>',
+             '<rect width="64" height="64" fill="url(#tx)"/>'),
+    "code": ("GitHub dark", '<linearGradient id="tx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161B22"/>'
+                            '<stop offset="1" stop-color="#0D1117"/></linearGradient>'
+                            '<radialGradient id="gx" cx="50%" cy="47%" r="51%"><stop offset="0" stop-color="#58A6FF" stop-opacity="0.3"/>'
+                            '<stop offset="1" stop-color="#58A6FF" stop-opacity="0"/></radialGradient>',
+             '<rect width="64" height="64" fill="url(#tx)"/><rect width="64" height="64" fill="url(#gx)"/>'),
+}
+
+
+def svg(shape, colour, tile="mist"):
     g = GEOMETRY[shape]
-    light, deep = COLOURS[colour]
-    top = light if colour == "Blue" else mix(deep, light, 0.6)
+    light, deep = CODE_BLUE if colour == "CodeBlue" else COLOURS[colour]
+    top = light if colour in ("Blue", "CodeBlue") else mix(deep, light, 0.6)
+    tile_name, tile_defs, tile_fill = TILES[tile]
+    # On a body nearly white the white of the eyes gets a rim, as BotAvatar draws it, or it'd vanish;
+    # on a dark tile the shadow is a little deeper, or it wouldn't show.
+    rim = ' stroke="#17171F" stroke-opacity="0.32" stroke-width="1.4"' if colour == "CodeBlue" else ""
+    shadow = 0.6 if tile == "code" else 0.4
     gx, gy, grx, gry, grot = g["gloss"]
     mx, my = g["middle"]
     lx, rx, ey = 51 - g["gap"], 51 + g["gap"], g["eye_y"]
@@ -102,22 +131,21 @@ def svg(shape, colour):
     gloss = 0.34 if colour in ("Yellow", "Gold") else 0.26
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1024" height="1024">'
-        f'<!-- Redde bot face, {shape.lower()}, {colour.lower()}, on Matte Mist (make-face-icons.py). -->'
-        '<defs><linearGradient id="tx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8D5EA"/>'
-        '<stop offset="1" stop-color="#9FB3D4"/></linearGradient>'
+        f'<!-- Redde bot face, {shape.lower()}, {colour.lower()}, on {tile_name} (make-face-icons.py). -->'
+        f'<defs>{tile_defs}'
         f'<radialGradient id="bx" cx="32%" cy="26%" r="85%"><stop offset="0" stop-color="{top}"/>'
         f'<stop offset="1" stop-color="{deep}"/></radialGradient>'
         '<filter id="dx" filterUnits="userSpaceOnUse" x="-30" y="-30" width="160" height="160">'
         '<feGaussianBlur stdDeviation="3.7"/></filter>'
         f'<path id="body" d="{g["body"]}"/><clipPath id="cx"><use href="#body"/></clipPath></defs>'
-        '<rect width="64" height="64" fill="url(#tx)"/>'
+        f'{tile_fill}'
         f'<g transform="translate(32 32.4) scale(0.6) translate(-{mx} -{my})"><g transform="rotate(-3 {mx} {my})">'
-        '<use href="#body" transform="translate(0 3.7)" fill="#05080F" opacity="0.4" filter="url(#dx)"/>'
+        f'<use href="#body" transform="translate(0 3.7)" fill="#05080F" opacity="{shadow}" filter="url(#dx)"/>'
         '<use href="#body" fill="url(#bx)"/>'
         f'<g clip-path="url(#cx)"><ellipse cx="{gx}" cy="{gy}" rx="{grx}" ry="{gry}" transform="rotate({grot} {gx} {gy})" '
         f'fill="#FFFFFF" opacity="{gloss}"/></g>'
-        f'<ellipse cx="{f(lx)}" cy="{ey}" rx="7.4" ry="7.84" fill="#FFFFFF"/>'
-        f'<ellipse cx="{f(rx)}" cy="{ey}" rx="7.4" ry="7.84" fill="#FFFFFF"/>'
+        f'<ellipse cx="{f(lx)}" cy="{ey}" rx="7.4" ry="7.84" fill="#FFFFFF"{rim}/>'
+        f'<ellipse cx="{f(rx)}" cy="{ey}" rx="7.4" ry="7.84" fill="#FFFFFF"{rim}/>'
         f'<circle cx="{f(lx + px)}" cy="{f(ey + py)}" r="3.8" fill="#17171F"/>'
         f'<circle cx="{f(rx + px)}" cy="{f(ey + py)}" r="3.8" fill="#17171F"/>'
         '</g></g></svg>'
@@ -127,20 +155,27 @@ def svg(shape, colour):
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = []
-    for shape in SHAPES:
-        for colour in COLOURS:
-            path = os.path.join(OUT, f"{icon_name(shape, colour)}.svg")
-            with open(path, "w") as out:
-                out.write(svg(shape, colour))
-            made.append((shape, colour, path))
+    every = [(icon_name(shape, colour), shape, colour, "mist") for shape in SHAPES for colour in COLOURS]
+    every += [(name, shape, colour, tile) for name, (shape, colour, tile) in EXTRAS.items()]
+    for name, shape, colour, tile in every:
+        path = os.path.join(OUT, f"{name}.svg")
+        with open(path, "w") as out:
+            out.write(svg(shape, colour, tile))
+        made.append((name, path))
     print(f"wrote {len(made)} SVGs to {OUT}")
     if "--install" not in sys.argv:
         return
+    # Names after --install: only those icons (the others' PNGs left as they are).
+    only = set(sys.argv[sys.argv.index("--install") + 1:])
+    unknown = only - {name for name, _ in made}
+    if unknown:
+        sys.exit(f"no such icon: {', '.join(sorted(unknown))}")
+    if only:
+        made = [(name, path) for name, path in made if name in only]
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["qlmanage", "-t", "-s", "1024", "-o", tmp] + [p for _, _, p in made],
+        subprocess.run(["qlmanage", "-t", "-s", "1024", "-o", tmp] + [p for _, p in made],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for shape, colour, path in made:
-            name = icon_name(shape, colour)
+        for name, path in made:
             rendered = os.path.join(tmp, os.path.basename(path) + ".png")
             iconset = os.path.join(ASSETS, f"{name}.appiconset")
             os.makedirs(iconset, exist_ok=True)
@@ -157,7 +192,7 @@ def main():
                 out.write('{\n  "images" : [ { "filename" : "%s.png", "idiom" : "universal" } ],\n'
                           '  "info" : { "author" : "xcode", "version" : 1 }\n}\n' % name)
             print("installed", name)
-    names = [icon_name(s, c) for s in SHAPES for c in COLOURS if icon_name(s, c) != "AppIconFaceMist"]
+    names = [icon_name(s, c) for s in SHAPES for c in COLOURS if icon_name(s, c) != "AppIconFaceMist"] + list(EXTRAS)
     print("alternates:", " ".join(names))
 
 
