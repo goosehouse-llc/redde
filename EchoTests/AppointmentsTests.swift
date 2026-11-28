@@ -16,7 +16,7 @@ struct AppointmentsTests {
         let kinds: [String: String?] = [
             "Haircut": "haircut", "Hair cut w/ Alex": "haircut", "Barber": "haircut", "Main St Barbershop": "haircut",
             "Dentist - cleaning": "dentist", "Dental check-up": "dentist", "Orthodontist": "dentist",
-            "Dr. Patel": "doctor", "Annual physical": "doctor", "Check-up": "doctor", "Pediatrician (Robin)": "doctor",
+            "Dr. Patel": "doctor", "Annual physical": "doctor", "Check-up": "doctor", "Pediatrician (Milo)": "doctor",
             "Eye exam": "eyes", "Eye doctor": "eyes", "Dermatologist": "skin", "Physical therapy": "physio", "Chiropractor": "physio",
             "Vet – Biscuit shots": "vet", "Dog grooming": "grooming", "Nail salon": "nails", "Mani-pedi": "nails",
             "Massage": "massage", "Oil change": "car",
@@ -26,6 +26,17 @@ struct AppointmentsTests {
         for (title, kind) in kinds {
             #expect(Appointments.kind(of: title) == kind, "\(title)")
         }
+    }
+
+    /// The first open of the day sorts every event of four years on the way (2026-11-28: with a
+    /// Swift regex literal per kind, parsed again at each use, it froze the chat list for seconds).
+    @Test func thousandsOfTitlesAreSortedQuickly() {
+        let titles = ["Team standup", "Dentist - cleaning", "Haircut", "Design review: Settings search", "Call the dentist",
+                      "Vet – Biscuit shots", "Flight to Montreal", "Lunch with the team at the new place downtown"]
+        let took = ContinuousClock().measure {
+            for i in 0..<5_000 { _ = Appointments.kind(of: titles[i % titles.count]) }
+        }
+        #expect(took < .milliseconds(500), "\(took)")
     }
 
     @Test func eachKindsVisitsLastOneAndNextAreFound() throws {

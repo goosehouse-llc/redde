@@ -85,7 +85,10 @@ nonisolated enum FilmNights {
 
     /// The list and item an event of Redde's is for, from the address in its notes.
     static func key(inNotes notes: String?) -> String? {
-        guard let notes, let found = notes.firstMatch(of: /redde:\/\/list\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/) else { return nil }
+        // (Looked for plainly first: a regex literal is parsed again at every use, and this runs on
+        // every event in reach, with notes that can be long.)
+        guard let notes, notes.contains("redde://list/"),
+              let found = notes.firstMatch(of: /redde:\/\/list\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/) else { return nil }
         return "\(found.1)/\(found.2)"
     }
 

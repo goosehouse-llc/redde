@@ -42,20 +42,30 @@ nonisolated enum Appointments {
     /// check-up before a check-up. "Call the dentist" or "Book a haircut" is a job, not a visit.
     static func kind(of title: String) -> String? {
         let words = title.lowercased()
-        if words.contains(/^\s*(call|book|schedule|re-?schedule|cancel|confirm|remind\w*|pay|email|text|ring)\b/) { return nil }
-        if words.contains(/\b(nail salon|nails|manicure|pedicure|mani[- ]?pedi)\b/) { return "nails" }
-        if words.contains(/\b(groomer|grooming)\b/) { return "grooming" }
-        if words.contains(/\b(vet|vets|veterinar\w*|animal hospital)\b/) { return "vet" }
-        if words.contains(/\b(dentist|dental|orthodont\w*|hygienist|teeth cleaning)\b/) { return "dentist" }
-        if words.contains(/\b(eye exam|eye doctor|optometrist|ophthalmolog\w*|optician)\b/) { return "eyes" }
-        if words.contains(/\b(dermatolog\w*|derm|skin check)\b/) { return "skin" }
-        if words.contains(/\b(physio\w*|physical therapy|chiropract\w*)\b/) { return "physio" }
-        if words.contains(/\bmassage\b/) { return "massage" }
-        if words.contains(/\b(oil change|car service|tire rotation|car inspection|state inspection|mechanic)\b/) { return "car" }
-        if words.contains(/\b(hair ?cut|barber\w*|hair salon|salon|hair appointment|hairdresser|hair stylist)\b/) { return "haircut" }
-        if words.contains(/\b(doctor|dr\.?|physical|check-?up|annual exam|gp|pediatrician|paediatrician|primary care|well visit)\b/) { return "doctor" }
+        let range = NSRange(words.startIndex..., in: words)
+        for rule in rules where rule.pattern.firstMatch(in: words, range: range) != nil { return rule.kind }
         return nil
     }
+
+    /// The kinds by their words, in order (nil: a job about one, not a visit). Made once, with
+    /// NSRegularExpression: a Swift regex literal is parsed again every time it's used, and the
+    /// first open of the day sorted every event of four years through twelve of them on the main
+    /// actor, 2.4 ms a title, freezing the chat list for seconds (2026-11-28, on an iPhone 15 Pro:
+    /// every main-thread sample in `kind(of:)`, nine in ten parsing `Regex`). This is 5 µs a title.
+    private static let rules: [(kind: String?, pattern: NSRegularExpression)] = [
+        (nil, #"^\s*(call|book|schedule|re-?schedule|cancel|confirm|remind\w*|pay|email|text|ring)\b"#),
+        ("nails", #"\b(nail salon|nails|manicure|pedicure|mani[- ]?pedi)\b"#),
+        ("grooming", #"\b(groomer|grooming)\b"#),
+        ("vet", #"\b(vet|vets|veterinar\w*|animal hospital)\b"#),
+        ("dentist", #"\b(dentist|dental|orthodont\w*|hygienist|teeth cleaning)\b"#),
+        ("eyes", #"\b(eye exam|eye doctor|optometrist|ophthalmolog\w*|optician)\b"#),
+        ("skin", #"\b(dermatolog\w*|derm|skin check)\b"#),
+        ("physio", #"\b(physio\w*|physical therapy|chiropract\w*)\b"#),
+        ("massage", #"\bmassage\b"#),
+        ("car", #"\b(oil change|car service|tire rotation|car inspection|state inspection|mechanic)\b"#),
+        ("haircut", #"\b(hair ?cut|barber\w*|hair salon|salon|hair appointment|hairdresser|hair stylist)\b"#),
+        ("doctor", #"\b(doctor|dr\.?|physical|check-?up|annual exam|gp|pediatrician|paediatrician|primary care|well visit)\b"#),
+    ].map { ($0.0, try! NSRegularExpression(pattern: $0.1)) }
 
     /// What to tell the plugin of these events: each kind's past visits (the newest few), when
     /// the last one ended and where, and the soonest one booked ahead. All-day events aren't visits.
@@ -90,7 +100,8 @@ nonisolated enum Appointments {
     /// Full calendar access: what reading past events needs. Never asked for here.
     static var canRead: Bool { EKEventStore.authorizationStatus(for: .event) == .fullAccess }
 
-    /// The events around now, from every calendar but birthdays and subscribed ones (holidays).
+    /// The appointments around now (events `kind(of:)` knows, not all-day), from every calendar but
+    /// birthdays and subscribed ones (holidays).
     static func read(now: Date) async -> [Event] {
         await CalendarReader.shared.read { store in
             // (EventKit finds events within four years at most: the past and the year ahead apart.)
@@ -101,9 +112,11 @@ nonisolated enum Appointments {
             var events: [Event] = []
             for (from, to) in spans {
                 for event in store.events(matching: store.predicateForEvents(withStart: from, end: to, calendars: calendars)) {
-                    guard let start = event.startDate, let end = event.endDate,
+                    // Only appointments go back to the main actor: sorted here, off it.
+                    guard !event.isAllDay, let title = event.title, kind(of: title) != nil,
+                          let start = event.startDate, let end = event.endDate,
                           seen.insert("\(event.calendarItemIdentifier)|\(start.timeIntervalSince1970)").inserted else { continue }
-                    events.append(Event(title: event.title ?? "", start: start, end: end, location: event.location, allDay: event.isAllDay))
+                    events.append(Event(title: title, start: start, end: end, location: event.location, allDay: false))
                 }
             }
             return events
