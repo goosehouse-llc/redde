@@ -209,10 +209,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: false
         SWIFT_EMIT_LOC_STRINGS: true
-        # Redde Face (the bot face on Matte Mist) is the default; the other faces, Code Blue (Redde in
-        # the Code theme's pale sky), Matte Graphite, the glass Graphite (AppIcon) and the rest are alternates.
+        # Redde Face (the bot face on Matte Mist) is the default; the other faces (Code Blue's bubble is
+        # AppIconCodeBlue), the matte icons, Ink, Gold and Classic are alternates.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIconFaceMist
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconBubbleGreen AppIconBubblePurple AppIconBubbleOrange AppIconBubblePink AppIconBubbleGraphite AppIconBubbleYellow AppIconBubbleGold AppIconStarMist AppIconStarGreen AppIconStarPurple AppIconStarOrange AppIconStarPink AppIconStarGraphite AppIconStarYellow AppIconStarGold AppIconGhostBlue AppIconGhostGreen AppIconGhostPurple AppIconGhostOrange AppIconGhostPink AppIconGhostGraphite AppIconGhostYellow AppIconGhostGold AppIconCodeBlue AppIcon AppIconGraphiteBlock AppIconSteelBlock AppIconMist AppIconGraphiteFlat AppIconGraphiteBlockFlat AppIconSteelFlat AppIconMistFlat AppIconNavyBlock AppIconInk AppIconPaperNavy AppIconGold AppIconClassic"
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconBubbleGreen AppIconCodeBlue AppIconBubbleOrange AppIconBubblePink AppIconBubbleGraphite AppIconBubbleYellow AppIconBubbleGold AppIconStarMist AppIconStarGreen AppIconStarCodeBlue AppIconStarOrange AppIconStarPink AppIconStarGraphite AppIconStarYellow AppIconStarGold AppIconGhostBlue AppIconGhostGreen AppIconGhostCodeBlue AppIconGhostOrange AppIconGhostPink AppIconGhostGraphite AppIconGhostYellow AppIconGhostGold AppIconGraphiteFlat AppIconGraphiteBlockFlat AppIconSteelFlat AppIconMistFlat AppIconInk AppIconGold AppIconClassic"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_APPROACHABLE_CONCURRENCY: true
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor

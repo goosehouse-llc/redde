@@ -25,9 +25,28 @@ struct AppIconChoiceTests {
         }
     }
 
-    @Test func codeBlueLeadsTheMoreIcons() {
-        #expect(AppIconChoice.allCases.first == .codeBlue)
-        #expect(AppIconChoice.codeBlue.alternateName == "AppIconCodeBlue")
-        #expect(AppIconPick.other(.codeBlue).label == String(localized: "Code Blue", comment: "A bot face's colour: the Code theme's pale blue"))
+    @Test func codeBlueIsAFaceColourInPurplesPlace() {
+        #expect(BotIcon.Tint.allCases.map(\.rawValue) == ["Blue", "Green", "CodeBlue", "Orange", "Pink", "Graphite", "Yellow", "Gold"])
+        // The bubble keeps the name it had as an icon of its own, so a pick of it stays.
+        #expect(BotIcon(shape: .bubble, tint: .codeBlue).name == "AppIconCodeBlue")
+        #expect(BotIcon(name: "AppIconCodeBlue") == BotIcon(shape: .bubble, tint: .codeBlue))
+        #expect(BotIcon(shape: .star, tint: .codeBlue).name == "AppIconStarCodeBlue")
+        #expect(BotIcon(shape: .ghost, tint: .codeBlue).name == "AppIconGhostCodeBlue")
+        #expect(BotIcon(shape: .ghost, tint: .codeBlue).label == String(localized: "\(String(localized: "Code Blue", comment: "A bot face's colour: the Code theme's pale blue")) \(String(localized: "Ghost", comment: "An app icon's shape"))", comment: "An app icon's name: its colour, then its shape, e.g. Pink Ghost"))
+        #expect(!AppIconChoice.allCases.map(\.rawValue).contains("AppIconCodeBlue"))
+    }
+
+    /// Purple's faces (Code Blue took their place) and the icons taken out 2026-11-29: gone from the
+    /// app and the picker, so one still picked from before shows as the primary.
+    @Test func theRetiredIconsAreGone() {
+        let alternates = Self.alternates
+        for name in ["AppIconBubblePurple", "AppIconStarPurple", "AppIconGhostPurple", "AppIcon", "AppIconGraphiteBlock",
+                     "AppIconSteelBlock", "AppIconMist", "AppIconNavyBlock", "AppIconPaperNavy"] {
+            #expect(BotIcon(name: name) == nil && AppIconChoice(rawValue: name) == nil, "\(name) is still offered")
+            #expect(!alternates.contains(name), "\(name) is still in the app")
+            #expect(UIImage(named: "IconPreviews/\(name)") == nil, "\(name) still has a preview")
+        }
+        #expect(AppIconChoice.allCases.map(\.rawValue) == ["AppIconGraphiteFlat", "AppIconGraphiteBlockFlat", "AppIconSteelFlat",
+                                                          "AppIconMistFlat", "AppIconInk", "AppIconGold", "AppIconClassic"])
     }
 }

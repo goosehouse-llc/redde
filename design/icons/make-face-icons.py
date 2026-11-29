@@ -13,12 +13,12 @@ is its own icon; Settings shows them as a shape row and a colour row (AppIconSet
 Kept names: AppIconFaceMist (blue bubble, the primary) and AppIconStarMist (blue star); the rest
 are AppIcon<Shape><Colour>.
 
-Besides the shape-and-colour grid, Code Blue (AppIconCodeBlue, asked 2026-11-28 from the bot-icon
-mockups): Redde's bubble in the Code theme's pale sky (BotFace.codeBlue) on GitHub dark, its eyes
-rimmed as the app rims them on a pale body. Its own icon under More Icons (AppIconChoice.codeBlue),
-as its tile isn't Matte Mist. To install only some icons, name them:
+Code Blue (asked 2026-11-28 from the bot-icon mockups, in Purple's place the same day): the Code
+theme's pale sky (BotFace.codeBlue) on GitHub dark, the one colour not on Matte Mist (a pale face
+would wash out there), its eyes rimmed as the app rims them on a pale body. Its bubble keeps the
+name it had as an icon of its own, AppIconCodeBlue. To install only some icons, name them:
 
-    python3 design/icons/make-face-icons.py --install AppIconCodeBlue
+    python3 design/icons/make-face-icons.py --install AppIconStarCodeBlue AppIconGhostCodeBlue
 """
 import math
 import os
@@ -37,7 +37,8 @@ ASSETS = os.path.join(ROOT, "Echo", "Resources", "Assets.xcassets")
 COLOURS = {
     "Blue": ("#5EA8F9", "#2373E2"),
     "Green": ("#C7F5A8", "#57C266"),      # palette green
-    "Purple": ("#D1BDFF", "#8A66F0"),     # palette violet
+    # #CBF0FF, its light end 14% toward white, as BotAvatar draws Redde's own colours. On GitHub dark.
+    "CodeBlue": ("#D2F2FF", "#CBF0FF"),
     "Orange": ("#FFC791", "#F08038"),     # palette orange
     "Pink": ("#FFB3D9", "#E8579E"),       # palette pink
     "Graphite": ("#8C93A1", "#3B404B"),   # Matte Graphite's tone
@@ -45,11 +46,8 @@ COLOURS = {
     "Gold": ("#FCDB80", "#CC9629"),       # laterPalette gold
 }
 SHAPES = ["Bubble", "Star", "Ghost"]
-KEPT = {("Bubble", "Blue"): "AppIconFaceMist", ("Star", "Blue"): "AppIconStarMist"}
-# Icons outside the grid: name → (shape, colour, tile). Code Blue is #CBF0FF, its light end 14% toward
-# white, as BotAvatar draws Redde's own colours.
-CODE_BLUE = ("#D2F2FF", "#CBF0FF")
-EXTRAS = {"AppIconCodeBlue": ("Bubble", "CodeBlue", "code")}
+KEPT = {("Bubble", "Blue"): "AppIconFaceMist", ("Star", "Blue"): "AppIconStarMist",
+        ("Bubble", "CodeBlue"): "AppIconCodeBlue"}
 
 
 def icon_name(shape, colour):
@@ -114,9 +112,10 @@ TILES = {
 }
 
 
-def svg(shape, colour, tile="mist"):
+def svg(shape, colour):
     g = GEOMETRY[shape]
-    light, deep = CODE_BLUE if colour == "CodeBlue" else COLOURS[colour]
+    light, deep = COLOURS[colour]
+    tile = "code" if colour == "CodeBlue" else "mist"
     top = light if colour in ("Blue", "CodeBlue") else mix(deep, light, 0.6)
     tile_name, tile_defs, tile_fill = TILES[tile]
     # On a body nearly white the white of the eyes gets a rim, as BotAvatar draws it, or it'd vanish;
@@ -155,13 +154,13 @@ def svg(shape, colour, tile="mist"):
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = []
-    every = [(icon_name(shape, colour), shape, colour, "mist") for shape in SHAPES for colour in COLOURS]
-    every += [(name, shape, colour, tile) for name, (shape, colour, tile) in EXTRAS.items()]
-    for name, shape, colour, tile in every:
-        path = os.path.join(OUT, f"{name}.svg")
-        with open(path, "w") as out:
-            out.write(svg(shape, colour, tile))
-        made.append((name, path))
+    for shape in SHAPES:
+        for colour in COLOURS:
+            name = icon_name(shape, colour)
+            path = os.path.join(OUT, f"{name}.svg")
+            with open(path, "w") as out:
+                out.write(svg(shape, colour))
+            made.append((name, path))
     print(f"wrote {len(made)} SVGs to {OUT}")
     if "--install" not in sys.argv:
         return
@@ -192,7 +191,7 @@ def main():
                 out.write('{\n  "images" : [ { "filename" : "%s.png", "idiom" : "universal" } ],\n'
                           '  "info" : { "author" : "xcode", "version" : 1 }\n}\n' % name)
             print("installed", name)
-    names = [icon_name(s, c) for s in SHAPES for c in COLOURS if icon_name(s, c) != "AppIconFaceMist"] + list(EXTRAS)
+    names = [icon_name(s, c) for s in SHAPES for c in COLOURS if icon_name(s, c) != "AppIconFaceMist"]
     print("alternates:", " ".join(names))
 
 

@@ -3,7 +3,7 @@ import Cocoa
 // The "Matte Graphite" icon (redde-graphite.svg: a matte graphite speech bubble with a soft shadow on a pale tile,
 // an r and one gold spark) is rendered by WebKit, which draws its blurs:
 //   qlmanage -t -s 1024 -o /tmp redde-graphite.svg
-//   swift flatten-icon.swift /tmp/redde-graphite.svg.png ../../Echo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+//   swift flatten-icon.swift /tmp/redde-graphite.svg.png ../../Echo/Resources/Assets.xcassets/<Icon>.appiconset/AppIcon-1024.png
 // The previous icon (the r and three lines, B7) lives on as AppIconClassic; redde-lines.swift regenerates it.
 let args = CommandLine.arguments
 guard args.count == 3, let src = NSImage(contentsOfFile: args[1]),

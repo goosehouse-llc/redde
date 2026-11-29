@@ -2,25 +2,17 @@ import SwiftUI
 import UIKit
 
 /// The Home Screen icons Redde ships besides its bot face (`BotIcon`, whose blue bubble,
-/// `AppIconFaceMist`, is the primary): Matte Graphite (the primary before it), the glass Graphite
-/// (`AppIcon`) and the rest, alternates listed in ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES. Each
-/// has a small copy under IconPreviews/ because app icon sets can't be loaded as images. The glass
-/// orbs first, their matte partners and the matte-only colors, then Classic. Code Blue leads them
-/// (asked 2026-11-28, from the bot-icon mockups): Redde's face in the Code theme's pale sky on GitHub
-/// dark, drawn by design/icons/make-face-icons.py; not a colour of the face rows, whose tile is Mist.
+/// `AppIconFaceMist`, is the primary): Matte Graphite (the primary before it) and the rest, alternates
+/// listed in ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES. Each has a small copy under IconPreviews/
+/// because app icon sets can't be loaded as images. The matte orbs, Ink and Gold, then Classic. The
+/// glass orbs (Graphite, `AppIcon`; Graphite Block, Steel, Mist), Navy and Paper Navy were taken out
+/// 2026-11-29 (asked): one still picked from before shows as the primary (`AppIconPick.current`).
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case codeBlue = "AppIconCodeBlue"
-    case graphite = "AppIcon"
-    case graphiteBlock = "AppIconGraphiteBlock"
-    case steelBlock = "AppIconSteelBlock"
-    case mist = "AppIconMist"
     case graphiteFlat = "AppIconGraphiteFlat"
     case graphiteBlockFlat = "AppIconGraphiteBlockFlat"
     case steelFlat = "AppIconSteelFlat"
     case mistFlat = "AppIconMistFlat"
-    case navyBlock = "AppIconNavyBlock"
     case ink = "AppIconInk"
-    case paperNavy = "AppIconPaperNavy"
     case gold = "AppIconGold"
     case classic = "AppIconClassic"
 
@@ -31,18 +23,11 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .codeBlue: String(localized: "Code Blue", comment: "A bot face's colour: the Code theme's pale blue")
-        case .graphite: String(localized: "Graphite")
-        case .graphiteBlock: String(localized: "Graphite Block", comment: "An app icon's name")
-        case .steelBlock: String(localized: "Steel", comment: "An app icon's name")
-        case .mist: String(localized: "Mist", comment: "An app icon's name")
         case .graphiteFlat: String(localized: "Matte Graphite", comment: "An app icon's name")
         case .graphiteBlockFlat: String(localized: "Matte Graphite Block", comment: "An app icon's name")
         case .steelFlat: String(localized: "Matte Steel", comment: "An app icon's name")
         case .mistFlat: String(localized: "Matte Mist", comment: "An app icon's name")
-        case .navyBlock: String(localized: "Navy", comment: "An app icon's name")
         case .ink: String(localized: "Ink", comment: "An app icon's name")
-        case .paperNavy: String(localized: "Paper Navy", comment: "An app icon's name")
         case .gold: String(localized: "Gold")
         case .classic: String(localized: "Classic", comment: "An app icon's name: the original icon")
         }
@@ -53,7 +38,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 /// Redde's bot face as the app icon: a shape and a colour (asked 2026-11-04). iOS switches only
 /// between icons built into the app, so each pair is its own (design/icons/make-face-icons.py
 /// draws them); this names the one a pair is. Blue bubble is the primary, AppIconFaceMist, and blue
-/// star keeps the name it had as Redde Star.
+/// star keeps the name it had as Redde Star. Code Blue (asked 2026-11-28, in Purple's place): the Code
+/// theme's pale sky on GitHub dark, the one colour not on Mist; its bubble keeps AppIconCodeBlue, the
+/// name it had as an icon of its own. Purple's icons are gone from the app: one still picked from
+/// before shows as the primary (`AppIconPick.current`), as do the retired ones of `AppIconChoice`.
 struct BotIcon: Equatable {
     enum Shape: String, CaseIterable, Identifiable {
         case bubble = "Bubble", star = "Star", ghost = "Ghost"
@@ -67,7 +55,7 @@ struct BotIcon: Equatable {
         }
     }
     enum Tint: String, CaseIterable, Identifiable {
-        case blue = "Blue", green = "Green", purple = "Purple", orange = "Orange", pink = "Pink"
+        case blue = "Blue", green = "Green", codeBlue = "CodeBlue", orange = "Orange", pink = "Pink"
         case graphite = "Graphite", yellow = "Yellow", gold = "Gold"
         var id: String { rawValue }
         /// The dot: the icon's deep colour.
@@ -75,7 +63,7 @@ struct BotIcon: Equatable {
             switch self {
             case .blue: Color(red: 0.14, green: 0.45, blue: 0.89)
             case .green: Color(red: 0.34, green: 0.76, blue: 0.40)
-            case .purple: Color(red: 0.54, green: 0.40, blue: 0.94)
+            case .codeBlue: ThemeColors.RGB.codeBlue.color
             case .orange: Color(red: 0.94, green: 0.50, blue: 0.22)
             case .pink: Color(red: 0.91, green: 0.34, blue: 0.62)
             case .graphite: Color(red: 0.23, green: 0.25, blue: 0.29)
@@ -87,7 +75,7 @@ struct BotIcon: Equatable {
             switch self {
             case .blue: String(localized: "Blue")
             case .green: String(localized: "Green")
-            case .purple: String(localized: "Purple")
+            case .codeBlue: String(localized: "Code Blue", comment: "A bot face's colour: the Code theme's pale blue")
             case .orange: String(localized: "Orange")
             case .pink: String(localized: "Pink")
             case .graphite: String(localized: "Graphite")
@@ -108,6 +96,7 @@ struct BotIcon: Equatable {
         switch (shape, tint) {
         case (.bubble, .blue): Self.primaryName
         case (.star, .blue): "AppIconStarMist"
+        case (.bubble, .codeBlue): "AppIconCodeBlue"
         default: "AppIcon\(shape.rawValue)\(tint.rawValue)"
         }
     }
@@ -224,6 +213,8 @@ struct AppIconSettings: View {
                     Button { choose(.bot(BotIcon(shape: botIcon.shape, tint: tint))) } label: {
                         Circle()
                             .fill(tint.color)
+                            // Code Blue is nearly white: a faint rim, or it'd vanish on a light page.
+                            .overlay { if tint == .codeBlue { Circle().strokeBorder(.primary.opacity(0.2), lineWidth: 1) } }
                             .frame(width: 26, height: 26)
                             .padding(3)
                             .overlay { Circle().strokeBorder(.tint, lineWidth: isOn ? 2.5 : 0) }
