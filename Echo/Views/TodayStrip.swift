@@ -10,6 +10,9 @@ import SwiftUI
 /// (2026-11-12: Move Left / Right on a tile's hold menu, or Arrange Tiles…).
 struct TodayStrip: View {
     let openGoal: (GoalReport) -> Void
+    /// A row just under the three counts, before the tiles: the agents' ideas as one line
+    /// (asked 2026-11-30).
+    var belowCounts: AnyView? = nil
     @State private var mail = MailCenter.shared
     @State private var goals = GoalsInbox.shared
     @State private var briefings = BriefingsInbox.shared
@@ -78,8 +81,8 @@ struct TodayStrip: View {
         return page(shown, todo: todo, unread: account?.unread ?? 0, briefs: deck.count)
     }
 
-    /// The Today page: the day in its colour with three counts, then the tiles two to a row, the
-    /// calendar's beside the inbox. Nothing scrolls sideways.
+    /// The Today page: the day in its colour with three counts, the ideas line, then the tiles two
+    /// to a row, the calendar's beside the inbox. Nothing scrolls sideways.
     @ViewBuilder
     private func page(_ shown: [Entry], todo: Int, unread: Int, briefs: Int) -> some View {
         let tone = DrawerTone(theme)
@@ -103,6 +106,7 @@ struct TodayStrip: View {
                 }
                 // The Inbox tile's counts from the server, not as this device last saw them.
                 .task { await mail.refreshStatusIfStale() }
+            if let belowCounts { belowCounts }
             if !shown.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(shown, id: \.key) { $0.view }

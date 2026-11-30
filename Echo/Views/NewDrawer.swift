@@ -525,11 +525,12 @@ extension ConversationsList {
     }
 
     /// The agents' ideas as one line under what waits (asked 2026-11-28, "sometimes I don't see
-    /// them": they were only on the Today page, under every tile), and at the top of Today
-    /// (2026-11-30, where the deck had stayed at the bottom): whose they are, how many, and the
+    /// them": they were only on the Today page, under every tile), and on Today just under the
+    /// day's three counts (2026-11-30, where the deck had stayed at the bottom): whose they are, how many, and the
     /// first one's title. A tap opens them as the deck (`ideasPage`). Not a card of the stack
     /// above: an idea waits on nobody, and Waiting counts what does.
-    func ideasLine(_ ideas: [AgentIdea], tone: DrawerTone, id: String, open: @escaping () -> Void) -> some View {
+    func ideasLine(_ ideas: [AgentIdea], tone: DrawerTone, id: String, top: CGFloat = 2, bottom: CGFloat = 10,
+                   open: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return Button(action: open) {
             HStack(spacing: 12) {
@@ -555,7 +556,7 @@ extension ConversationsList {
         }
         .buttonStyle(DrawerSquish())
         .accessibilityIdentifier(id)
-        .drawerRow(top: 2, bottom: 10)
+        .drawerRow(top: top, bottom: bottom)
     }
 
     /// The ideas line, opened: the deck alone. `done` once the last one is done or put away, to
@@ -715,11 +716,13 @@ extension ConversationsList {
             List {
                 // As Settings › Chat List has them (read for redraws).
                 let _ = settings.hiddenChatListCards
-                // The ideas first, as one line (asked 2026-11-30: the deck below every tile went unseen).
-                if ChatListCard.ideas.isShown, case let ideas = IdeasInbox.shared.ideas, !ideas.isEmpty {
-                    ideasLine(ideas, tone: DrawerTone(settings.resolvedTheme), id: "today.ideas") { todayIdeas = true }
-                }
-                TodayStrip(openGoal: { shownGoal = $0 })
+                // The ideas as one line, just under the day's three counts (asked 2026-11-30: the
+                // deck below every tile went unseen; then "just below the To Do, Unread and
+                // Briefings cards").
+                let ideas = ChatListCard.ideas.isShown ? IdeasInbox.shared.ideas : []
+                TodayStrip(openGoal: { shownGoal = $0 },
+                           belowCounts: ideas.isEmpty ? nil : AnyView(ideasLine(ideas, tone: DrawerTone(settings.resolvedTheme), id: "today.ideas",
+                                                                               top: 0, bottom: 12) { todayIdeas = true }))
                 if ChatListCard.pinned.isShown { PinnedCardsSection() }
             }
             .listStyle(.plain)
