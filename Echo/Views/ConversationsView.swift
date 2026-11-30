@@ -122,6 +122,8 @@ struct ConversationsList: View {
     @State var confirmBulkDelete = false
     @State var showSettings = false
     @State var drawerPage: NewDrawer.Page?
+    /// Today's ideas line, opened over Today (`ideasPage`).
+    @State var todayIdeas = false
     @State var drawerWaits: [WaitingRequest] = []
     @State var drawerBotWaits: [NewDrawer.BotWait] = []
     @State var drawerLater: [String] = []

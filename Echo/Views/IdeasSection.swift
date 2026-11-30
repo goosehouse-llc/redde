@@ -192,32 +192,18 @@ struct NotSuggestedSection: View {
     }
 }
 
-/// "Ideas for you", at the top of the chat list: the cards an agent offered (`suggest_to_user`), as
-/// a deck. Drag the top one right, or Do It, and its request goes to that agent as the person's
+/// "Ideas for you", the page the ideas line opens from the drawer or Today (`ideasPage`): the cards
+/// an agent offered (`suggest_to_user`), as a deck. Drag the top one right, or Do It, and its request goes to that agent as the person's
 /// message; left, or Not Now, it is put away; Done, for one they saw to themselves. Each card wears
 /// the face and colour of the agent that offered it, the face looking the way it is dragged (asked
 /// 2026-10-28: "a bit more fun", after OpenDuet's suggestion cards). Under Reduce Motion the cards
 /// don't tilt or fly; they fade.
 struct IdeasSection: View {
     let take: (AgentIdea) -> Void
-    /// Under a header that folds it away, as on the Today page; the drawer's Ideas page shows the
-    /// deck alone (`NewDrawer.Page.ideas`).
-    var folds = true
     @State private var inbox = IdeasInbox.shared
-    @AppStorage(ChatListCard.ideas.foldKey) private var isOpen = true
 
     var body: some View {
-        if !inbox.ideas.isEmpty {
-            if folds {
-                Section {
-                    if isOpen { deck }
-                } header: {
-                    FoldingHeader(title: ChatListCard.ideas.title, count: inbox.ideas.count, isOpen: $isOpen)
-                }
-            } else {
-                deck
-            }
-        }
+        if !inbox.ideas.isEmpty { deck }
     }
 
     private var deck: some View {

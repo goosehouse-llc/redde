@@ -123,7 +123,9 @@ extension ConversationsList {
             if !needs.isEmpty { AnyView(drawerStack(needs, tone: tone)) }
             // As Settings › Chat List has them (read for redraws).
             let _ = settings.hiddenChatListCards
-            if ChatListCard.ideas.isShown, case let ideas = IdeasInbox.shared.ideas, !ideas.isEmpty { AnyView(drawerIdeas(ideas, tone: tone)) }
+            if ChatListCard.ideas.isShown, case let ideas = IdeasInbox.shared.ideas, !ideas.isEmpty {
+                AnyView(ideasLine(ideas, tone: tone, id: "drawer.ideas") { drawerPage = .ideas })
+            }
             AnyView(drawerPlaces(tone))
             if usesLedger, botsHere || awayBots != nil, let bots = serverBots, !bots.isEmpty { AnyView(drawerTeam(tone)) }
             if usesLedger, viaServe || settings.transport == .acp, settings.projectsInChatList, !hidesProjectsForDemo, !projects.isEmpty || viaServe { projectsSection }
@@ -523,12 +525,13 @@ extension ConversationsList {
     }
 
     /// The agents' ideas as one line under what waits (asked 2026-11-28, "sometimes I don't see
-    /// them": they were only on the Today page, under every tile): whose they are, how many, and
-    /// the first one's title. A tap opens them as the deck (`Page.ideas`). Not a card of the
-    /// stack above: an idea waits on nobody, and Waiting counts what does.
-    private func drawerIdeas(_ ideas: [AgentIdea], tone: DrawerTone) -> some View {
+    /// them": they were only on the Today page, under every tile), and at the top of Today
+    /// (2026-11-30, where the deck had stayed at the bottom): whose they are, how many, and the
+    /// first one's title. A tap opens them as the deck (`ideasPage`). Not a card of the stack
+    /// above: an idea waits on nobody, and Waiting counts what does.
+    func ideasLine(_ ideas: [AgentIdea], tone: DrawerTone, id: String, open: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return Button { drawerPage = .ideas } label: {
+        return Button(action: open) {
             HStack(spacing: 12) {
                 FaceStack(faces: Self.ideaFaces(ideas), size: 30)
                 VStack(alignment: .leading, spacing: 1) {
@@ -551,8 +554,20 @@ extension ConversationsList {
             .contentShape(shape)
         }
         .buttonStyle(DrawerSquish())
-        .accessibilityIdentifier("drawer.ideas")
+        .accessibilityIdentifier(id)
         .drawerRow(top: 2, bottom: 10)
+    }
+
+    /// The ideas line, opened: the deck alone. `done` once the last one is done or put away, to
+    /// go back with nothing left here.
+    func ideasPage(done: @escaping () -> Void) -> some View {
+        List { IdeasSection(take: takeIdea) }
+            .listStyle(.plain)
+            .themedPage(settings.theme.listPage)
+            .navigationTitle(NewDrawer.Page.ideas.title)
+            .onChange(of: IdeasInbox.shared.ideas.isEmpty) { _, empty in
+                if empty { done() }
+            }
     }
 
     /// Whose ideas they are: a face for each agent, in the order their ideas came, three at most.
@@ -698,17 +713,24 @@ extension ConversationsList {
         switch page {
         case .today:
             List {
-                TodayStrip(openGoal: { shownGoal = $0 })
                 // As Settings › Chat List has them (read for redraws).
                 let _ = settings.hiddenChatListCards
+                // The ideas first, as one line (asked 2026-11-30: the deck below every tile went unseen).
+                if ChatListCard.ideas.isShown, case let ideas = IdeasInbox.shared.ideas, !ideas.isEmpty {
+                    ideasLine(ideas, tone: DrawerTone(settings.resolvedTheme), id: "today.ideas") { todayIdeas = true }
+                }
+                TodayStrip(openGoal: { shownGoal = $0 })
                 if ChatListCard.pinned.isShown { PinnedCardsSection() }
-                if ChatListCard.ideas.isShown { IdeasSection(take: takeIdea) }
             }
             .listStyle(.plain)
             .themedPage(settings.theme.listPage)
             // Pulled down: every tile asked again (the inbox, the lists, the calendar, briefings).
             .refreshable { await TodayStrip.refresh() }
             .navigationTitle(NewDrawer.Page.today.title)
+            // Over Today, so Back comes back to it.
+            .navigationDestination(isPresented: $todayIdeas) {
+                ideasPage { todayIdeas = false }.sidebarPage(Text(NewDrawer.Page.ideas.title))
+            }
         case .planned:
             ComingUpList(planned: true, isShowing: isShowing).id(settings.connectionKey)
                 .navigationTitle(NewDrawer.Page.planned.title)
@@ -719,15 +741,8 @@ extension ConversationsList {
             MadeView(openChat: openMadeIn)
                 .navigationTitle(NewDrawer.Page.made.title)
         case .ideas:
-            // The drawer's ideas line, opened: the deck alone, with no header to fold it away.
-            List { IdeasSection(take: takeIdea, folds: false) }
-                .listStyle(.plain)
-                .themedPage(settings.theme.listPage)
-                .navigationTitle(NewDrawer.Page.ideas.title)
-                // The last one done or put away: back to the drawer, with nothing left here.
-                .onChange(of: IdeasInbox.shared.ideas.isEmpty) { _, empty in
-                    if empty, drawerPage == .ideas { drawerPage = nil }
-                }
+            // The drawer's ideas line, opened; the last one done or put away, back to the drawer.
+            ideasPage { if drawerPage == .ideas { drawerPage = nil } }
         case .bots:
             // Reorder Bots, from a bot's menu here, puts this page's rows in order (the list
             // behind it has its own Done).
