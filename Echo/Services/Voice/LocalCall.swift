@@ -623,6 +623,8 @@ final class LocalSpeaking {
                 }
             }
             guard generation == self.generation else { return }
+            // The sentence is all read: its last piece plays, however short (GitHub issue 92).
+            audio.endOfVoice()
             waiting.removeFirst()
         }
         guard generation == self.generation else { return }

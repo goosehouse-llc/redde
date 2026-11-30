@@ -821,12 +821,34 @@ nonisolated final class LiveCallAudio: @unchecked Sendable {
         }
     }
 
-    /// The person talked over the voice: what is queued of it goes, at once.
+    /// The person talked over the voice: what is queued of it goes, at once, and the voice is
+    /// quiet (GitHub issue 92: nothing was left to run dry, so nothing said so, and a Local Call
+    /// stayed on Speaking, taking every word after for talking over it).
     func flush() {
         voice.clear()
         sending.async { [weak self] in
-            self?.endBargeIn(resume: false)
-            self?.state.withLock { $0.waiting += 1 }
+            guard let self else { return }
+            endBargeIn(resume: false)
+            let ended = state.withLock { state -> Bool in
+                state.waiting += 1
+                state.generation += 1   // (a check for quiet on its way has nothing left to check)
+                guard state.speaking else { return false }
+                state.speaking = false
+                state.output = 0
+                return true
+            }
+            if ended { onSpeaking?(false) }
+        }
+    }
+
+    /// The voice has said all it has for now (a Local Call's sentence, read to its end): what is
+    /// left plays, though shorter than the lead held against the network's jitter, and the voice
+    /// is quiet once it has (GitHub issue 92: a last piece under 120 ms stayed queued, so the
+    /// voice never ran dry and the call stayed on Speaking). A stream's voice never says so.
+    func endOfVoice() {
+        sending.async { [weak self] in
+            guard let self, !voice.drain() else { return }
+            quietSoon()
         }
     }
 
@@ -940,14 +962,30 @@ nonisolated final class LiveCallAudio: @unchecked Sendable {
         #endif
     }
 
+    #if DEBUG
+    /// The speaker's part, for tests: `frames` rendered as the engine takes them, the voice's
+    /// running dry told as it is then. How many were the voice's.
+    func renderForTests(_ frames: Int) -> Int {
+        var out = [Float](repeating: 0, count: frames)
+        let (played, dry) = out.withUnsafeMutableBufferPointer { voice.render(into: $0.baseAddress!, frames: frames) }
+        if dry { Self.dryNotice(self)() }
+        return played
+    }
+    #endif
+
     private static func dryNotice(_ audio: LiveCallAudio) -> @Sendable () -> Void {
         { [weak audio] in audio?.sending.async { audio?.ranDry() } }
     }
 
     /// The voice ran out: quiet once nothing more has come for a moment.
     private func ranDry() {
+        state.withLock { $0.lastDry = mach_absolute_time() }
+        quietSoon()
+    }
+
+    /// Quiet in a moment, if nothing more of the voice has come by then.
+    private func quietSoon() {
         let generation = state.withLock { state in
-            state.lastDry = mach_absolute_time()
             state.generation += 1
             return state.generation
         }
@@ -1070,6 +1108,17 @@ nonisolated final class VoiceQueue: Sendable {
             ring.flowing = false
             ring.held = false
             ring.waiting = false
+        }
+    }
+
+    /// No more is on its way for now: what is queued plays, though less than `lead`. False when
+    /// nothing is.
+    @discardableResult
+    func drain() -> Bool {
+        ring.withLock { ring in
+            guard ring.count > 0 else { return false }
+            ring.flowing = true
+            return true
         }
     }
 

@@ -115,6 +115,13 @@ final class LiveVoice {
     /// When the person last said something, and the voice was last heard.
     private var lastAsked: ContinuousClock.Instant?
     private var lastHeardVoice: ContinuousClock.Instant?
+    /// When the person last talked over the voice (GitHub issue 92).
+    private var interruptedAt: ContinuousClock.Instant?
+    /// They talked over it since they last said something: more is coming from them.
+    private var personHasTheFloor: Bool {
+        guard let interruptedAt else { return false }
+        return lastAsked.map { interruptedAt > $0 } ?? true
+    }
     /// The agent's answer went to the voice and it hasn't said it yet.
     private var answerUnsaid = false
     /// The agent's answer, which Redde is reading to the person itself as it is written: where the
@@ -235,6 +242,9 @@ final class LiveVoice {
     /// microphone and the speaker going on throughout (as `handOff` does): once nothing is being
     /// said, and the last one put on has been heard.
     private func sayNextRoomReply() {
+        // Talked over, the voice is quiet, but the floor is the person's until their words have
+        // gone to the room (which drops what was still to be said: `toRoom`).
+        guard !personHasTheFloor else { return }
         guard let room, let call, state != .ended, !puttingOnReply, !replyDue, !voiceSpeaking, !roomReplies.isEmpty else {
             if roomReplies.isEmpty, !voiceSpeaking, !puttingOnReply, !replyDue, roomSpeaker != nil {
                 roomSpeaker = nil
@@ -340,6 +350,9 @@ final class LiveVoice {
             case let .closed(reason):
                 end(problem: reason.map { LiveFailure.readable($0, engine: engine) })
             case .interrupted:
+                // The person took the floor: the voice now quiet isn't an answer heard to its end.
+                interruptedAt = .now
+                answerCheck?.cancel()
                 #if DEBUG
                 note("interrupted: the voice's queued audio dropped")
                 #endif
@@ -613,6 +626,8 @@ final class LiveVoice {
             guard let self, !Task.isCancelled, state != .ended, endsAfterAnswer() else { return }
             guard delegation == nil, !voiceSpeaking, !answerUnsaid else { return }
             guard let asked = lastAsked, let heard = lastHeardVoice, heard > asked else { return }
+            // Talked over since the last ask: they have something to say yet.
+            if personHasTheFloor { return }
             note("answered, hands-free off: hanging up")
             hangUp()
         }

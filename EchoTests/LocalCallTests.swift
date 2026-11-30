@@ -133,4 +133,75 @@ struct LocalCallTests {
         }
         #expect(LocalSpeech.server(server.baseURL, model: "kokoro", voice: "af_heart", speed: 1.1).fallback.isDevice)
     }
+
+    // MARK: The voice going quiet (GitHub issue 92)
+
+    /// What the voice says it is doing, as `LocalCall` hears it.
+    nonisolated final class Said: @unchecked Sendable {
+        private let lock = NSLock()
+        private var said: [Bool] = []
+        var all: [Bool] { lock.withLock { said } }
+        func add(_ speaking: Bool) { lock.withLock { said.append(speaking) } }
+    }
+
+    private func localAudio() -> (LiveCallAudio, Said) {
+        let audio = LiveCallAudio(inputRate: LocalDialect.inputRate, outputRate: LocalSpeech.rate, patient: false, quietWhenPlayed: true, message: { _ in "" })
+        let said = Said()
+        audio.onSpeaking = { said.add($0) }
+        return (audio, said)
+    }
+
+    /// `seconds` of the reading voice, loud enough to be heard.
+    private func speech(_ seconds: Double) -> Data {
+        let sample = Int16(0.3 * 32_767).littleEndian
+        return Data((0 ..< Int(LocalSpeech.rate * seconds)).flatMap { _ in withUnsafeBytes(of: sample) { Array($0) } })
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0 ..< 60 where !done() { try? await Task.sleep(for: .milliseconds(50)) }
+    }
+
+    @Test func aLastPieceShorterThanTheLeadIsPlayedAndTheVoiceGoesQuiet() async {
+        let (audio, said) = localAudio()
+        let tail = Int(LocalSpeech.rate * 0.08)   // 80 ms, under the 120 ms held against jitter
+        audio.play(speech(0.08))
+        await until { said.all == [true] }
+        #expect(said.all == [true])
+        #expect(audio.renderForTests(480) == 0, "held back for the lead, as a stream's voice is")
+        audio.endOfVoice()   // the sentence is all read
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(audio.renderForTests(tail * 2) == tail, "what is left plays")
+        await until { said.all.count == 2 }
+        #expect(said.all == [true, false], "and the call isn't left on Speaking")
+    }
+
+    @Test func talkingOverTheVoiceLeavesItQuiet() async {
+        let (audio, said) = localAudio()
+        audio.play(speech(0.5))
+        await until { said.all == [true] }
+        #expect(audio.renderForTests(2_400) == 2_400)
+        audio.flush()   // the person talked over it
+        await until { said.all.count == 2 }
+        #expect(said.all == [true, false])
+        #expect(audio.renderForTests(2_400) == 0 && audio.queuedSeconds == 0)
+        audio.flush()
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(said.all == [true, false], "said once")
+    }
+
+    @Test func aQueueLetsGoOfLessThanItsLeadOnlyWhenTold() {
+        let voice = VoiceQueue(capacity: 4_800, lead: 100, rate: 24_000)
+        let short = [Float](repeating: 0.2, count: 60)
+        var out = [Float](repeating: 0, count: 200)
+        func render() -> (played: Int, ranDry: Bool) { out.withUnsafeMutableBufferPointer { voice.render(into: $0.baseAddress!, frames: 200) } }
+        _ = short.withUnsafeBufferPointer { voice.append($0) }
+        #expect(render().played == 0 && voice.queued == 60)
+        #expect(voice.drain())
+        let played = render()
+        #expect(played.played == 60 && played.ranDry)
+        #expect(!voice.drain(), "nothing left to let go of")
+        // After it, the lead is held again.
+        _ = short.withUnsafeBufferPointer { voice.append($0) }
+        #expect(render().played == 0)
+    }
 }
