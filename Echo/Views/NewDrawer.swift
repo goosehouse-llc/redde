@@ -58,6 +58,40 @@ enum NewDrawer {
         }
     }
 
+    /// What every conversation waits on the person for, as the server lists it (`asks`, plugin
+    /// 1.60, GitHub issue 89): one entry a conversation, the newest ask when it has more. Nil when
+    /// the server can't say (an older plugin, or Hermes older than 0.22.2).
+    static func asks(_ output: String) -> [WaitingRequest]? {
+        struct Reply: Decodable {
+            struct Ask: Decodable {
+                var kind, session: String
+                var title, text, profile: String?
+                var at, until: Double
+            }
+            var asks: [Ask]?
+        }
+        guard let data = PluginReply.data(output, "waiting"), let asks = (try? JSONDecoder().decode(Reply.self, from: data))?.asks else { return nil }
+        var found: [String: WaitingRequest] = [:]
+        for ask in asks {
+            guard let kind = WaitingRequest.Kind(rawValue: ask.kind), !ask.session.isEmpty, ask.until > ask.at else { continue }
+            let request = WaitingRequest(id: ask.session, kind: kind, title: ask.title?.isEmpty == false ? ask.title : nil,
+                                         text: String((ask.text ?? "").prefix(300)), session: ask.session,
+                                         since: Date(timeIntervalSince1970: ask.at), until: Date(timeIntervalSince1970: ask.until),
+                                         profile: ask.profile?.isEmpty == false ? ask.profile : nil)
+            if let kept = found[ask.session], kept.since > request.since { continue }
+            found[ask.session] = request
+        }
+        return found.values.sorted { $0.since < $1.since }
+    }
+
+    /// How long something has waited, for the drawer: "4 min. ago".
+    static func age(_ since: Date, now: Date = .now) -> String {
+        let format = RelativeDateTimeFormatter()
+        format.unitsStyle = .short
+        format.dateTimeStyle = .named
+        return format.localizedString(for: min(since, now), relativeTo: now)
+    }
+
     /// Put away with ✕ on this device (its id names what waits, so the next steps show again).
     static var dismissed: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: key + ".dismissed") ?? []) }
@@ -99,9 +133,12 @@ extension ConversationsList {
         if DevHooks.has("-echo.demoBotWait") { return }
         #endif
         var bots = drawerBotWaits
+        var asks: [WaitingRequest]?
         if settings.transport != .acp, botsHere {
             do {
-                bots = NewDrawer.BotWait.parse(try await PushService.command(over: settings)("waiting")) ?? []
+                let said = try await PushService.command(over: settings)("waiting")
+                bots = NewDrawer.BotWait.parse(said) ?? []
+                asks = NewDrawer.asks(said)
             } catch PushError.noPlugin {
                 bots = []
             } catch {}
@@ -109,6 +146,13 @@ extension ConversationsList {
             bots = []
         }
         guard !Task.isCancelled else { return }
+        // Everything the server's conversations wait on, for the drawer and the Needs You widget
+        // (plugin 1.60, issue 89).
+        if let asks {
+            StatusWidgets.host(asks, from: settings.connectionKey)
+            let waits = NeedsYou.waiting()
+            if waits != drawerWaits { drawerWaits = waits }
+        }
         let shown = bots.filter { !NewDrawer.dismissed.contains($0.id) }
         if shown != drawerBotWaits { drawerBotWaits = shown }
     }
@@ -240,7 +284,9 @@ extension ConversationsList {
         needs.chats = visibleLedger.filter { !waitingSessions.contains($0.id) && botChatRows[$0.id] == nil
             && activity.kind(of: $0.id, open: conversation) == .needsYou }
         let roster = serverBots ?? []
-        needs.bots = roster.filter { activity.kind(of: $0, open: conversation) == .needsYou }
+        // A bot whose ask is on the list already (by the server's word) isn't listed twice.
+        let asking = Set(drawerWaits.compactMap(\.profile))
+        needs.bots = roster.filter { !asking.contains($0.name) && activity.kind(of: $0, open: conversation) == .needsYou }
         needs.botWaits = drawerBotWaits.compactMap { wait in
             guard !needs.bots.contains(where: { $0.name == wait.profile }), let bot = roster.first(where: { $0.name == wait.profile }) else { return nil }
             return (wait, bot)
@@ -269,8 +315,11 @@ extension ConversationsList {
     func drawerItems(_ needs: DrawerNeeds) -> [DrawerNeed] {
         let faces = botDirectory.roster?.faces ?? [:]
         var items: [DrawerNeed] = []
+        let roster = serverBots ?? []
         for wait in needs.waits {
             let session = wait.session.flatMap { id in ledger.first { $0.id == id } }
+            // A bot's conversation that isn't on this list: its chat, by the bot the server named.
+            let bot = session == nil ? wait.profile.flatMap { name in roster.first { $0.name == name } } : nil
             let shows = wait.kind == .approval || wait.kind == .sudo
             let what = switch wait.kind {
             case .approval: String(localized: "Wants to run a command", comment: "The drawer: an approval waiting on you")
@@ -280,11 +329,14 @@ extension ConversationsList {
             }
             items.append(DrawerNeed(id: "wait:" + wait.id, icon: .symbol(drawerSymbol(wait.kind)),
                                      title: wait.title ?? session?.title ?? String(localized: "Conversation", comment: "Title of an exported conversation that has none"),
-                                     detail: what + " · " + DateGroup.rowTime(wait.since),
-                                     command: shows ? wait.text : nil,
-                                     pill: wait.kind == .question ? Self.answerWord : Self.lookWord, enabled: session != nil) {
-                guard let session else { return }
-                if let bot = botChatRows[session.id] { openBot(bot) } else { open(session) }
+                                     detail: what + " · " + NewDrawer.age(wait.since),
+                                     command: shows && !wait.text.isEmpty ? wait.text : nil,
+                                     pill: wait.kind == .question ? Self.answerWord : Self.lookWord, enabled: session != nil || bot != nil) {
+                if let session {
+                    if let bot = botChatRows[session.id] { openBot(bot) } else { open(session) }
+                } else if let bot {
+                    openBot(bot)
+                }
             })
         }
         for (wait, bot) in needs.botWaits {

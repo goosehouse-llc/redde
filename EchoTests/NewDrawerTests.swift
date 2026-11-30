@@ -34,6 +34,31 @@ struct NewDrawerTests {
         #expect(NewDrawer.BotWait.parse("redde-push waiting {not json") == nil)
     }
 
+    /// Everything the server's conversations wait on (plugin 1.60, issue 89): one a conversation.
+    @Test func asksAreTheServersListOneAConversation() throws {
+        let output = #"redde-push waiting {"waiting": [], "asks": ["#
+            + #"{"id": "r1", "kind": "approval", "session": "s1", "platform": "desktop", "title": "Clean up", "text": "rm -rf build", "at": 1794600000, "until": 1794600300, "profile": "default"}, "#
+            + #"{"id": "r2", "kind": "question", "session": "s2", "title": "", "text": "Lisbon or Porto?", "at": 1794600100, "until": 1794600190, "profile": "writer"}, "#
+            + #"{"id": "r3", "kind": "approval", "session": "s1", "text": "rm -rf dist", "at": 1794600200, "until": 1794600500, "profile": "default"}, "#
+            + #"{"id": "r4", "kind": "elicitation", "session": "s4", "text": "?", "at": 1794600200, "until": 1794600500}, "#
+            + #"{"id": "r5", "kind": "secret", "session": "s5", "text": "OPENAI_API_KEY", "at": 1794600250, "until": 1794600550, "profile": "default"}]}"#
+        let asks = try #require(NewDrawer.asks(output))
+        #expect(asks.map(\.id) == ["s2", "s1", "s5"])
+        #expect(asks[1].text == "rm -rf dist", "the newest ask of a conversation")
+        #expect(asks[0].title == nil && asks[0].kind == .question && asks[0].profile == "writer")
+        #expect(asks[0].until.timeIntervalSince(asks[0].since) == 90)
+        #expect(asks[2].kind == .secret)
+        // A server that can't say: nil, and nothing is taken away.
+        #expect(NewDrawer.asks(#"redde-push waiting {"waiting": []}"#) == nil)
+        #expect(NewDrawer.asks(#"redde-push waiting {"waiting": [], "asks": []}"#) == [])
+    }
+
+    @Test func theDrawerSaysHowLongSomethingHasWaited() {
+        let now = Date(timeIntervalSince1970: 1_794_600_000)
+        let said = NewDrawer.age(now.addingTimeInterval(-240), now: now)
+        #expect(said.contains("4"), "\(said)")
+    }
+
     @Test func theHelloFollowsTheClock() throws {
         let cal = Calendar.current
         let day = cal.startOfDay(for: .now)

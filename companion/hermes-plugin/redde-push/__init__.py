@@ -39,7 +39,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import asks, calls, cards, core, facts, followups, goals, handoffs, headsup, ideas, keys, leave, lists, longterm, mail, planonly, proactive, qr, remember, remind, rooms, routines, silence, turnnote, waiting, watches, wire, work, work_runs
+from . import asks, calls, cards, core, facts, followups, goals, handoffs, headsup, ideas, keys, leave, lists, longterm, mail, pending, planonly, proactive, qr, remember, remind, rooms, routines, silence, turnnote, waiting, watches, wire, work, work_runs
 from . import models as model_settings   # (the Models & Providers route, 1.26.0)
 from . import tasks as task_reports   # (reports of handed-off tasks, 1.27.0)
 from . import device as phone_tools   # (`device` is a paired phone, in this file)
@@ -261,6 +261,69 @@ def _remember_platform(session_id: str = "", platform: str = "", **_) -> None:
         _platforms[session_id] = platform
         while len(_platforms) > 2000:
             _platforms.pop(next(iter(_platforms)))
+
+
+#: Hermes's names for what it waits on the person for, and the wait each is given (issue 89).
+_WAITS = {"approval": "approval", "clarify": "question"}
+
+
+def _on_human_input(kind: str = "", request_id: str = "", session_id: str = "", session_key: str = "",
+                    platform: str = "", prompt: str = "", **_) -> None:
+    """`on_human_input_request` (Hermes 0.22.2 and later): an agent waits on the person, in this
+    process; listed in this profile's home until it doesn't (pending.py, issue 89 point 5)."""
+    try:
+        session = session_id or session_key
+        platform = platform or _platforms.get(session, "")
+        if platform in NOBODYS or platform == "cron" or _platforms.get(session) in NOBODYS:
+            return
+        if work.Store(_home()).of_session(session):   # a workstream's: the Work sheet has it (work.py)
+            return
+        if prompt.startswith("<" + asks.TOOL + ">"):   # a hand-off held for the person: what it asks
+            prompt = prompt[len(asks.TOOL) + 2:].lstrip()
+        wait = _waits_for(_WAITS[kind]) if kind in _WAITS else None
+        pending.asked(_home(), request_id, kind, session, platform=platform, title=_title(session), text=prompt, wait=wait)
+    except Exception:
+        log.debug("redde-push: a wait couldn't be listed", exc_info=True)
+
+
+def _on_human_input_over(request_id: str = "", **_) -> None:
+    """`on_human_input_resolved`: that wait is over, however it ended."""
+    try:
+        pending.ended(_home(), request_id)
+    except Exception:
+        log.debug("redde-push: a wait couldn't be taken off the list", exc_info=True)
+
+
+def _open_secrets() -> list[dict]:
+    """Secrets the Dashboard in this process is asking for: Hermes tells plugins of no other
+    wait, and keeps these where `_peek` looks. As `pending.read` gives entries."""
+    requests, server = sys.modules.get("tui_gateway.server_requests"), sys.modules.get("tui_gateway.server")
+    if requests is None or server is None:
+        return []
+    sessions, now = dict(getattr(server, "_sessions", {})), time.time()
+    found = []
+    for request in list(getattr(requests, "_open", {}).values()):
+        if getattr(request, "method", "") != "secret":
+            continue
+        kept = sessions.get(getattr(request, "sid", "")) or {}
+        session = getattr(kept.get("agent"), "session_id", None) or kept.get("session_key")
+        if not session:
+            continue
+        params = dict(getattr(request, "params", None) or {})
+        at = float(getattr(request, "created_at", 0) or now)
+        found.append({"id": str(request.id), "kind": "secret", "session": str(session), "platform": DASHBOARD[0],
+                      "title": _title(str(session)), "text": str(params.get("env_var") or params.get("prompt") or "")[:pending.TEXT],
+                      "at": int(at), "until": int(at + 300)})
+    return found
+
+
+def _asks_listed() -> bool:
+    """This Hermes tells plugins when an agent waits on a person (0.22.2 and later)."""
+    try:
+        from hermes_cli.plugins import VALID_HOOKS
+        return "on_human_input_request" in VALID_HOOKS and "on_human_input_resolved" in VALID_HOOKS
+    except Exception:
+        return False
 
 
 def _on_approval(command: str = "", description: str = "", session_id: str = "", session_key: str = "", surface: str = "", **_) -> None:
@@ -797,7 +860,14 @@ def _slash(raw_args: str = "") -> str:
     if words[:1] == ["waiting"]:
         # What the bots wait on the person for (waiting.py, 1.28.0), from every profile's home, so
         # each device's drawer shows the same and loses one once it's answered anywhere.
-        return waiting.slash(calls.caller(_home())[1], words[1:])
+        root = calls.caller(_home())[1]
+        # And what every conversation waits on the person for (pending.py, 1.60.0, issue 89).
+        asks_now = None
+        if _asks_listed():
+            asks_now = pending.listing(waiting.homes(root))
+            listed = {item["id"] for item in asks_now}
+            asks_now += [{**item, "profile": calls.caller(_home())[0]} for item in _open_secrets() if item["id"] not in listed]
+        return waiting.slash(root, words[1:], asks_now)
     if words[:1] == ["lists"]:
         # The person's lists (lists.py): every one as JSON, and a change from the phone. The main home's.
         return lists.slash(calls.caller(_home())[1], words[1:])
@@ -1170,6 +1240,9 @@ def register(ctx) -> None:
             ctx.register_hook("post_approval_response", _on_approval_answered)
     except Exception:
         pass
+    if _asks_listed():   # what every conversation waits on the person for (pending.py, 1.60.0)
+        ctx.register_hook("on_human_input_request", _on_human_input)
+        ctx.register_hook("on_human_input_resolved", _on_human_input_over)
     # A reminder's run answered here, with no model (remind.py, 1.14.6; Hermes 0.22+ has middleware).
     register_middleware = getattr(ctx, "register_middleware", None)
     if callable(register_middleware):

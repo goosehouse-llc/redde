@@ -24,6 +24,11 @@ nonisolated struct WaitingRequest: Codable, Sendable, Equatable, Identifiable {
     /// `PushNote.digest(of:)` the question or the command, so an answer from the widget goes to
     /// that one and no other.
     var digest: String? = nil
+    /// The server whose list of what waits had it (`NeedsYou.host`, Redde's plugin 1.60): its
+    /// `Settings.connectionKey`. Nil for one only a note or the app's own card told of.
+    var host: String? = nil
+    /// The bot (Hermes profile) whose conversation it is, as that list says.
+    var profile: String? = nil
 
     /// Can be answered with a tap on the widget: a question with a few short choices.
     var answerable: Bool {
@@ -115,6 +120,49 @@ nonisolated enum NeedsYou {
         }
         save(requests, in: defaults)
         remember(nil, for: request.id, at: now, in: defaults)
+        return true
+    }
+
+    /// What a server says every conversation on it waits on, right now (`/redde-push waiting`,
+    /// plugin 1.60, GitHub issue 89: one list of everything waiting, where before only what a
+    /// notification told was known). Each is added, or the entry already there takes the
+    /// server's clock and keeps what a note or the card said of it (its choices, its digest).
+    /// One this server listed before and doesn't now is over: answered somewhere, timed out or
+    /// stopped. One it never listed is left to its own time: a Hermes process still on an older
+    /// plugin lists nothing. False when the list is as it was.
+    @discardableResult
+    static func host(_ asks: [WaitingRequest], from host: String, at now: Date = .now, in defaults: UserDefaults? = shared) -> Bool {
+        let before = all(in: defaults).filter { $0.until > now }
+        var requests = before
+        let over = settled(in: defaults)
+        var listed = Set<String>()
+        for var ask in asks where ask.until > now && !listed.contains(ask.id) {
+            listed.insert(ask.id)
+            // Answered here after it was asked; the server hasn't heard yet.
+            if let done = over[ask.id], done.kind == ask.kind, done.at >= ask.since { continue }
+            ask.host = host
+            if let i = requests.firstIndex(where: { $0.id == ask.id }) {
+                guard requests[i].kind == ask.kind else { requests[i] = ask; continue }
+                requests[i].host = host
+                requests[i].until = ask.until
+                requests[i].title = requests[i].title ?? ask.title
+                requests[i].profile = ask.profile ?? requests[i].profile
+                if requests[i].text.isEmpty { requests[i].text = ask.text }
+            } else {
+                requests.append(ask)
+            }
+        }
+        var gone: [WaitingRequest] = []
+        requests.removeAll { request in
+            guard !listed.contains(request.id), request.host == host else { return false }
+            gone.append(request)
+            return true
+        }
+        guard requests != before else { return false }
+        save(requests, in: defaults)
+        for request in gone {
+            remember(Settled(kind: request.kind, text: request.text, at: now), for: request.id, at: now, in: defaults)
+        }
         return true
     }
 

@@ -104,6 +104,14 @@ Redde lists, which it tells the plugin over the Dashboard; Hermes Desktop's own 
 aren't on the server, so they don't. A bot's chat or a group chat you mute in Redde sends that
 phone nothing while it is muted.
 
+Everything a conversation waits on you for (an approval, a question, the sudo password) is kept in
+its profile's home, `redde-pending.json`, while it waits: Hermes 0.22.2 and later tell plugins
+when an agent starts waiting on a person and when it stops, in whatever process it runs. Redde
+reads the list with `/redde-push waiting` and shows it in its drawer's Waiting and on the Needs
+You widget, the same on every device; an entry goes when it's answered anywhere, when it times
+out, or when its process stops. A secret the Dashboard asks for is read from the Dashboard's own
+list (below).
+
 Hermes has no hook for a bot's message in a group chat, so the plugin reads the group chats' own
 log every four seconds, from whichever of Hermes's processes has it loaded (several reading at
 once send each message once). A bot waiting on you is known to the process running the group
@@ -137,7 +145,10 @@ is about to send: your reply language, your units and, on a question about place
 you are; removed when that message's turn starts, see "With a message" below), and `work.db`
 (each workstream: its id, title, brief, its session and the chat that started it, how it stands
 and its last words, forgotten 30 days after it ends). Delete the folder
-and nothing is paired.
+and nothing is paired. Beside it, in each profile's home, `redde-pending.json` lists what that
+profile's conversations wait on you for (each one's request id, kind, session, title, the
+command or question as Hermes shows it to plugins, when it was asked, until when Hermes waits,
+and the process waiting), each taken off as soon as its wait ends.
 
 ## Phone tools
 

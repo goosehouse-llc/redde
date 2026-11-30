@@ -16,6 +16,11 @@ enum StatusWidgets {
         if NeedsYou.settle(id, in: defaults) { reload(NeedsYou.widgetKind) }
     }
 
+    /// What a server says its conversations wait on, right now (`NeedsYou.host`).
+    static func host(_ asks: [WaitingRequest], from host: String, in defaults: UserDefaults? = NeedsYou.shared) {
+        if NeedsYou.host(asks, from: host, in: defaults) { reload(NeedsYou.widgetKind) }
+    }
+
     /// A note from a paired Hermes that the app opened itself (the notification extension does
     /// the same for the ones it opens).
     static func heard(_ note: PushNote, in defaults: UserDefaults? = NeedsYou.shared) {

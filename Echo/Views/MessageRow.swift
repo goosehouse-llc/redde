@@ -327,6 +327,17 @@ struct MessageRow: View, Equatable {
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
             }
+            // An approval that timed out or was said no to: Hermes's words, so it's clear the
+            // command didn't run and a new ask is needed (`ApprovalEnded`, issue 89).
+            if message.role == .assistant, !isLive, !message.tools.isEmpty {
+                ForEach(ApprovalEnded.lines(message.tools), id: \.self) { said in
+                    Label { Text(said + " " + ApprovalEnded.again) } icon: { Image(systemName: "hand.raised") }
+                        .chatFont(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                        .accessibilityIdentifier("reply.approvalEnded")
+                }
+            }
             if showActions, message.role == .assistant, !isLive, message.error == nil, !replyBody.isEmpty {
                 actionRow
                     .transition(.opacity)

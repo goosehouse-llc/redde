@@ -69,6 +69,10 @@ def write(home: Path, items: list[dict]) -> None:
     tmp.replace(path)
 
 
-def slash(root: Path, words: list[str]) -> str:
-    """`/redde-push waiting`: every profile's waits, as JSON."""
-    return wire.reply("waiting", {"waiting": listing(root)})
+def slash(root: Path, words: list[str], asks: list[dict] | None = None) -> str:
+    """`/redde-push waiting`: every profile's waits, as JSON. `asks`: what every conversation waits
+    on the person for (pending.py, 1.60.0), where this Hermes can say; left out where it can't."""
+    said = {"waiting": listing(root)}
+    if asks is not None:
+        said["asks"] = asks
+    return wire.reply("waiting", said)

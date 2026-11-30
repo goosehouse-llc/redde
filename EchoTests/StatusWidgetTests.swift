@@ -157,6 +157,69 @@ struct StatusWidgetTests {
         #expect(NeedsYou.waiting(at: start.addingTimeInterval(7_200), in: defaults).isEmpty)
     }
 
+    // MARK: What a server lists (plugin 1.60, issue 89)
+
+    private func ask(_ session: String, _ kind: WaitingRequest.Kind = .approval, _ text: String = "rm -rf build",
+                     at since: Date? = nil, waits: TimeInterval = 600, profile: String? = nil) -> WaitingRequest {
+        let since = since ?? start
+        return WaitingRequest(id: session, kind: kind, title: "From the server", text: text, session: session, since: since,
+                              until: since.addingTimeInterval(waits), profile: profile)
+    }
+
+    @Test func whatAServerListsIsWhatWaitsUntilItStopsListingIt() {
+        let defaults = suite()
+        #expect(NeedsYou.host([ask("s-1"), ask("s-2", .question, "Lisbon or Porto?", profile: "writer")], from: "dash", at: start, in: defaults))
+        #expect(!NeedsYou.host([ask("s-1"), ask("s-2", .question, "Lisbon or Porto?", profile: "writer")], from: "dash", at: start, in: defaults),
+                "the same list again changes nothing")
+        let waiting = NeedsYou.waiting(at: start, in: defaults)
+        #expect(waiting.map(\.id) == ["s-1", "s-2"])
+        #expect(waiting.map(\.host) == ["dash", "dash"])
+        #expect(waiting[1].profile == "writer")
+
+        // Answered in Hermes Desktop: the next look doesn't list it, so it's over here too, and a
+        // note about it arriving late doesn't bring it back.
+        let later = start.addingTimeInterval(30)
+        #expect(NeedsYou.host([ask("s-2", .question, "Lisbon or Porto?")], from: "dash", at: later, in: defaults))
+        #expect(NeedsYou.waiting(at: later, in: defaults).map(\.id) == ["s-2"])
+        #expect(!NeedsYou.take(note("approval", session: "s-1"), at: later, in: defaults))
+        #expect(NeedsYou.host([], from: "dash", at: later, in: defaults))
+        #expect(NeedsYou.waiting(at: later, in: defaults).isEmpty)
+    }
+
+    @Test func aNotesAskKeepsItsButtonsAndTakesTheServersClock() throws {
+        let defaults = suite()
+        var told = PushNote(k: "question", s: "s-1", t: "Trip", b: "Lisbon or Porto?", at: start.timeIntervalSince1970)
+        told.c = ["Lisbon", "Porto"]
+        told.h = "digest-1"
+        #expect(NeedsYou.take(told, at: start, in: defaults))
+        #expect(NeedsYou.host([ask("s-1", .question, "Lisbon or Porto?", waits: 86_400)], from: "dash", at: start, in: defaults))
+        let kept = try #require(NeedsYou.waiting(at: start, in: defaults).first)
+        #expect(kept.choices == ["Lisbon", "Porto"] && kept.digest == "digest-1" && kept.title == "Trip")
+        #expect(kept.until == start.addingTimeInterval(86_400), "the server knows how long Hermes waits")
+        #expect(kept.host == "dash")
+    }
+
+    @Test func whatAServerNeverListedIsLeftToItsOwnTime() {
+        let defaults = suite()
+        // A note from a Hermes process still on an older plugin, and another server's ask.
+        NeedsYou.take(note("approval", session: "s-old"), at: start, in: defaults)
+        NeedsYou.host([ask("s-other")], from: "other-server", at: start, in: defaults)
+        #expect(!NeedsYou.host([], from: "dash", at: start.addingTimeInterval(60), in: defaults))
+        #expect(NeedsYou.waiting(at: start.addingTimeInterval(60), in: defaults).map(\.id).sorted() == ["s-old", "s-other"])
+    }
+
+    @Test func oneAnsweredHereIsNotBroughtBackByALookThatCameTooSoon() {
+        let defaults = suite()
+        NeedsYou.host([ask("s-1")], from: "dash", at: start, in: defaults)
+        #expect(NeedsYou.settle("s-1", at: start.addingTimeInterval(5), in: defaults))
+        #expect(!NeedsYou.host([ask("s-1")], from: "dash", at: start.addingTimeInterval(6), in: defaults))
+        #expect(NeedsYou.waiting(at: start.addingTimeInterval(6), in: defaults).isEmpty)
+        // Asked again after that: listed again.
+        let again = start.addingTimeInterval(40)
+        #expect(NeedsYou.host([ask("s-1", at: again)], from: "dash", at: again, in: defaults))
+        #expect(NeedsYou.waiting(at: again, in: defaults).map(\.id) == ["s-1"])
+    }
+
     // MARK: The widgets' timelines and links
 
     @Test func theWidgetLetsGoOfEachRequestWhenItsTimeIsUp() {

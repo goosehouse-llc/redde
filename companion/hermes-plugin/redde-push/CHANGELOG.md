@@ -3,6 +3,18 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.60.0 (2026-11-30)
+
+- Everything waiting on you, in one list (issue 89): every approval, question and sudo password a
+  conversation waits on, in any profile and any Hermes process (the Dashboard's, the gateway's, a
+  terminal's own), is kept in the profile's home (`redde-pending.json`) while it waits, and
+  `/redde-push waiting` gives them as `asks`: the conversation, its title, the command or the
+  question, when it was asked and until when Hermes waits. A secret the Dashboard asks for is
+  listed too. Redde shows them in its drawer's Waiting and on the Needs You widget, the same on
+  every device, and takes one away as soon as it's answered anywhere, it times out, or its
+  process stops. Needs Hermes 0.22.2 or later (its `on_human_input_request` and
+  `on_human_input_resolved` hooks); an older Hermes leaves `asks` out.
+
 ## 1.59.0 (2026-11-30)
 
 - Approvals and questions from every conversation (issue 89): one asked in Hermes Desktop or at a
