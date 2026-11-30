@@ -117,7 +117,7 @@ extension Conversation {
         WidgetWriter.agentsChanged()   // Your Agents: needs you
         StatusWidgets.waiting(WaitingRequest(id: key, kind: kind, title: hasMessages ? title : nil,
                                              text: String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300)),
-                                             session: serverSessionID, since: .now, until: .now.addingTimeInterval(NeedsYou.lifetime(kind)),
+                                             session: serverSessionID, since: .now, until: .now.addingTimeInterval(NeedsYou.wait(for: kind, in: widgetDefaults)),
                                              choices: choices, digest: text.isEmpty ? nil : PushNote.digest(of: text)),
                               in: widgetDefaults)
     }

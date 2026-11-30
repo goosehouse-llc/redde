@@ -107,6 +107,10 @@ nonisolated struct PushNote: Codable, Equatable, Sendable {
     var h: String?
     /// A question's choices, to make buttons of. Absent for one answered in words.
     var c: [String]?
+    /// On an approval or a question (Redde's plugin 1.59, GitHub issue 89): how many seconds
+    /// Hermes waits for the answer (its `approvals.timeout`, its clarify timeout), so it is kept
+    /// as waiting that long (`NeedsYou`). Absent from an older plugin.
+    var a: Int?
     /// On a note for the widget: from when it shows and until when it holds, when the agent
     /// said, as the agent wrote them (`DeviceDates`), so a time without a zone is the phone's.
     var f: String?

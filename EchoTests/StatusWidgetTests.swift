@@ -119,6 +119,44 @@ struct StatusWidgetTests {
         #expect(NeedsYou.note(request("s-1", .approval, "git push --force", at: start.addingTimeInterval(402)), at: start.addingTimeInterval(402), in: defaults))
     }
 
+    /// GitHub issue 89 (Redde's plugin 1.59): the note says how long Hermes waits (`a`), and the
+    /// ask is kept that long, not the five minutes of Hermes's defaults.
+    @Test func aNoteThatSaysHowLongHermesWaitsKeepsTheAskThatLong() throws {
+        let defaults = suite()
+        var approval = note("approval")
+        approval.a = 86_400
+        #expect(NeedsYou.take(approval, at: start.addingTimeInterval(2), in: defaults))
+        #expect(NeedsYou.waiting(at: start.addingTimeInterval(3_600), in: defaults).first?.until == start.addingTimeInterval(86_400))
+        #expect(NeedsYou.wait(for: .approval, in: defaults) == 86_400, "and the app's own cards wait as long from now on")
+        #expect(NeedsYou.wait(for: .question, in: defaults) == NeedsYou.lifetime(.question), "each kind for itself")
+        // A note without it, from an older plugin, by what was last said.
+        #expect(NeedsYou.take(note("approval", session: "s-2"), at: start.addingTimeInterval(4), in: defaults))
+        #expect(NeedsYou.waiting(at: start, in: defaults).first(where: { $0.id == "s-2" })?.until == start.addingTimeInterval(86_400))
+        // The app's card came first, on its guess; the note about it says better and keeps the clock.
+        let other = suite()
+        NeedsYou.note(request("s-1", .question, "Which branch?"), at: start, in: other)
+        var question = note("question", "Which branch?", at: start.addingTimeInterval(3))
+        question.a = 90
+        question.h = PushNote.digest(of: "Which branch?")
+        #expect(NeedsYou.take(question, at: start.addingTimeInterval(4), in: other))
+        let waiting = try #require(NeedsYou.waiting(at: start, in: other).first)
+        #expect(waiting.since == start && waiting.until == start.addingTimeInterval(93))
+        #expect(waiting.digest == PushNote.digest(of: "Which branch?"))
+        #expect(!NeedsYou.take(question, at: start.addingTimeInterval(5), in: other), "the same note again changes nothing")
+        #expect(NeedsYou.waiting(at: start.addingTimeInterval(100), in: other).isEmpty, "Hermes gave up on it")
+    }
+
+    @Test func anAnsweredAskStaysAnsweredForAsLongAsHermesWouldHaveWaited() {
+        let defaults = suite()
+        var approval = note("approval")
+        approval.a = 86_400
+        NeedsYou.take(approval, at: start, in: defaults)
+        NeedsYou.settle("s-1", at: start.addingTimeInterval(10), in: defaults)
+        // The phone was off; Apple hands over the note hours later.
+        #expect(!NeedsYou.take(approval, at: start.addingTimeInterval(7_200), in: defaults))
+        #expect(NeedsYou.waiting(at: start.addingTimeInterval(7_200), in: defaults).isEmpty)
+    }
+
     // MARK: The widgets' timelines and links
 
     @Test func theWidgetLetsGoOfEachRequestWhenItsTimeIsUp() {
@@ -255,6 +293,19 @@ struct StatusWidgetTests {
         // Stop: the turn is over, and nothing waits.
         c.cancel()
         #expect(NeedsYou.waiting(in: defaults).isEmpty)
+    }
+
+    @Test func aCardInTheAppWaitsAsLongAsHermesLastSaid() async throws {
+        let defaults = suite()
+        var told = note("approval", session: "s-other")
+        told.a = 1_200
+        NeedsYou.take(told, in: defaults)
+        let c = conversation([.sessionID("s-9"), .interrupt(.approval(approval), runtimeSession: "run-1")], hang: true, defaults: defaults)
+        _ = c.send("Clear out the old builds")
+        try await waits(c)
+        let waiting = try #require(NeedsYou.waiting(in: defaults).first(where: { $0.id == "s-9" }))
+        #expect(abs(waiting.until.timeIntervalSince(waiting.since) - 1_200) < 1)
+        c.cancel()
     }
 
     @Test func aRequestThatExpiresOrATurnThatEndsComesOffTheWidget() async throws {

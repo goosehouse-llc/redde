@@ -59,6 +59,8 @@ one that came out of a folder of a repository.) What each version changed is in
 | `hermes redde-push remove <name or id>` | forget a device |
 | `hermes redde-push notify mine` | notify about conversations each device took part in (the default) |
 | `hermes redde-push notify all` | notify about every conversation on this Hermes |
+| `hermes redde-push approvals all` | approvals and questions from every conversation notify (the default) |
+| `hermes redde-push approvals mine` | approvals and questions notify as `notify` says |
 
 ## What is sent, and when
 
@@ -92,7 +94,12 @@ one that came out of a folder of a repository.) What each version changed is in
 
 All of them only for conversations your phone has taken part in: over the Dashboard the app tells
 the plugin which those are, and over the Hermes API every turn counts. A session at the terminal
-or in Hermes Desktop stays quiet unless you choose `notify all`. Group chats notify for the ones
+or in Hermes Desktop stays quiet unless you choose `notify all`, except for what waits on you: an
+approval or a question from any conversation reaches every paired phone (`approvals mine` turns
+that off). It can be answered from the notification when it waits in the Hermes that serves your
+Dashboard (`hermes serve`, `hermes dashboard`, or the gateway with its Webapp), Hermes Desktop's
+too; one asked in a terminal's own Hermes only says so. Each says how long Hermes waits for the
+answer (`approvals.timeout`, its clarify timeout), and the phone keeps it that long. Group chats notify for the ones
 Redde lists, which it tells the plugin over the Dashboard; Hermes Desktop's own group chats
 aren't on the server, so they don't. A bot's chat or a group chat you mute in Redde sends that
 phone nothing while it is muted.

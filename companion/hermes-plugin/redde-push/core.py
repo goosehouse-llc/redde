@@ -225,6 +225,20 @@ class Store:
             data["notify"] = "all" if on else "mine"
             self._write("devices.json", data)
 
+    @property
+    def asks_all(self) -> bool:
+        """An approval or a question from any conversation reaches the phones, not only from the
+        ones they took part in (1.59.0, issue 89: most approvals are asked in Hermes Desktop or a
+        terminal, and the agent waits on them). The default; `approvals mine` turns it off."""
+        with self._lock:
+            return self._read("devices.json").get("asks") != "mine"
+
+    def set_asks_all(self, on: bool) -> None:
+        with self._lock:
+            data = dict(self._read("devices.json"))
+            data["asks"] = "all" if on else "mine"
+            self._write("devices.json", data)
+
     def add(self, device: dict) -> None:
         with self._lock:
             data = dict(self._read("devices.json"))
@@ -605,15 +619,16 @@ class Store:
     def unmuted(self, devices: list[dict], key: str) -> list[dict]:
         return [d for d in devices if not self.muted(d.get("id", ""), key)]
 
-    def targets(self, session: str, platform: str) -> list[dict]:
+    def targets(self, session: str, platform: str, kind: str = "") -> list[dict]:
         """The phones a note about this conversation goes to: the ones following it, and every
         paired phone for a turn that came in over the Hermes API (whose only client here is the
-        phone) or when everything is to notify; less those that have it muted."""
+        phone), when everything is to notify, or for an approval or a question (`ASKS`) while
+        `asks_all`; less those that have it muted."""
         with self._lock:
             devices = self.devices
             if not devices:
                 return []
-            if platform == "api_server" or self.notify_all:
+            if platform == "api_server" or self.notify_all or (kind in ASKS and self.asks_all and session):
                 return self.unmuted(devices, "s:" + session)
             following = set(self._sessions().get(session) or [])
             return self.unmuted([d for d in devices if d.get("id") in following], "s:" + session)
@@ -664,6 +679,21 @@ PASSWORD = "su" + "do"
 #: a notification about a turn: half a day.
 TTL = {"approval": 600, "question": 600, "secret": 300, PASSWORD: 180, "widget": 43200, "group_wait": 600, "routine": 21600,
        "ideas": 43200, "leave": 900, "clear": 21600}
+#: What waits on the person for an answer that Hermes gives up on after a while of its own (its
+#: `approvals.timeout`, its clarify timeout): the note says how long (`a`), and Apple keeps it as long.
+ASKS = ("approval", "question")
+#: The longest a note is kept for a phone that can't be reached, whatever Hermes waits: a day, as
+#: long as the relay lets Apple keep one.
+LONGEST_TTL = 86400
+
+
+def ttl(made: dict) -> int:
+    """How long Apple keeps trying a phone it can't reach with this note, in seconds: as long as
+    Hermes waits for the answer, when the note says (`a`); else by kind (`TTL`)."""
+    waits = made.get("a")
+    if made.get("k") in ASKS and isinstance(waits, int) and waits > 0:
+        return max(60, min(waits, LONGEST_TTL))
+    return TTL.get(made.get("k"), 3600)
 
 #: A note's own id (`m`): the same on every device it goes to, so clearing it on one clears it
 #: on the others (`clear_note`). Twelve hex digits.
@@ -677,7 +707,7 @@ def clear_note(note_ids: list[str]) -> dict:
 
 
 def note(kind: str, session: str = "", body: str = "", title: str = "", detail: str = "", answerable: bool = False,
-         choices: list | None = None) -> dict:
+         choices: list | None = None, waits: int | None = None) -> dict:
     """What the phone is told. `k`: what happened (below). `s`: the Hermes session. `t`: the
     conversation's title. `n`: this machine's name. `b` and `d` by kind:
 
@@ -691,9 +721,12 @@ def note(kind: str, session: str = "", body: str = "", title: str = "", detail: 
         paired, test
 
     `h`, on an approval or a question the phone can answer from the notification (one in a
-    conversation it follows): the digest of the command, or of the question, so the answer goes
-    to that one and no other. A question has it only when `choices` is given (a list, empty for
-    a question with none): one question, on a Hermes that can be asked what it is waiting on.
+    conversation it follows, or one asked in the process its Dashboard is: `Pusher.answers_here`):
+    the digest of the command, or of the question, so the answer goes to that one and no other.
+    A question has it only when `choices` is given (a list, empty for a question with none): one
+    question, on a Hermes that can be asked what it is waiting on.
+    `a`, on an approval or a question: how many seconds Hermes waits for the answer (`waits`), so
+    the phone keeps it as waiting that long (1.59.0).
     Short keys: every byte is sealed and base64-encoded into a notification Apple caps at 4 KB."""
     made = {"v": 1, "k": kind, "at": int(time.time()), "n": host_name()}
     if kind == "approval" and answerable and session:
@@ -702,6 +735,8 @@ def note(kind: str, session: str = "", body: str = "", title: str = "", detail: 
         made["h"] = digest(body)
         if choices:
             made["c"] = [clipped(choice, 60) for choice in choices[:4]]   # as many as a notification has buttons for
+    if kind in ASKS and isinstance(waits, int) and waits > 0:
+        made["a"] = waits
     for key, value, limit in (("s", session, 120), ("t", title, 80), ("d", detail, 200)):
         if value:
             made[key] = clipped(value, limit)
@@ -967,9 +1002,14 @@ class Pusher:
     """Sends notes from a thread of its own: a hook runs inside the agent's turn and must not
     wait on the network."""
 
-    def __init__(self, store: Store, title_of=None):
+    def __init__(self, store: Store, title_of=None, waits_for=None, answers_here=None):
         self.store = store
         self.title_of = title_of or (lambda session: "")
+        #: kind -> how many seconds Hermes waits for the answer to an approval or a question, or None.
+        self.waits_for = waits_for or (lambda kind: None)
+        #: platform -> whether an approval or a question asked on it, in this process, can be answered
+        #: from the phone: this process is the Dashboard it talks to (issue 89).
+        self.answers_here = answers_here or (lambda platform: False)
         self._queue: queue.Queue = queue.Queue(maxsize=200)
         self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
@@ -979,13 +1019,14 @@ class Pusher:
         """Queues a note for the phones that should hear about this conversation; how many.
         `now` sends it before returning, once: for a process on its way out, which can start no
         thread and has no time for a second try. `choices`: see `note`."""
-        devices = self.store.targets(session, platform)
+        devices = self.store.targets(session, platform, kind)
         if not devices:
             return 0
+        answerable = self.store.follows(session) or (kind in ASKS and self._answers_here(platform))
         if now:
-            return self.send(devices, note(kind, session, body, self._title(session), detail, self.store.follows(session), choices), tries=1)
+            return self.send(devices, note(kind, session, body, self._title(session), detail, answerable, choices, self._waits(kind)), tries=1)
         try:
-            self._queue.put_nowait((devices, kind, session, body, detail, self.store.follows(session), choices))
+            self._queue.put_nowait((devices, kind, session, body, detail, answerable, choices))
         except queue.Full:
             log.warning("redde-push: too many notes waiting; one dropped")
             return 0
@@ -1002,7 +1043,7 @@ class Pusher:
             except queue.Empty:
                 return
             try:
-                self.send(devices, note(kind, session, body, self._title(session), detail, answerable, choices))
+                self.send(devices, note(kind, session, body, self._title(session), detail, answerable, choices, self._waits(kind)))
             finally:
                 self._queue.task_done()
 
@@ -1011,6 +1052,21 @@ class Pusher:
             return self.title_of(session) or ""
         except Exception:
             return ""
+
+    def _waits(self, kind: str) -> int | None:
+        if kind not in ASKS:
+            return None
+        try:
+            waits = self.waits_for(kind)
+            return int(waits) if waits is not None else None
+        except Exception:
+            return None
+
+    def _answers_here(self, platform: str) -> bool:
+        try:
+            return bool(self.answers_here(platform))
+        except Exception:
+            return False
 
     def send(self, devices: list[dict], made: dict, tries: int = 2) -> int:
         """Sends now, to each phone in turn; forgets a phone the relay says is gone. Only to those
@@ -1023,7 +1079,7 @@ class Pusher:
         for device, words in sends:
             for attempt in range(1, tries + 1):
                 try:
-                    push(device, words, ttl=TTL.get(made.get("k"), 3600))
+                    push(device, words, ttl=ttl(made))
                     delivered += 1
                     break
                 except Gone:

@@ -310,6 +310,53 @@ class SendingTests(unittest.TestCase):
         self.pusher.drain()
         self.assertEqual(self.relay.pushes, [])
 
+    def test_an_approval_from_a_conversation_no_phone_follows_still_reaches_it(self):
+        # Issue 89: asked in Hermes Desktop or a terminal, which the phone never opened.
+        self.assertEqual(self.pusher.submit("approval", "desk-session", "desktop", body="rm -rf build"), 1)
+        self.pusher.drain()
+        made = self.phone.read(self.relay.pushes[0]["payload"])
+        self.assertEqual((made["k"], made["b"]), ("approval", "rm -rf build"))
+        self.assertNotIn("h", made, "nothing here says the phone can answer it")
+        self.assertNotIn("a", made, "nor how long Hermes waits")
+        self.assertEqual(self.relay.pushes[0]["ttl"], 600)
+        self.store.set_asks_all(False)
+        self.assertEqual(self.pusher.submit("approval", "desk-session", "desktop", body="rm -rf build"), 0)
+        self.assertEqual(self.pusher.submit("approval", "", "desktop", body="rm -rf build"), 0, "an ask names its conversation")
+
+    def test_an_approval_asked_where_the_dashboard_is_can_be_answered_and_says_how_long_it_waits(self):
+        pusher = core.Pusher(self.store, waits_for=lambda kind: {"approval": 86400, "question": 90}[kind],
+                             answers_here=lambda platform: platform == "desktop")
+        pusher.submit("approval", "desk-session", "desktop", body="rm -rf build")
+        pusher.submit("approval", "term-session", "cli", body="rm -rf dist")
+        pusher.submit("question", "desk-session", "desktop", body="Which branch?", choices=["main", "next"])
+        pusher.submit("reply", "api_7", "api_server", body="Done.")
+        pusher.drain()
+        made = [self.phone.read(sent["payload"]) for sent in self.relay.pushes]
+        self.assertEqual([(m["k"], "h" in m, m.get("a")) for m in made],
+                         [("approval", True, 86400), ("approval", False, 86400), ("question", True, 90), ("reply", False, None)])
+        self.assertEqual(made[0]["h"], core.digest("rm -rf build"))
+        self.assertEqual(made[2]["c"], ["main", "next"])
+        self.assertEqual([sent["ttl"] for sent in self.relay.pushes], [86400, 86400, 90, 3600],
+                         "Apple keeps it as long as Hermes waits (the reply as before)")
+
+    def test_a_note_is_kept_for_an_unreachable_phone_as_long_as_hermes_waits_within_a_week(self):
+        self.assertEqual(core.ttl({"k": "approval", "a": 7200}), 7200)
+        self.assertEqual(core.ttl({"k": "approval", "a": 10}), 60)
+        self.assertEqual(core.ttl({"k": "question", "a": 10 ** 9}), core.LONGEST_TTL)
+        self.assertEqual(core.ttl({"k": "approval"}), 600)
+        self.assertEqual(core.ttl({"k": "reply", "a": 7200}), 3600, "only an ask carries a wait")
+        self.assertEqual(core.note("reply", "s1", "Done.", waits=7200).get("a"), None)
+        self.assertEqual(core.note("question", "s1", "Which?", waits=0).get("a"), None)
+
+    def test_a_broken_wait_or_check_sends_the_note_all_the_same(self):
+        def broken(_):
+            raise RuntimeError("no config")
+        pusher = core.Pusher(self.store, waits_for=broken, answers_here=broken)
+        self.assertEqual(pusher.submit("approval", "desk-session", "desktop", body="ls"), 1)
+        pusher.drain()
+        made = self.phone.read(self.relay.pushes[0]["payload"])
+        self.assertEqual((made["k"], "h" in made, "a" in made), ("approval", False, False))
+
     def test_a_phone_the_relay_no_longer_has_is_forgotten(self):
         self.relay.status = 410
         self.pusher.submit("approval", "api_7", "api_server", body="rm -rf build")
@@ -700,10 +747,15 @@ class HookTests(unittest.TestCase):
         plugin._on_answer(session_id="20261007_1", platform="desktop", assistant_message=Answer(content="No question here."))
         self.assertEqual(len(self.sent()), 3)
 
-    def test_a_question_in_a_conversation_nobody_follows_stays_at_the_desk(self):
+    def test_a_question_in_a_conversation_nobody_follows_reaches_the_phone_unless_asks_are_mine(self):
+        # Issue 89 (1.59.0): an approval or a question from any conversation reaches the phones.
         plugin._on_answer(session_id="desk_1", platform="tui", assistant_message=Answer(("clarify", {"question": "Sure?"})))
-        self.assertEqual(self.sent(), [])
+        self.assertEqual([(n["k"], n["b"]) for n in self.sent()], [("question", "Sure?")])
         self.assertEqual(plugin._waiting._watched, {}, "and nobody looks for prompts there")
+        plugin._store.set_asks_all(False)   # hermes redde-push approvals mine
+        plugin._on_answer(session_id="desk_2", platform="tui", assistant_message=Answer(("clarify", {"question": "Really?"})))
+        plugin._on_approval(command="rm -rf build", session_id="desk_2")
+        self.assertEqual(len(self.sent()), 1, "with approvals mine, they stay at the desk as before")
 
     def test_a_sudo_password_or_a_secret_asked_for_while_tools_run_reaches_the_phone(self):
         self.follow("20261007_1")

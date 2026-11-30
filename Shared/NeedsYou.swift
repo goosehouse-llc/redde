@@ -3,7 +3,7 @@ import Foundation
 /// Something an agent has stopped for: a command to approve, a question, a password or a secret
 /// it wants. One per conversation, since Hermes waits on one thing at a time in a session.
 nonisolated struct WaitingRequest: Codable, Sendable, Equatable, Identifiable {
-    enum Kind: String, Codable, Sendable { case approval, question, sudo, secret }
+    enum Kind: String, Codable, Sendable, CaseIterable { case approval, question, sudo, secret }
 
     /// The Hermes session's id, or the app's own conversation's when the server has none for it
     /// (`NeedsYou.key`). A request the app saw and the notification a paired Hermes sent about
@@ -42,6 +42,7 @@ nonisolated enum NeedsYou {
     private static let key = "needsYou"
     private static let settledKey = "needsYou.settled"
     private static let hiddenKey = "needsYou.hidesWords"
+    private static let waitsKey = "needsYou.waits"
 
     /// A request that is over, remembered for as long as Hermes would have waited on it. A note
     /// about it can still be on its way (a push takes its time, and an answer on the card in
@@ -66,6 +67,22 @@ nonisolated enum NeedsYou {
         }
     }
 
+    /// How long Hermes waits on this kind of request: as its last note said (`PushNote.a`,
+    /// Redde's plugin 1.59, GitHub issue 89: one set to wait a day kept its approval five
+    /// minutes here), else by its defaults (`lifetime`). One for every server.
+    static func wait(for kind: WaitingRequest.Kind, in defaults: UserDefaults? = shared) -> TimeInterval {
+        if let said = defaults?.dictionary(forKey: waitsKey)?[kind.rawValue] as? Double, said > 0 { return said }
+        return lifetime(kind)
+    }
+
+    private static func learn(_ seconds: Int?, for kind: WaitingRequest.Kind, in defaults: UserDefaults?) {
+        guard let seconds, seconds > 0 else { return }
+        var waits = defaults?.dictionary(forKey: waitsKey) ?? [:]
+        guard waits[kind.rawValue] as? Double != Double(seconds) else { return }
+        waits[kind.rawValue] = Double(seconds)
+        defaults?.set(waits, forKey: waitsKey)
+    }
+
     static func key(session: String?, conversation: UUID) -> String {
         session ?? "c:\(conversation.uuidString)"
     }
@@ -76,15 +93,22 @@ nonisolated enum NeedsYou {
     }
 
     /// Records a request, in place of whatever its conversation waited on before. False when
-    /// that is what was there already.
+    /// that is what was there already. `told`: its `until` is what Hermes said it waits, not a
+    /// guess.
     @discardableResult
-    static func note(_ request: WaitingRequest, at now: Date = .now, in defaults: UserDefaults? = shared) -> Bool {
+    static func note(_ request: WaitingRequest, told: Bool = false, at now: Date = .now, in defaults: UserDefaults? = shared) -> Bool {
         var requests = all(in: defaults).filter { $0.until > now }
         if let i = requests.firstIndex(where: { $0.id == request.id }) {
             // The same request heard of twice, from the app's card and from Hermes's note a few
-            // seconds apart, keeps its clock.
+            // seconds apart, keeps its clock; until when it holds, Hermes's note knows better.
             if requests[i].kind == request.kind, requests[i].text == request.text,
-               abs(requests[i].since.timeIntervalSince(request.since)) < 60 { return false }
+               abs(requests[i].since.timeIntervalSince(request.since)) < 60 {
+                guard told, abs(requests[i].until.timeIntervalSince(request.until)) >= 1 else { return false }
+                requests[i].until = request.until
+                if requests[i].digest == nil { requests[i].digest = request.digest }
+                save(requests, in: defaults)
+                return true
+            }
             requests[i] = request
         } else {
             requests.append(request)
@@ -125,17 +149,20 @@ nonisolated enum NeedsYou {
         case .task, .paired, .test, .widget, .group, .groupWait, .routine, .call, .ideas, .watch, .key, .leave, .mail, .work, .clear: return false
         }
         let since = pushed.at.map { Date(timeIntervalSince1970: $0) } ?? now
-        let until = since.addingTimeInterval(lifetime(waiting))
+        let told = (pushed.a ?? 0) > 0
+        if told { learn(pushed.a, for: waiting, in: defaults) }
+        let waits = told ? TimeInterval(pushed.a ?? 0) : wait(for: waiting, in: defaults)
+        let until = since.addingTimeInterval(waits)
         guard until > now else { return false }   // a note that arrived after its request ran out
         let text = pushed.b?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         // The request this note is about is over already, by the app's own account.
-        if let over = settled(in: defaults)[session], over.kind == waiting, now.timeIntervalSince(over.at) < lifetime(waiting),
+        if let over = settled(in: defaults)[session], over.kind == waiting, now.timeIntervalSince(over.at) < waits,
            sameWords(over.text, text) { return false }
         let choices = (pushed.c ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.prefix(4)
         return note(WaitingRequest(id: session, kind: waiting, title: pushed.t?.isEmpty == false ? pushed.t : nil,
                                    text: String(text.prefix(300)), session: session, since: since, until: until,
                                    choices: choices.isEmpty ? nil : Array(choices), digest: pushed.h?.isEmpty == false ? pushed.h : nil),
-                    at: now, in: defaults)
+                    told: told, at: now, in: defaults)
     }
 
     /// The app is locked behind Face ID (Settings → Privacy): the widgets then say that something
@@ -162,7 +189,8 @@ nonisolated enum NeedsYou {
         var kept = settled(in: defaults)
         guard over != nil || kept[id] != nil else { return }
         kept[id] = over
-        kept = kept.filter { now.timeIntervalSince($0.value.at) < lifetime(.question) }
+        let longest = WaitingRequest.Kind.allCases.map { wait(for: $0, in: defaults) }.max() ?? lifetime(.question)
+        kept = kept.filter { now.timeIntervalSince($0.value.at) < longest }
         if kept.isEmpty { defaults?.removeObject(forKey: settledKey); return }
         if let data = try? JSONEncoder().encode(kept) { defaults?.set(data, forKey: settledKey) }
     }

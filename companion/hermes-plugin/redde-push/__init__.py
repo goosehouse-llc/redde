@@ -127,9 +127,73 @@ def _state() -> tuple[core.Store, core.Pusher]:
     global _store, _pusher
     if _store is None or _pusher is None:
         _store = core.Store(_home())
-        _pusher = core.Pusher(_store, title_of=_title)
+        _pusher = core.Pusher(_store, title_of=_title, waits_for=_waits_for, answers_here=_answers_here)
         atexit.register(_leave)
     return _store, _pusher
+
+
+#: How long Hermes waits for an answer when it says nothing else (its own defaults).
+APPROVAL_WAIT, QUESTION_WAIT = 300, 90
+
+
+def _waits_for(kind: str) -> int | None:
+    """How many seconds Hermes waits for the answer to an approval (`approvals.timeout`) or a
+    question (its clarify timeout) before it gives up, by its own reading where it has one, so the
+    phone keeps the ask that long (issue 89: the app assumed 300 s, the plugin 600 s). A wait
+    without end (0 or less) is kept as long as a note can be (`core.LONGEST_TTL`)."""
+    if kind == "approval":
+        try:
+            from tools.approval_context import _get_approval_timeout
+            seconds = int(_get_approval_timeout())
+        except Exception:
+            try:
+                seconds = int(((_config().get("approvals") or {}).get("timeout")) or APPROVAL_WAIT)
+            except (TypeError, ValueError):
+                seconds = APPROVAL_WAIT
+    elif kind == "question":
+        config = _config()
+        try:
+            from tools.clarify_gateway import resolve_clarify_timeout
+            seconds = int(resolve_clarify_timeout(config))
+        except Exception:
+            raw = (config.get("clarify") or {}).get("timeout")
+            if raw is None:
+                raw = (config.get("agent") or {}).get("clarify_timeout", QUESTION_WAIT)
+            try:
+                seconds = int(raw)
+            except (TypeError, ValueError):
+                seconds = QUESTION_WAIT
+    else:
+        return None
+    return seconds if seconds > 0 else core.LONGEST_TTL
+
+
+#: The platforms a turn runs on when a Dashboard client put it there: Hermes Desktop or Redde on
+#: `hermes serve` ("desktop", or "tui" when no source was given), the Webapp ("gui").
+ANSWERABLE = DASHBOARD + ("gui",)
+#: The processes that serve a Dashboard: `hermes serve`, and the gateway with its Webapp.
+DASHBOARD_PROCESSES = ("serve", "gateway")
+#: The processes that never do: a terminal's own Hermes, its TUI, a schedule's run.
+NOT_DASHBOARD = ("cli", "tui", "cron")
+
+
+def _answers_here(platform: str) -> bool:
+    """Whether an approval or a question asked here, on this platform, can be answered from the
+    phone's notification: the phone answers over the Dashboard, by opening the conversation and
+    asking what it waits on, so it must be waiting in the process that serves it (issue 89: a turn
+    in Hermes Desktop, which the phone never opened). Hermes 0.23 says what process this is
+    (`hermes serve` its own; `hermes dashboard` says nothing); where it doesn't, the Dashboard's
+    web server being loaded here says so. A terminal's own Hermes is not."""
+    if platform not in ANSWERABLE:
+        return False
+    try:
+        from hermes_cli.observability.shared_metrics_process import current_process_kind
+        kind = current_process_kind()
+    except Exception:
+        kind = ""
+    if kind in DASHBOARD_PROCESSES:
+        return True
+    return kind not in NOT_DASHBOARD and "hermes_cli.web_server" in sys.modules
 
 
 def _watchers() -> tuple[core.Turns, core.Waiting]:
@@ -964,6 +1028,8 @@ def _cli_setup(parser) -> None:
     remove.add_argument("phone", help="its name or id, as `list` shows them")
     notify = actions.add_parser("notify", help="which conversations notify")
     notify.add_argument("which", choices=["mine", "all"], help="mine: the ones the device took part in. all: every one")
+    approvals = actions.add_parser("approvals", help="which conversations' approvals and questions notify")
+    approvals.add_argument("which", choices=["all", "mine"], help="all: every one (the default). mine: as notify says")
 
 
 def _cli(args) -> None:
@@ -980,6 +1046,7 @@ def _cli(args) -> None:
             print(f"{device.get('name', 'iPhone')}{kind}  {device['id']}  paired {time.strftime('%Y-%m-%d', time.localtime(device.get('paired_at', 0)))}")
         if store.devices:
             print("Notifying about: " + ("every conversation" if store.notify_all else "the conversations each device took part in"))
+            print("Approvals and questions: " + ("from every conversation" if store.asks_all or store.notify_all else "as above"))
     elif action == "test":
         if not store.devices:
             print("No device is paired. Run: hermes redde-push pair")
@@ -997,6 +1064,10 @@ def _cli(args) -> None:
     elif action == "notify":
         store.set_notify_all(args.which == "all")
         print("Every conversation on this Hermes notifies." if args.which == "all" else "Only the conversations each device took part in notify.")
+    elif action == "approvals":
+        store.set_asks_all(args.which == "all")
+        print("Approvals and questions from every conversation on this Hermes notify." if args.which == "all"
+              else "Approvals and questions notify as the other notes do (hermes redde-push notify).")
     else:
         print(__doc__.strip())
 

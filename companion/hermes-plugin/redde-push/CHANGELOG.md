@@ -3,6 +3,20 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.59.0 (2026-11-30)
+
+- Approvals and questions from every conversation (issue 89): one asked in Hermes Desktop or at a
+  terminal, which the phone never took part in, now reaches every paired phone, even under
+  `notify mine`. `hermes redde-push approvals mine` turns that off; `approvals all` (the default) on.
+- They can be answered from the notification when they wait in the process that serves the
+  Dashboard (`hermes serve`, `hermes dashboard`, or the gateway with its Webapp): Hermes
+  Desktop's turns too, not only the conversations the phone follows. One asked in a terminal's
+  own Hermes comes without buttons, as the phone can't reach it.
+- How long Hermes waits for the answer goes with them (`a`, in seconds): `approvals.timeout` for an
+  approval, the clarify timeout for a question, read as Hermes reads them. Apple keeps the note as
+  long for a phone it can't reach (a minute to a day, as the relay allows), not the 10 minutes it
+  was, and Redde keeps the ask on the chat list and the Needs You widget that long.
+
 ## 1.58.0 (2026-11-27)
 
 - Agents Bring Up (`proactive.py`): one dial, kept on this Hermes for every agent and every device,
