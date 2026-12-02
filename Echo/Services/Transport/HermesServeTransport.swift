@@ -458,11 +458,29 @@ nonisolated struct HermesServeTransport: HermesTransport {
     /// workspace: the host answers with a reference to it (`@file:attachments/notes.txt`), and
     /// the agent learns of the file only if the message names it. That reference is returned.
     /// The disk read and base64 of up to 8 MB happen off the main actor.
+    ///
+    /// A PDF the host can't turn into pages (no `pdftoppm` there, too big, not really a PDF,
+    /// or a Hermes without `pdf.attach`) goes as a file instead, so the message still goes out.
+    /// Hermes tells the agent where it is and to open it with its tools.
     @MainActor
     private static func attach(_ att: Attachment, runtime: String, client: HermesServeClient) async throws -> String? {
         let (method, params) = await Task.detached { Self.attachFrame(att, runtime: runtime) }.value
-        let result = try await client.call(method, params: params)
-        return method == "file.attach" ? result["ref_text"]?.string?.nilIfEmpty : nil
+        do {
+            let result = try await client.call(method, params: params)
+            return method == "file.attach" ? result["ref_text"]?.string?.nilIfEmpty : nil
+        } catch let error as HermesServeClient.RPCError where method == "pdf.attach" && pdfGoesAsFile(error) {
+            let (_, fileParams) = await Task.detached { Self.fileFrame(att, runtime: runtime) }.value
+            let result = try await client.call("file.attach", params: fileParams)
+            return result["ref_text"]?.string?.nilIfEmpty
+        }
+    }
+
+    /// `pdf.attach` refusals that sending the PDF as a file gets around: 5028 the host couldn't
+    /// make its pages (`pdftoppm` missing, failed or too slow), 4018 too big for pages, 4017 not
+    /// really a PDF, -32601 a Hermes that has no `pdf.attach`. Anything else (a busy or gone
+    /// session) stays an error.
+    nonisolated static func pdfGoesAsFile(_ error: HermesServeClient.RPCError) -> Bool {
+        [5028, 4018, 4017, -32601].contains(error.code)
     }
 
     /// The message as it is submitted: what was typed, then the files it comes with, by the
@@ -482,8 +500,13 @@ nonisolated struct HermesServeTransport: HermesTransport {
             ("pdf.attach", .object(["session_id": .string(runtime), "content_base64": .string(att.data.base64EncodedString()),
                                     "filename": .string(att.filename)]))
         case .text, .other:
-            ("file.attach", .object(["session_id": .string(runtime), "data_url": .string(att.dataURL), "name": .string(att.filename)]))
+            fileFrame(att, runtime: runtime)
         }
+    }
+
+    /// Any attachment put in the session's workspace; the host answers with an `@file:` reference.
+    nonisolated static func fileFrame(_ att: Attachment, runtime: String) -> (method: String, params: JSONValue) {
+        ("file.attach", .object(["session_id": .string(runtime), "data_url": .string(att.dataURL), "name": .string(att.filename)]))
     }
 
     /// The level a typed `/reasoning <level>` asks for, or nil when the command is something

@@ -148,6 +148,25 @@ struct ComposerLogicTests {
         #expect(prompt("Compare", ["@file:attachments/a.csv", "@file:`attachments/b 2.csv`"]) == "Compare\n\n@file:attachments/a.csv @file:`attachments/b 2.csv`")
     }
 
+    /// 12-02: a Hermes with no poppler refused three PDFs (5028) and the whole message failed.
+    @Test func aPDFTheHostCantPageGoesAsAFile() {
+        typealias RPCError = HermesServeClient.RPCError
+        let goes = HermesServeTransport.pdfGoesAsFile
+        #expect(goes(RPCError(code: 5028, message: "pdftoppm not installed (poppler-utils package required)")))
+        #expect(goes(RPCError(code: 5028, message: "pdftoppm timed out (>120s)")))
+        #expect(goes(RPCError(code: 4018, message: "PDF too large; cap is 20 MB")))
+        #expect(goes(RPCError(code: 4017, message: "payload is not a PDF (missing %PDF- magic bytes)")))
+        #expect(goes(RPCError(code: -32601, message: "unknown method: pdf.attach")), "a Hermes without pdf.attach")
+        #expect(!goes(RPCError(code: 4001, message: "session_busy")), "a busy session is still an error")
+        #expect(!goes(RPCError(code: 4010, message: "session not found")))
+
+        let pdf = Echo.Attachment(kind: .pdf, filename: "Player1.pdf", mimeType: "application/pdf", data: Data("%PDF-1.7".utf8))
+        let (method, params) = HermesServeTransport.fileFrame(pdf, runtime: "r1")
+        #expect(method == "file.attach")
+        #expect(params["session_id"]?.string == "r1" && params["name"]?.string == "Player1.pdf")
+        #expect(params["data_url"]?.string == "data:application/pdf;base64," + Data("%PDF-1.7".utf8).base64EncodedString())
+    }
+
     @Test func whatIsDictatedJoinsTheDraftAsWords() {
         #expect(Dictation.joined("", "hello there") == "hello there")
         #expect(Dictation.joined("Remind me", "to call the vet") == "Remind me to call the vet")
