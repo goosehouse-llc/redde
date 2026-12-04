@@ -82,11 +82,14 @@ struct SpeechLanguageView: View {
         status = .downloading
         do {
             try await SpeechRecognizer.prepareAssets(for: chosen)
-            guard !Task.isCancelled else { return }
+            let ready = Set(await SpeechRecognizer.readyLocales.map { $0.identifier(.bcp47) })
+            guard !Task.isCancelled, settings.speechLocale.identifier(.bcp47) == chosen.identifier(.bcp47) else { return }
+            installed = ready
             status = .idle
-            installed = Set(await SpeechRecognizer.readyLocales.map { $0.identifier(.bcp47) })
         } catch {
-            guard !Task.isCancelled else { return }
+            let ready = Set(await SpeechRecognizer.readyLocales.map { $0.identifier(.bcp47) })
+            guard !Task.isCancelled, settings.speechLocale.identifier(.bcp47) == chosen.identifier(.bcp47) else { return }
+            installed = ready
             status = .failed(error.localizedDescription)
         }
     }
