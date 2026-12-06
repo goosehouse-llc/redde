@@ -123,3 +123,28 @@ nonisolated struct TodayList: Codable, Equatable, Identifiable, Sendable {
         }
     }
 }
+
+/// A dated item due today or before, wherever it is: the Today page's Due Today (2026-12-06,
+/// option A: Today is only the day; the lists themselves have their own page).
+nonisolated struct DueItem: Identifiable, Equatable, Sendable {
+    let list: TodayList
+    let item: TodayList.Item
+    /// Its day is past (earlier today is still today).
+    let overdue: Bool
+    var id: String { list.id + "/" + item.id }
+
+    /// Every open item with a date before tomorrow, overdue first, then by when. Not a watch
+    /// list's: a film night is on the calendar, and Today lists it with the events.
+    static func gathered(from lists: [TodayList], now: Date = .now, calendar: Calendar = .current) -> [DueItem] {
+        let today = calendar.startOfDay(for: now)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
+        return lists.filter { $0.kind != .watch }
+            .flatMap { list in
+                list.open.compactMap { item -> DueItem? in
+                    guard let when = item.when, when < tomorrow else { return nil }
+                    return DueItem(list: list, item: item, overdue: when < today)
+                }
+            }
+            .sorted { ($0.item.when ?? .distantPast) < ($1.item.when ?? .distantPast) }
+    }
+}

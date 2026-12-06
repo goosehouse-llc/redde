@@ -56,9 +56,10 @@ extension ConversationsList {
             Group {
                 // The drawer's places, from a keyboard (they were the classic list's tabs).
                 Button("Chats") { drawerPage = nil }.keyboardShortcut("1", modifiers: .command)
-                Button("Planned") { drawerPage = .planned }.keyboardShortcut("2", modifiers: .command)
-                Button("Board") { drawerPage = .board }.keyboardShortcut("3", modifiers: .command)
-                Button("Made") { drawerPage = .made }.keyboardShortcut("4", modifiers: .command)
+                Button { drawerPage = .today } label: { Text(NewDrawer.Page.today.title) }.keyboardShortcut("2", modifiers: .command)
+                Button { drawerPage = .lists } label: { Text(NewDrawer.Page.lists.title) }.keyboardShortcut("3", modifiers: .command)
+                Button { drawerPage = .goals } label: { Text(NewDrawer.Page.goals.title) }.keyboardShortcut("4", modifiers: .command)
+                Button { drawerPage = .work } label: { Text(NewDrawer.Page.work.title) }.keyboardShortcut("5", modifiers: .command)
             }
             .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
         }
@@ -460,9 +461,9 @@ extension ConversationsList {
             arrangingBots = false
         }
         .refreshable { if usesLedger { await refresh() } }
-        // The calendar's next event, kept to the minute while the list is on screen and shows it:
-        // the strip's Up Next tile, or the Today page's calendar tile. The only such loop (the
-        // Today page had its own too, and this one ran with a chat open over the list).
+        // The calendar's events, kept to the minute while the list is on screen and shows them:
+        // Today's Up Next (the rest of the day since 2026-12-06). The only such loop (the Today
+        // page had its own too, and this one ran with a chat open over the list).
         .task(id: "\(settings.todayUpNext)|\(isShowing)|\(scenePhase == .active && pace.onScreen)") {
             let onPage = !UserDefaults.standard.bool(forKey: TodayStrip.calendarHiddenKey)
             guard settings.todayUpNext || onPage, isShowing, scenePhase == .active, pace.onScreen else { return }

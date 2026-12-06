@@ -6,10 +6,11 @@ final class TodayStripUITests: XCTestCase {
     /// The demo goal's page as the List it was before the Trail (2026-11-25).
     private static let goalAsList = ["-listLayouts", "<dict><key>goal:g10k</key><string>list</string></dict>"]
 
-    private func openDrawer(_ more: [String] = []) -> XCUIApplication {
+    /// The drawer's `page` open (2026-12-06: goals on Goals, briefings on Today).
+    private func openDrawer(_ more: [String] = [], page: String = "today") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoGoals", "-echo.demoBriefings", "day", "-echo.drawerPage", "today"]
+        app.launchArguments = ["-echo.demo", "-echo.demoGoals", "-echo.demoBriefings", "day", "-echo.drawerPage", page]
             + more + XCUIApplication.straightToChat
         app.launch()
         // (the chat's own scroll view isn't always one XCTest finds, 2026-11-22: the composer instead)
@@ -36,7 +37,7 @@ final class TodayStripUITests: XCTestCase {
     /// sense"): theirs a checklist, ticked on the goal's page and the count follows at once; the
     /// Today tile's check ticks off the next one without opening the goal.
     func testTheirStepsAreTickedOnTheGoalAndFromToday() {
-        let app = openDrawer(Self.goalAsList)
+        let app = openDrawer(Self.goalAsList, page: "goals")
         let goal = tile(app, "Run a 10K by March")
         XCTAssertTrue(goal.waitForExistence(timeout: 10), "No goal tile")
         XCTAssertTrue(app.staticTexts["Next: Long run at 8 km"].exists || tile(app, "Long run at 8 km").exists,
@@ -82,6 +83,10 @@ final class TodayStripUITests: XCTestCase {
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        // (Today has them as one line since 2026-11-30: opened, the deck.)
+        let line = app.buttons["today.ideas"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "No ideas line")
+        line.tap()
         let card = app.staticTexts["Book the vet for Pickles"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10), "No idea card")
         card.tap()
@@ -109,7 +114,7 @@ final class TodayStripUITests: XCTestCase {
     func testAListOpensAsItsOwnPage() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "today"] + XCUIApplication.straightToChat
+        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "lists"] + XCUIApplication.straightToChat
         app.launch()
         // (the chat's own scroll view isn't always one XCTest finds, 2026-11-22: the composer instead)
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
@@ -146,7 +151,7 @@ final class TodayStripUITests: XCTestCase {
     func testAnItemIsEditedFromItsLongPress() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "today"] + XCUIApplication.straightToChat
+        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "lists"] + XCUIApplication.straightToChat
         app.launch()
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
@@ -187,7 +192,7 @@ final class TodayStripUITests: XCTestCase {
     func testAWatchListIsACleanList() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "today", "-linkPreviews", "YES",
+        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "lists", "-linkPreviews", "YES",
                                "-listLayouts", "<dict/>"] + XCUIApplication.straightToChat
         app.launch()
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
@@ -230,7 +235,7 @@ final class TodayStripUITests: XCTestCase {
     func testAWatchListAsTicketStubs() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "today", "-linkPreviews", "YES",
+        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "lists", "-linkPreviews", "YES",
                                "-listLayouts", "<dict/>"] + XCUIApplication.straightToChat
         app.launch()
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
@@ -295,7 +300,7 @@ final class TodayStripUITests: XCTestCase {
     func testAWatchListAsAShelf() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "today", "-linkPreviews", "YES",
+        app.launchArguments = ["-echo.demo", "-echo.demoLists", "-echo.drawerPage", "lists", "-linkPreviews", "YES",
                                "-listLayouts", "<dict/>"] + XCUIApplication.straightToChat
         app.launch()
         XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
@@ -400,6 +405,52 @@ final class TodayStripUITests: XCTestCase {
 
         pick(app, "By When")
         XCTAssertTrue(app.staticTexts["Overdue"].waitForExistence(timeout: 5) || app.staticTexts["Today"].exists, "By When didn't come back")
+    }
+
+    /// Option A (2026-12-06): Today is only the day. The House To-Dos' dated items are under Due
+    /// Today, the one from yesterday marked Overdue; its tick checks it off from there, and a tap
+    /// on another opens its list.
+    func testTodayGathersWhatIsDueFromTheLists() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-echo.demo", "-echo.screen", "sessions", "-echo.demoLists", "house", "-echo.drawerPage", "today"]
+            + XCUIApplication.straightToChat
+        app.launch()
+        // The house list opens at launch: put away, Today is under it.
+        let look = app.buttons["Change Look"].firstMatch
+        XCTAssertTrue(look.waitForExistence(timeout: 15), "The house list didn't open")
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(look.waitForNonExistence(timeout: 5), "The house list didn't close")
+        /// An item's row (its tick is a button of its own, "Done: …").
+        func row(_ words: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label BEGINSWITH 'Done')", words)).firstMatch
+        }
+        let water = row("Pay the water bill")
+        XCTAssertTrue(water.waitForExistence(timeout: 10), "Yesterday's bill isn't due on Today")
+        XCTAssertTrue(water.label.contains("Overdue"), "Yesterday's bill isn't overdue: \(water.label)")
+        let dentist = row("Call the dentist")
+        XCTAssertTrue(dentist.exists, "Today's call isn't due on Today")
+        XCTAssertFalse(row("Renew the car registration").exists,
+                       "Something due in four days is on Today")
+        XCTAssertTrue(app.staticTexts["DUE TODAY"].exists, "No Due Today heading")
+        shot(app, "today-due")
+        app.buttons["today.due.tick"].firstMatch.tap()
+        XCTAssertTrue(water.waitForNonExistence(timeout: 5), "The tick didn't check the bill off")
+        dentist.tap()
+        XCTAssertTrue(look.waitForExistence(timeout: 5), "The item didn't open its list")
+    }
+
+    /// Option A (2026-12-06): Planned, Board and Made are Work's tabs.
+    func testWorkHasPlannedBoardAndMade() {
+        let app = openDrawer(page: "work")
+        let tabs = ["Planned", "Board", "Made"].map { app.buttons[$0].firstMatch }
+        XCTAssertTrue(tabs[0].waitForExistence(timeout: 10), "No Work tabs")
+        for tab in tabs {
+            tab.tap()
+            XCTAssertTrue(tab.isSelected, "\(tab.label) didn't open")
+        }
+        shot(app, "work-made")
+        tabs[0].tap()
     }
 
     /// A help line tapped: the list goes, and the agent is asked in a new conversation.
@@ -509,7 +560,7 @@ final class TodayStripUITests: XCTestCase {
 
     /// The goal's page, opened from its tile in the drawer, in one layout.
     private func openGoal(as layout: String) -> XCUIApplication {
-        let app = openDrawer(["-listLayouts", "<dict><key>goal:g10k</key><string>\(layout)</string></dict>"])
+        let app = openDrawer(["-listLayouts", "<dict><key>goal:g10k</key><string>\(layout)</string></dict>"], page: "goals")
         let goal = tile(app, "Run a 10K by March")
         XCTAssertTrue(goal.waitForExistence(timeout: 10), "No goal tile")
         reach(app, goal)
@@ -580,7 +631,7 @@ final class TodayStripUITests: XCTestCase {
     }
 
     func testAGoalTileOpensTheGoal() {
-        let app = openDrawer(Self.goalAsList)
+        let app = openDrawer(Self.goalAsList, page: "goals")
         let goal = tile(app, "Run a 10K by March")
         XCTAssertTrue(goal.waitForExistence(timeout: 5), "No goal tile")
         reach(app, goal)
@@ -693,14 +744,14 @@ final class TodayStripUITests: XCTestCase {
 
     /// 2026-11-11: holding the second tile (a to-do list after the inbox) brought up the first's
     /// menu: the strip is one row of the list, and a row keeps one hold menu. Each tile has its own.
+    /// (On Goals since 2026-12-06: the second goal's menu has Move Left, the first's hasn't.)
     func testHoldingTheSecondTileOpensItsOwnMenu() {
-        let app = openDrawer()
-        let goal = tile(app, "Run a 10K by March")
-        XCTAssertTrue(goal.waitForExistence(timeout: 5), "No goal tile")
-        reach(app, goal)
+        let app = openDrawer(["-todayTileOrder", "()"], page: "goals")
+        let goal = tile(app, "Order dinner in Spanish")
+        XCTAssertTrue(goal.waitForExistence(timeout: 5), "No second goal tile")
         goal.press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Tile Color"].waitForExistence(timeout: 5), "No menu")
-        XCTAssertFalse(app.buttons["Later"].exists, "The briefing's menu came up for the goal")
+        XCTAssertTrue(app.buttons["Move Left"].exists, "The first goal's menu came up for the second")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "held-goal"
         shot.lifetime = .keepAlways

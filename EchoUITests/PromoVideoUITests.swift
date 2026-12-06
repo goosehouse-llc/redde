@@ -1133,7 +1133,7 @@ final class PromoVideoUITests: XCTestCase {
         slide(tile, by: -320, hold: 0.4)
         mark("slid")
         hold(1.6)
-        app.buttons["drawer.place.planned"].firstMatch.tap()
+        app.buttons["drawer.place.work"].firstMatch.tap()
         mark("planned")
         hold(3.5)
         mark("end")

@@ -1,18 +1,22 @@
 import SwiftUI
 
-/// The drawer's Today page (2026-11-13; a row of small tiles at the top of the classic list from
-/// 2026-11-06 until that list was retired): the Inbox, the briefings not read yet and the goals
-/// as tiles two to a row, each showing what it is (the unread count, a list's items, a goal's
-/// ring, the next event). A tap opens what a tile is; a briefing's hold menu has Done, Later and Stop These Notifications.
-/// Each kind still follows Settings → Chat List. The person's lists (2026-11-09, `TodayLists`) come right after
-/// the Inbox, one tile each, and stay until a list is deleted. Up Next (2026-11-12, when turned
-/// on) is the next event on the calendar. The tiles go in the order the person arranged them
-/// (2026-11-12: Move Left / Right on a tile's hold menu, or Arrange Tiles…).
+/// The drawer's Today, Lists and Goals pages (2026-12-06, option A; before, one Today page from
+/// 2026-11-13 held them all, and a row of small tiles topped the classic list from 2026-11-06).
+/// Today is only the day: its counts, the ideas line, what's left of it on the calendar (Up Next,
+/// when on), the dated items due on every list, then the Inbox and the briefings not read yet as
+/// tiles. Lists has every list as a tile (2026-11-09, `TodayLists`) and the pinned cards after;
+/// Goals has every goal, those waiting on the person first. A tap opens what a tile is; a
+/// briefing's hold menu has Done, Later and Stop These Notifications. The Inbox and briefings
+/// follow Settings → Chat List. The tiles go in the order the person arranged them (2026-11-12:
+/// Move Left / Right on a tile's hold menu, or Arrange Tiles…), one order kept for all three pages.
 struct TodayStrip: View {
+    /// Which page it draws.
+    enum Shows: Hashable { case day, lists, goals }
     let openGoal: (GoalReport) -> Void
     /// A row just under the three counts, before the tiles: the agents' ideas as one line
     /// (asked 2026-11-30).
     var belowCounts: AnyView? = nil
+    var shows: Shows = .day
     @State private var mail = MailCenter.shared
     @State private var goals = GoalsInbox.shared
     @State private var briefings = BriefingsInbox.shared
@@ -21,15 +25,17 @@ struct TodayStrip: View {
     @State private var settings = Settings.shared
     @State private var arranging = false
     @Environment(\.openURL) private var openURL
-    /// The page keeps a calendar tile beside the inbox (asked 2026-11-13) whether or not Up Next
-    /// is on, until its hold menu hides it.
+    /// Today keeps Up Next (a calendar tile from 2026-11-13, the rest of the day's events from
+    /// 2026-12-06) whether or not Settings' Up Next is on, until its menu hides it.
     @AppStorage(TodayStrip.calendarHiddenKey) private var calendarHiddenOnPage = false
     static let calendarHiddenKey = "today.page.calendarHidden"
-    /// Calendar access given from the tile, so it changes at once even with nothing coming up.
+    /// Calendar access given from Up Next, so it changes at once even with nothing coming up.
     @State private var calendarGranted = false
-    /// Once, when the calendar tile first comes to the page: forget where Up Next was placed in
-    /// the strip, so the tile starts beside the inbox (`besideInbox`).
-    @AppStorage("today.page.calendarBesideInbox") private var calendarMovedBesideInbox = false
+    /// New List's name box, and why the list couldn't be made.
+    @State private var addingList = false
+    @State private var newListTitle = ""
+    @State private var listError: String?
+    @State private var addingGoal = false
     /// A briefing whose job's time is being changed (asked 2026-11-11).
     @State private var retiming: AgentBriefing?
     /// A briefing whose job is being changed: its time, what it asks, paused, or gone (asked 2026-12-05).
@@ -46,29 +52,22 @@ struct TodayStrip: View {
     }
 
     var body: some View {
-        let account = ChatListCard.inbox.isShown && mail.isSetUp ? mail.inbox : nil
-        let deck = ChatListCard.briefings.isShown ? briefings.deck : []
-        let goalList = ChatListCard.goals.isShown ? goals.onList : []
-        let todayLists = ChatListCard.lists.isShown ? lists.lists : []
-        let calendarTile = settings.todayUpNext || !calendarHiddenOnPage
-        // The tile shows with nothing coming up too (and asks for the calendars).
-        let event = calendarTile ? upNext.next : nil
+        let account = shows == .day && ChatListCard.inbox.isShown && mail.isSetUp ? mail.inbox : nil
+        let deck = shows == .day && ChatListCard.briefings.isShown ? briefings.deck : []
+        // Every goal on its own page, those waiting on the person first.
+        let goalList = shows == .goals ? Self.needsYouFirst(goals.goals) : []
+        let pageLists = shows == .lists ? lists.lists : []
         // The keys first, in the person's order, so each tile's menu knows where it stands.
         var natural: [String] = []
         if account != nil { natural.append("inbox") }
-        if calendarTile { natural.append("upnext") }
-        natural += todayLists.map { "list:" + $0.id } + deck.map { "brief:" + $0.jobKey } + goalList.map { "goal:" + $0.id }
-        let keys = Self.besideInbox(Self.arranged(natural, order: settings.todayTileOrder), order: settings.todayTileOrder)
+        natural += pageLists.map { "list:" + $0.id } + deck.map { "brief:" + $0.jobKey } + goalList.map { "goal:" + $0.id }
+        let keys = Self.arranged(natural, order: settings.todayTileOrder)
         var entries: [Entry] = []
-        if calendarTile {
-            entries.append(Entry(key: "upnext", name: String(localized: "Up Next", comment: "Today strip: the tile with the next event on the calendar"),
-                                 symbol: "calendar", view: AnyView(calendarPageTile(event, keys: keys))))
-        }
         if let account {
             entries.append(Entry(key: "inbox", name: String(localized: "Inbox", comment: "The chat list's row for email"),
                                  symbol: "envelope", view: AnyView(inboxTile(account, keys: keys))))
         }
-        for list in todayLists {
+        for list in pageLists {
             entries.append(Entry(key: "list:" + list.id, name: list.title, symbol: "checklist", view: AnyView(listTile(list, keys: keys))))
         }
         for briefing in deck {
@@ -78,18 +77,28 @@ struct TodayStrip: View {
             entries.append(Entry(key: "goal:" + goal.id, name: goal.title, symbol: "flag.checkered", view: AnyView(goalTile(goal, keys: keys))))
         }
         let byKey = Dictionary(entries.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
-        let shown = keys.compactMap { byKey[$0] }
-        let todo = todayLists.reduce(0) { $0 + $1.open.count }
-        return page(shown, todo: todo, unread: account?.unread ?? 0, briefs: deck.count)
+        return page(keys.compactMap { byKey[$0] }, briefs: deck.count, goals: goalList)
     }
 
-    /// The Today page: the day in its colour with three counts, the ideas line, then the tiles two
-    /// to a row, the calendar's beside the inbox. Nothing scrolls sideways.
+    /// The goals waiting on a step of the person's first, then the rest, each as it came.
+    static func needsYouFirst(_ goals: [GoalReport]) -> [GoalReport] {
+        goals.filter { $0.nextForYou != nil } + goals.filter { $0.nextForYou == nil }
+    }
+
+    /// The Up Next list shows: on unless its menu hid it here and Settings › Chat List hasn't
+    /// turned it back on.
+    private var showsEvents: Bool { settings.todayUpNext || !calendarHiddenOnPage }
+
+    /// A page: its counts (on Today, the day in its colour above them), then on Today the ideas
+    /// line, what's left of the day on the calendar and what's due on the lists; then the tiles two
+    /// to a row. Nothing scrolls sideways.
     @ViewBuilder
-    private func page(_ shown: [Entry], todo: Int, unread: Int, briefs: Int) -> some View {
+    private func page(_ shown: [Entry], briefs: Int, goals goalList: [GoalReport]) -> some View {
         let tone = DrawerTone(theme)
+        let due = shows == .day ? DueItem.gathered(from: lists.lists) : []
+        let events = shows == .day && showsEvents ? CalendarUpNext.restOfDay(upNext.soon, now: .now) : []
         Section {
-            TodayPageHero(tone: tone, todo: todo, unread: unread, briefs: briefs)
+            hero(tone, due: due.count, events: events.count, briefs: briefs, goals: goalList)
                 .todayPageRow(top: 4, bottom: 12)
                 // On the one row, not the section: on the section every row brought its own copy.
                 .sheet(item: $retiming) { BriefingTimeSheet(briefing: $0) }
@@ -97,27 +106,172 @@ struct TodayStrip: View {
                 .sheet(isPresented: $arranging) {
                     ArrangeTilesSheet(tiles: shown.map { ($0.key, $0.name, $0.symbol) })
                 }
-                // The calendar tile's next event as the page opens; the chat list keeps it to
-                // the minute from there.
-                .task(id: calendarHiddenOnPage) {
-                    guard !calendarHiddenOnPage else { return }
-                    if !calendarMovedBesideInbox {
-                        calendarMovedBesideInbox = true
-                        settings.todayTileOrder.removeAll { $0 == "upnext" }
-                    }
-                    upNext.refresh()
+                .sheet(isPresented: $addingGoal) { NewGoalSheet() }
+                .alert(Text("New List", comment: "Add to a List: the choice that makes a new list"), isPresented: $addingList) {
+                    TextField(text: $newListTitle) { Text("Name", comment: "A to-do list: the rename box's field") }
+                    Button("Cancel", role: .cancel) { newListTitle = "" }
+                    Button("Add") { makeList() }
                 }
-                // The Inbox tile's counts from the server, not as this device last saw them.
-                .task { await mail.refreshStatusIfStale() }
+                .alert(Text("New List", comment: "Add to a List: the choice that makes a new list"),
+                       isPresented: Binding(get: { listError != nil }, set: { if !$0 { listError = nil } })) {
+                    Button("OK") { listError = nil }
+                } message: { Text(listError ?? "") }
+                .task(id: shows) {
+                    switch shows {
+                    case .day:
+                        // The inbox's counts from the server, not as this device last saw them.
+                        await mail.refreshStatusIfStale()
+                    case .goals:
+                        _ = await Goals.refresh()
+                    case .lists:
+                        break
+                    }
+                }
+                // The calendar as the page opens; the chat list keeps it to the minute from there.
+                .task(id: shows == .day && showsEvents) {
+                    if shows == .day, showsEvents { upNext.refresh() }
+                }
             if let belowCounts { belowCounts }
+            if shows == .day, showsEvents {
+                heading(String(localized: "Up Next", comment: "Today strip: the tile with the next event on the calendar"), tone: tone) {
+                    Menu {
+                        Button { openCalendar(at: nil) } label: {
+                            Label { Text("Open Calendar", comment: "The Today page's Up Next menu: opens the Calendar app at today") } icon: { Image(systemName: "calendar") }
+                        }
+                        Button {
+                            settings.todayUpNext = false
+                            calendarHiddenOnPage = true
+                        } label: {
+                            Label { Text("Hide Up Next", comment: "The Up Next tile's hold menu: turn the tile off (Settings › Chat List turns it back on)") } icon: { Image(systemName: "eye.slash") }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(tone.accent).padding(.vertical, 4).contentShape(.rect)
+                    }
+                    .accessibilityIdentifier("today.upnext.menu")
+                }
+                TodayUpNext(soon: upNext.soon, reads: calendarGranted || upNext.canRead, tone: tone, open: openCalendar(at:))
+                    .todayPageRow(top: 0, bottom: 14)
+            }
+            if !due.isEmpty {
+                heading(String(localized: "Due Today", comment: "The Today page: the heading over the dated items on every list that are due today or overdue"), tone: tone) { EmptyView() }
+                TodayDueCard(due: due, tone: tone,
+                             tick: { entry in withAnimation(.snappy) { lists.toggle(entry.item, in: entry.list) } },
+                             open: { lists.shownID = $0.list.id })
+                    .todayPageRow(top: 0, bottom: 14)
+            }
             if !shown.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(shown, id: \.key) { $0.view }
                 }
                 .sensoryFeedback(.selection, trigger: settings.todayTileOrder)
                 .todayPageRow(top: 0, bottom: 14)
-            } else {
-                TodayPageEmpty(tone: tone).todayPageRow(top: 0, bottom: 14)
+            } else if !(shows == .day && (showsEvents || !due.isEmpty)) {
+                empty(tone).todayPageRow(top: 0, bottom: 14)
+            }
+            switch shows {
+            case .lists:
+                newButton(String(localized: "New List", comment: "Add to a List: the choice that makes a new list"), tone: tone, id: "lists.new") { addingList = true }
+                    .todayPageRow(top: 0, bottom: 14)
+            case .goals:
+                newButton(String(localized: "New Goal", comment: "Button: opens the sheet to set a new goal"), tone: tone, id: "goals.new") { addingGoal = true }
+                    .todayPageRow(top: 0, bottom: 14)
+            case .day:
+                EmptyView()
+            }
+        }
+    }
+
+    /// The counts at the head of a page: on Today the day too.
+    @ViewBuilder
+    private func hero(_ tone: DrawerTone, due: Int, events: Int, briefs: Int, goals goalList: [GoalReport]) -> some View {
+        switch shows {
+        case .day:
+            TodayPageHero(tone: tone, due: due, events: events, briefs: briefs)
+        case .lists:
+            let open = lists.lists.filter { $0.kind != .watch }.reduce(0) { $0 + $1.open.count }
+            HStack(spacing: 8) {
+                DrawerStatChip(count: lists.lists.count, label: String(localized: "Lists", comment: "The chat list's tiles of the person's to-do lists"),
+                               color: tone.places[1], tone: tone)
+                DrawerStatChip(count: open, label: String(localized: "To Do", comment: "The Today page: a count of the open items on your lists (shown in capitals)"),
+                               color: tone.places[2], tone: tone)
+                if ChatListCard.pinned.isShown {
+                    DrawerStatChip(count: PinnedCards.shared.pins.count, label: String(localized: "Pinned", comment: "Model picker: the models the person pinned, at the top"),
+                                   color: tone.places[3], tone: tone)
+                }
+            }
+        case .goals:
+            HStack(spacing: 8) {
+                DrawerStatChip(count: goalList.count, label: String(localized: "Goals", comment: "The chat list's section of the person's goals, and its page in Settings"),
+                               color: tone.places[2], tone: tone)
+                DrawerStatChip(count: goalList.filter { $0.nextForYou != nil }.count,
+                               label: String(localized: "Needs You", comment: "A goal's page: the steps waiting on the person"),
+                               color: tone.warm, tone: tone)
+            }
+        }
+    }
+
+    /// A heading over a part of the page, the drawer's look (Team), with anything to its right.
+    private func heading<Trailing: View>(_ title: String, tone: DrawerTone, @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack {
+            Text(verbatim: title.localizedUppercase)
+                .font(.system(size: 12, weight: .heavy, design: tone.design))
+                .tracking(1.2)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            trailing()
+        }
+        .todayPageRow(top: 2, bottom: 6)
+    }
+
+    /// New List or New Goal, under the tiles, as a place for one more.
+    private func newButton(_ title: String, tone: DrawerTone, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label { Text(verbatim: title) } icon: { Image(systemName: "plus") }
+                .font(.system(.subheadline, design: tone.design, weight: .semibold))
+                .foregroundStyle(tone.accent)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        .foregroundStyle(tone.accent.opacity(0.4))
+                }
+                .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder
+    private func empty(_ tone: DrawerTone) -> some View {
+        switch shows {
+        case .day:
+            TodayPageEmpty(tone: tone, symbol: "sun.horizon.fill", color: tone.places[0],
+                           title: String(localized: "Nothing for Today Yet", comment: "The Today page with no tiles"),
+                           detail: String(localized: "Your events, what's due on your lists, briefings and your inbox show here as they come.",
+                                          comment: "The Today page with nothing on it: what shows there"))
+        case .lists:
+            TodayPageEmpty(tone: tone, symbol: "checklist", color: tone.places[1],
+                           title: String(localized: "No Lists Yet", comment: "The Lists page with no list"),
+                           detail: String(localized: "To-do lists and the like, once you ask an agent for one.", comment: "Settings › Chat List: under Lists"))
+        case .goals:
+            TodayPageEmpty(tone: tone, symbol: "flag.checkered", color: tone.places[2],
+                           title: String(localized: "Goals", comment: "The chat list's section of the person's goals, and its page in Settings"),
+                           detail: String(localized: "Name something you want to get done, and your agent turns it into a plan, checks in on a schedule and keeps track of how far along you are. Say it in any chat, or tap New Goal.",
+                                          comment: "Goals: the page before any goal is set"))
+        }
+    }
+
+    /// New List's name, made on the Hermes, then the list opened.
+    private func makeList() {
+        let title = newListTitle
+        newListTitle = ""
+        Task {
+            switch await lists.make(title, items: []) {
+            case .made(let name), .added(let name):
+                if let made = lists.lists.first(where: { $0.title == name }) { lists.shownID = made.id }
+            case .failed(let why):
+                listError = why
             }
         }
     }
@@ -154,16 +308,6 @@ struct TodayStrip: View {
         let rank = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
         let placed = keys.filter { rank[$0] != nil }.sorted { rank[$0]! < rank[$1]! }
         return placed + keys.filter { rank[$0] == nil }
-    }
-
-    /// The calendar tile right after the inbox until the person places it themselves (with the
-    /// inbox placed, it would otherwise fall in after every placed tile).
-    static func besideInbox(_ keys: [String], order: [String]) -> [String] {
-        guard !order.contains("upnext"), let at = keys.firstIndex(of: "upnext"), keys.contains("inbox") else { return keys }
-        var keys = keys
-        keys.remove(at: at)
-        keys.insert("upnext", at: keys.firstIndex(of: "inbox")! + 1)
-        return keys
     }
 
     /// The order after a tile moves one place: what's shown, then what was kept for tiles that
@@ -306,44 +450,6 @@ struct TodayStrip: View {
 
     private func move(_ key: String, by step: Int, in keys: [String]) {
         withAnimation(.snappy) { settings.todayTileOrder = Self.moving(key, by: step, in: keys, order: settings.todayTileOrder) }
-    }
-
-    /// The Today page's calendar tile (asked 2026-11-13): the next event, its time large and how
-    /// long until it; a tap opens Calendar there. Before Redde may read the calendars, a tap asks
-    /// (or, once refused, opens Redde's settings).
-    private func calendarPageTile(_ event: CalendarUpNext.Event?, keys: [String]) -> some View {
-        TimelineView(.everyMinute) { context in
-            let tile = calendarPageModel(event, now: context.date)
-            tileButton(tile, keys: keys, open: { openCalendar(at: event) }) {
-                Button {
-                    settings.todayUpNext = false
-                    calendarHiddenOnPage = true
-                } label: {
-                    Label { Text("Hide Up Next", comment: "The Up Next tile's hold menu: turn the tile off (Settings › Chat List turns it back on)") } icon: { Image(systemName: "eye.slash") }
-                }
-                TileColorMenu(key: tile.key)
-            }
-            .accessibilityHint(Text("Opens Calendar", comment: "VoiceOver hint: the Up Next tile on the chat list"))
-        }
-    }
-
-    private func calendarPageModel(_ event: CalendarUpNext.Event?, now: Date) -> TodayTile {
-        let tone = DrawerTone(theme)
-        let color = event?.color ?? .red
-        let on = event?.isOn(at: now) == true
-        var tile = TodayTile(key: "upnext",
-                             kind: event == nil ? Text("Calendar", comment: "An agenda card's title")
-                                 : on ? Text("Now", comment: "A weather card's reading, and its first hour: now")
-                                 : Text("Up Next", comment: "Today strip: the tile with the next event on the calendar"),
-                             symbol: "calendar", tint: color, wash: color, title: "", detail: "")
-        tile.watermark = "calendar"
-        if let event {
-            let place = event.location?.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
-            tile.feature = AnyView(TodayCalendarFeature(event: event, place: place, now: now, tone: tone))
-        } else {
-            tile.feature = AnyView(TodayCalendarNothing(reads: calendarGranted || upNext.canRead, tone: tone))
-        }
-        return tile
     }
 
     private func openCalendar(at event: CalendarUpNext.Event?) {
@@ -554,11 +660,13 @@ private struct ArrangeTilesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    // This page's tiles only: the other pages keep the order given them.
+                    let keys = Set(tiles.map(\.key))
                     Button(String(localized: "Original Order", comment: "Arrange Tiles: forget the order and go back to the strip's own")) {
-                        settings.todayTileOrder = []
+                        settings.todayTileOrder.removeAll { keys.contains($0) }
                         dismiss()
                     }
-                    .disabled(settings.todayTileOrder.isEmpty)
+                    .disabled(!settings.todayTileOrder.contains { keys.contains($0) })
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -593,11 +701,11 @@ private extension View {
 // MARK: - The Today page (2026-11-13)
 
 /// The Today page's head: the day, large, beside its sun in the drawer's Today colour, and three
-/// counts (to do on the lists, unread mail, briefings) in chips like the drawer's.
+/// counts in chips like the drawer's: what's due on the lists, the events left today, briefings.
 private struct TodayPageHero: View {
     let tone: DrawerTone
-    let todo: Int
-    let unread: Int
+    let due: Int
+    let events: Int
     let briefs: Int
 
     var body: some View {
@@ -607,7 +715,7 @@ private struct TodayPageHero: View {
                 Image(systemName: "sun.max.fill")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(tone.page)
-                    .symbolEffect(.bounce, value: todo)
+                    .symbolEffect(.bounce, value: due)
                     .frame(width: 58, height: 58)
                     .background(tone.places[0], in: .rect(cornerRadius: 18, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
@@ -621,10 +729,10 @@ private struct TodayPageHero: View {
                 Spacer(minLength: 0)
             }
             HStack(spacing: 8) {
-                DrawerStatChip(count: todo, label: String(localized: "To Do", comment: "The Today page: a count of the open items on your lists (shown in capitals)"),
-                               color: tone.places[2], tone: tone)
-                DrawerStatChip(count: unread, label: String(localized: "Unread", comment: "A conversation not yet read; also the swipe action that marks it so"),
-                               color: tone.accent, tone: tone)
+                DrawerStatChip(count: due, label: String(localized: "Due", comment: "The Today page: a count of the dated items on your lists due today or overdue (shown in capitals)"),
+                               color: tone.warm, tone: tone)
+                DrawerStatChip(count: events, label: String(localized: "Events", comment: "The Today page: a count of the calendar events left today (shown in capitals)"),
+                               color: tone.places[1], tone: tone)
                 DrawerStatChip(count: briefs, label: String(localized: "Briefings", comment: "The chat list's deck of briefings"),
                                color: tone.places[0], tone: tone)
             }
@@ -736,92 +844,153 @@ private struct TodayListItems: View {
     }
 }
 
-/// The calendar tile's next event: its time large in the calendar's colour, what and where, and
-/// how long until it (or until when it runs) in a pill at the foot.
-struct TodayCalendarFeature: View {
-    let event: CalendarUpNext.Event
-    let place: String
-    let now: Date
+/// Up Next on Today (2026-12-06; one tile with the next event from 2026-11-13): what's left of
+/// the day on the calendar, a row each, the first saying how long until it. Nothing left today:
+/// the next one this week, with its day. Before Redde may read the calendars, a tap asks (or,
+/// once refused, opens Redde's settings). A tap on an event opens Calendar there.
+private struct TodayUpNext: View {
+    let soon: [CalendarUpNext.Event]
+    let reads: Bool
     let tone: DrawerTone
+    let open: (CalendarUpNext.Event?) -> Void
 
     var body: some View {
-        let color = event.color ?? .red
-        VStack(alignment: .leading, spacing: 3) {
-            Text(event.start.formatted(date: .omitted, time: .shortened))
-                .font(.system(.title2, design: tone.design, weight: .heavy))
-                .monospacedDigit()
-                .tileAccent(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(event.title)
-                .font(.system(.headline, design: tone.design, weight: .bold))
-                .lineLimit(2)
-            if !place.isEmpty {
-                HStack(spacing: 3) {
-                    Image(systemName: "mappin")
-                    Text(place).lineLimit(1)
+        TimelineView(.everyMinute) { context in
+            let now = context.date
+            let today = CalendarUpNext.restOfDay(soon, now: now)
+            let rows = today.isEmpty ? Array(soon.filter { $0.end > now }.prefix(1)) : today
+            VStack(spacing: 0) {
+                if !reads || rows.isEmpty {
+                    Button { open(nil) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: reads ? "calendar.badge.checkmark" : "calendar.badge.plus")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(.red)
+                            Text(reads ? String(localized: "Nothing in the next 7 days", comment: "The Today page's calendar tile: no event coming up this week")
+                                       : String(localized: "Tap to show your next event", comment: "The Today page's calendar tile before Redde may read the calendars"))
+                                .font(.system(.subheadline, design: tone.design, weight: .semibold))
+                                .foregroundStyle(reads ? Color.secondary : tone.ink)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 14)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, event in
+                        if index > 0 { Divider().padding(.leading, 30) }
+                        row(event, first: index == 0, today: !today.isEmpty, now: now)
+                    }
                 }
-                .chatFont(.caption).foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            Text(Self.pill(event, now: now))
-                .font(.system(.caption, design: tone.design, weight: .bold))
-                .tileAccent(color)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(color.opacity(0.16), in: .capsule)
-                .lineLimit(1)
+            .background(tone.surface, in: .rect(cornerRadius: 22, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.separator.opacity(0.6), lineWidth: 0.5) }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    /// How long until it: "until 3:00 PM" while it's on, "in 25 min" or "in 3 hr" today, else
-    /// "Tomorrow" or the weekday (the time is already above it).
-    static func pill(_ event: CalendarUpNext.Event, now: Date) -> String {
-        let calendar = Calendar.current
-        if event.isOn(at: now) || event.start.timeIntervalSince(now) < 3600 { return CalendarUpNext.when(event, now: now) }
-        if calendar.isDate(event.start, inSameDayAs: now) {
-            let span = Duration.seconds(event.start.timeIntervalSince(now))
-                .formatted(.units(allowed: [.hours], width: .abbreviated, fractionalPart: .hide(rounded: .down)))
-            return String(localized: "in \(span)", comment: "An event card: it starts in this long")
+    private func row(_ event: CalendarUpNext.Event, first: Bool, today: Bool, now: Date) -> some View {
+        let color = event.color ?? .red
+        let place = event.location?.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        return Button { open(event) } label: {
+            HStack(spacing: 12) {
+                Capsule().fill(color).frame(width: 4, height: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(event.title)
+                        .font(.system(.body, design: tone.design, weight: .semibold))
+                        .foregroundStyle(tone.ink)
+                        .lineLimit(1)
+                    Text(verbatim: [today ? event.start.formatted(date: .omitted, time: .shortened) : CalendarUpNext.when(event, now: now), place]
+                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                        .chatFont(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                if first, today {
+                    Text(CalendarUpNext.pill(event, now: now))
+                        .font(.system(.caption, design: tone.design, weight: .bold))
+                        .foregroundStyle(color)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(color.opacity(0.16), in: .capsule)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .contentShape(.rect)
         }
-        if calendar.isDateInTomorrow(event.start) { return String(localized: "Tomorrow", comment: "An agenda card's day") }
-        return event.start.formatted(.dateTime.weekday(.wide))
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens Calendar", comment: "VoiceOver hint: the Up Next tile on the chat list"))
     }
 }
 
-/// The calendar tile with no event to show: nothing in the coming week, or a tap to let Redde
-/// read the calendars.
-private struct TodayCalendarNothing: View {
-    let reads: Bool
+/// Due Today (2026-12-06): the dated items on every list due today or before, overdue first; a
+/// tick checks one off where it is, a tap on its words opens its list.
+private struct TodayDueCard: View {
+    let due: [DueItem]
     let tone: DrawerTone
+    let tick: (DueItem) -> Void
+    let open: (DueItem) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: reads ? "calendar.badge.checkmark" : "calendar.badge.plus")
-                .font(.system(size: 30, weight: .semibold))
-                .tileAccent(.red)
-            Text(reads ? String(localized: "Nothing in the next 7 days", comment: "The Today page's calendar tile: no event coming up this week")
-                       : String(localized: "Tap to show your next event", comment: "The Today page's calendar tile before Redde may read the calendars"))
-                .font(.system(.subheadline, design: tone.design, weight: .semibold))
-                .foregroundStyle(reads ? Color.secondary : tone.ink)
-                .lineLimit(3)
+        VStack(spacing: 0) {
+            ForEach(Array(due.enumerated()), id: \.element.id) { index, entry in
+                if index > 0 { Divider().padding(.leading, 48) }
+                HStack(spacing: 12) {
+                    Button { tick(entry) } label: {
+                        Image(systemName: "circle")
+                            .font(.system(size: 22, weight: .regular))
+                            .foregroundStyle(entry.overdue ? AnyShapeStyle(tone.warm) : AnyShapeStyle(.secondary))
+                            .frame(width: 24, height: 24)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Done: \(entry.item.text)", comment: "A goal's Today tile, held: ticks off the person's next step"))
+                    .accessibilityIdentifier("today.due.tick")
+                    Button { open(entry) } label: {
+                        HStack(spacing: 8) {
+                            Text(entry.item.text)
+                                .font(.system(.body, design: tone.design))
+                                .foregroundStyle(tone.ink)
+                                .lineLimit(2)
+                            Spacer(minLength: 8)
+                            Group {
+                                if entry.overdue {
+                                    Text("Overdue", comment: "A to-do list: the group of items whose day has passed").foregroundStyle(tone.warm)
+                                } else {
+                                    Text(verbatim: [entry.list.emoji, entry.list.title].compactMap { $0 }.joined(separator: " ")).foregroundStyle(.secondary)
+                                }
+                            }
+                            .font(.system(.caption, design: tone.design, weight: .semibold))
+                            .lineLimit(1)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Opens the list", comment: "VoiceOver hint: a to-do list's tile on the chat list"))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 11)
+            }
         }
+        .background(tone.surface, in: .rect(cornerRadius: 22, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.separator.opacity(0.6), lineWidth: 0.5) }
+        .animation(.snappy, value: due.map(\.id))
     }
 }
 
 /// Nothing on the page yet: what comes here, in the page's own colour.
 private struct TodayPageEmpty: View {
     let tone: DrawerTone
+    let symbol: String
+    let color: Color
+    let title: String
+    let detail: String
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: "sun.horizon.fill")
+            Image(systemName: symbol)
                 .font(.system(size: 40, weight: .semibold))
-                .foregroundStyle(tone.places[0])
-            Text("Nothing for Today Yet", comment: "The Today page with no tiles")
+                .foregroundStyle(color)
+            Text(verbatim: title)
                 .font(.system(.headline, design: tone.design, weight: .bold))
-            Text("Your inbox, to-do lists, briefings, goals and the next event on your calendar show here as they come. Settings › Chat List picks which.",
-                 comment: "The Today page with no tiles: what shows there")
+            Text(verbatim: detail)
                 .chatFont(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

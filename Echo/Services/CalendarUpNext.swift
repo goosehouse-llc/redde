@@ -10,7 +10,7 @@ import SwiftUI
 final class CalendarUpNext {
     static let shared = CalendarUpNext()
 
-    nonisolated struct Event: Equatable, Sendable {
+    nonisolated struct Event: Equatable, Identifiable, Sendable {
         var id: String
         var title: String
         var start: Date
@@ -23,6 +23,9 @@ final class CalendarUpNext {
     }
 
     private(set) var next: Event?
+    /// Every event read, the week ahead (from a few hours back), soonest first: the Today page
+    /// lists what's left of the day from it (2026-12-06, option A: Today is only the day).
+    private(set) var soon: [Event] = []
     @ObservationIgnored private var changes: NSObjectProtocol?
     /// The latest reading asked for: an older one coming back later is dropped.
     @ObservationIgnored private var reading = 0
@@ -36,6 +39,7 @@ final class CalendarUpNext {
     func refresh(now: Date = .now) {
         guard canRead else {
             if next != nil { next = nil }
+            if !soon.isEmpty { soon = [] }
             return
         }
         if changes == nil {
@@ -58,6 +62,8 @@ final class CalendarUpNext {
             guard turn == reading else { return }
             let found = events.flatMap { Self.pick($0, now: now) }
             if found != next { next = found }
+            let all = (events ?? []).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+            if all != soon { soon = all }
         }
     }
 
@@ -67,6 +73,28 @@ final class CalendarUpNext {
         events
             .filter { $0.end > now && !($0.start <= now && $0.end.timeIntervalSince($0.start) > 3 * 3600) }
             .min { ($0.start, $0.end) < ($1.start, $1.end) }
+    }
+
+    /// What's left of the day: the events today that haven't ended, under way first, by when they
+    /// start. A long one under way (a workday, a trip) stays: on the day's list it is the day.
+    nonisolated static func restOfDay(_ events: [Event], now: Date, calendar: Calendar = .current) -> [Event] {
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+        return events.filter { $0.end > now && $0.start < tomorrow }
+            .sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+    }
+
+    /// How long until it, for a pill beside it: "until 3:00 PM" while it's on, "in 25 min" or
+    /// "in 3 hr" today, else "Tomorrow" or the weekday (its time is beside it already).
+    static func pill(_ event: Event, now: Date) -> String {
+        let calendar = Calendar.current
+        if event.isOn(at: now) || event.start.timeIntervalSince(now) < 3600 { return when(event, now: now) }
+        if calendar.isDate(event.start, inSameDayAs: now) {
+            let span = Duration.seconds(event.start.timeIntervalSince(now))
+                .formatted(.units(allowed: [.hours], width: .abbreviated, fractionalPart: .hide(rounded: .down)))
+            return String(localized: "in \(span)", comment: "An event card: it starts in this long")
+        }
+        if calendar.isDateInTomorrow(event.start) { return String(localized: "Tomorrow", comment: "An agenda card's day") }
+        return event.start.formatted(.dateTime.weekday(.wide))
     }
 
     nonisolated private static func declined(_ event: EKEvent) -> Bool {

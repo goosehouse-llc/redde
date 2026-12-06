@@ -9,6 +9,10 @@ enum ChatListCard: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Left out or not in Settings → Chat List. Not Lists and Goals (2026-12-06): they have the
+    /// drawer's Lists and Goals pages, where a switch would only empty the page.
+    var isSwitched: Bool { self != .lists && self != .goals }
+
     var title: String {
         switch self {
         case .pinned: String(localized: "Pinned", comment: "The chat list's section of pinned cards")
@@ -131,7 +135,7 @@ struct ChatListCardsSettingsView: View {
                 }
             }
             Section {
-                ForEach(ChatListCard.allCases) { card in
+                ForEach(ChatListCard.allCases.filter(\.isSwitched)) { card in
                     Toggle(isOn: Binding(get: { _ = settings.hiddenChatListCards; return card.isShown }, set: { card.show($0) })) {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {

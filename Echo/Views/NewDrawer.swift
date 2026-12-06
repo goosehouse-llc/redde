@@ -10,16 +10,18 @@ enum NewDrawer {
     /// Where the drawer keeps what's put away (`dismissed`).
     static let key = "drawer.new"
 
+    /// The drawer's places (2026-12-06, option A: Today · Lists · Goals · Work, for Today ·
+    /// Planned · Board · Made), and the pages opened from elsewhere in it.
     enum Page: Hashable, Identifiable {
-        case today, planned, board, made, bots, ideas
+        case today, lists, goals, work, bots, ideas
         var id: Self { self }
 
         var title: LocalizedStringResource {
             switch self {
             case .today: LocalizedStringResource("Today", comment: "An agenda card's day")
-            case .planned: LocalizedStringResource("Planned", comment: "The list's section of what the agents will do: scheduled jobs, reminders, alarms and the rest")
-            case .board: LocalizedStringResource("Board")
-            case .made: LocalizedStringResource("Made", comment: "The list's section with the pages, pictures and files the agents made")
+            case .lists: LocalizedStringResource("Lists", comment: "The chat list's tiles of the person's to-do lists")
+            case .goals: LocalizedStringResource("Goals", comment: "The chat list's section of the person's goals, and its page in Settings")
+            case .work: LocalizedStringResource("Work", comment: "Over a chat: opens the list of the agent's workstreams")
             case .bots: LocalizedStringResource("Bots", comment: "CarPlay: the tab with your bots")
             case .ideas: LocalizedStringResource("Ideas for you", comment: "The chat list's deck of the agent's ideas")
             }
@@ -106,10 +108,13 @@ extension ConversationsList {
     func watchDrawerWaits() async {
         guard isShowing, scenePhase == .active, pace.onScreen else { return }
         #if DEBUG
-        // `-echo.drawerPage today|planned|board|made|bots|ideas`: that page open (screenshots).
+        // `-echo.drawerPage today|lists|goals|work|planned|board|made|bots|ideas`: that page open
+        // (screenshots); planned, board and made are Work on that tab.
         if let name = DevHooks.value("-echo.drawerPage"), drawerPage == nil {
             try? await Task.sleep(for: .seconds(1))
-            drawerPage = ["today": .today, "planned": .planned, "board": .board, "made": .made, "bots": .bots, "ideas": .ideas][name]
+            if let tab = WorkPage.Tab(rawValue: name) { UserDefaults.standard.set(tab.rawValue, forKey: WorkPage.tabKey) }
+            drawerPage = ["today": .today, "lists": .lists, "goals": .goals, "work": .work, "planned": .work, "board": .work, "made": .work,
+                          "bots": .bots, "ideas": .ideas][name]
         }
         // `-echo.demoBotWait`: Quill waiting on server steps from a card (screenshots).
         if DevHooks.has("-echo.demoBotWait") {
@@ -216,6 +221,7 @@ extension ConversationsList {
     static var helloNow: Date {
         #if DEBUG
         if DemoAgents.on { return DemoAgents.clock }
+        if let story = DemoDay.storyNow { return story }   // (the day's videos: the scene's time)
         #endif
         return .now
     }
@@ -641,20 +647,21 @@ extension ConversationsList {
         return String(localized: "\(first.agent): \(first.title)", comment: "The drawer's line of the agents' ideas: the first one, as the agent's name and the idea's title")
     }
 
-    // Places: Today, Planned, Board and Made as four round buttons that open pages, so the chats
-    // stay put. Flat fills, no blur or shadow: cheap to scroll.
+    // Places: Today, Lists, Goals and Work (2026-12-06; Today, Planned, Board and Made before) as
+    // four round buttons that open pages, so the chats stay put. Flat fills, no blur or shadow:
+    // cheap to scroll.
     private func drawerPlaces(_ tone: DrawerTone) -> some View {
         HStack(spacing: 0) {
-            drawerPlace(.today, .today, "sun.max.fill", tone.places[0], tone)
-            drawerPlace(.planned, .planned, "alarm.fill", tone.places[1], tone)
-            drawerPlace(.board, .board, "square.grid.3x2.fill", tone.places[2], tone)
-            drawerPlace(.made, .made, "sparkles", tone.places[3], tone)
+            drawerPlace(.today, "sun.max.fill", tone.places[0], tone)
+            drawerPlace(.lists, "checklist", tone.places[1], tone)
+            drawerPlace(.goals, "flag.checkered", tone.places[2], tone)
+            drawerPlace(.work, "briefcase.fill", tone.places[3], tone)
         }
         .drawerRow(top: 4, bottom: 10, side: 8)
         .sensoryFeedback(.impact(weight: .light), trigger: drawerPage)
     }
 
-    private func drawerPlace(_ page: NewDrawer.Page, _ title: NewDrawer.Page, _ symbol: String, _ color: Color, _ tone: DrawerTone) -> some View {
+    private func drawerPlace(_ page: NewDrawer.Page, _ symbol: String, _ color: Color, _ tone: DrawerTone) -> some View {
         Button { drawerPage = page } label: {
             VStack(spacing: 6) {
                 Image(systemName: symbol)
@@ -663,7 +670,7 @@ extension ConversationsList {
                     .symbolEffect(.bounce, value: drawerPage == page)
                     .frame(width: 58, height: 58)
                     .background(color, in: .circle)
-                Text(title.title)
+                Text(page.title)
                     .font(.system(.caption, design: tone.design, weight: .semibold))
                     .foregroundStyle(tone.ink)
             }
@@ -671,7 +678,7 @@ extension ConversationsList {
             .contentShape(.rect)
         }
         .buttonStyle(DrawerSquish())
-        .accessibilityLabel(Text(title.title))
+        .accessibilityLabel(Text(page.title))
         .accessibilityIdentifier("drawer.place.\(page)")
     }
 
@@ -775,26 +782,38 @@ extension ConversationsList {
                 TodayStrip(openGoal: { shownGoal = $0 },
                            belowCounts: ideas.isEmpty ? nil : AnyView(ideasLine(ideas, tone: DrawerTone(settings.resolvedTheme), id: "today.ideas",
                                                                                top: 0, bottom: 12) { todayIdeas = true }))
-                if ChatListCard.pinned.isShown { PinnedCardsSection() }
             }
             .listStyle(.plain)
             .themedPage(settings.theme.listPage)
-            // Pulled down: every tile asked again (the inbox, the lists, the calendar, briefings).
+            // Pulled down: everything asked again (the inbox, the lists, the calendar, briefings).
             .refreshable { await TodayStrip.refresh() }
             .navigationTitle(NewDrawer.Page.today.title)
             // Over Today, so Back comes back to it.
             .navigationDestination(isPresented: $todayIdeas) {
                 ideasPage { todayIdeas = false }.sidebarPage(Text(NewDrawer.Page.ideas.title))
             }
-        case .planned:
-            ComingUpList(planned: true, isShowing: isShowing).id(settings.connectionKey)
-                .navigationTitle(NewDrawer.Page.planned.title)
-        case .board:
-            KanbanView().id(settings.connectionKey)
-                .navigationTitle(NewDrawer.Page.board.title)
-        case .made:
-            MadeView(openChat: openMadeIn)
-                .navigationTitle(NewDrawer.Page.made.title)
+        case .lists:
+            List {
+                let _ = settings.hiddenChatListCards
+                TodayStrip(openGoal: { shownGoal = $0 }, shows: .lists)
+                // The cards pinned from replies: kept things, like the lists.
+                if ChatListCard.pinned.isShown { PinnedCardsSection() }
+            }
+            .listStyle(.plain)
+            .themedPage(settings.theme.listPage)
+            .refreshable { await TodayStrip.refresh() }
+            .navigationTitle(NewDrawer.Page.lists.title)
+        case .goals:
+            List {
+                TodayStrip(openGoal: { shownGoal = $0 }, shows: .goals)
+            }
+            .listStyle(.plain)
+            .themedPage(settings.theme.listPage)
+            .refreshable { _ = await Goals.refresh() }
+            .navigationTitle(NewDrawer.Page.goals.title)
+        case .work:
+            WorkPage(isShowing: isShowing, openMadeIn: openMadeIn)
+                .navigationTitle(NewDrawer.Page.work.title)
         case .ideas:
             // The drawer's ideas line, opened; the last one done or put away, back to the drawer.
             ideasPage { if drawerPage == .ideas { drawerPage = nil } }
@@ -866,5 +885,51 @@ struct DrawerSquish: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+/// Work (2026-12-06, option A): what the agents will do (Planned: scheduled jobs, reminders,
+/// alarms), their kanban Board, and what they Made, as three tabs of one page where they were
+/// three of the drawer's places. It opens on the tab last looked at.
+struct WorkPage: View {
+    enum Tab: String, CaseIterable, Identifiable {
+        case planned, board, made
+        var id: Self { self }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .planned: LocalizedStringResource("Planned", comment: "The list's section of what the agents will do: scheduled jobs, reminders, alarms and the rest")
+            case .board: LocalizedStringResource("Board")
+            case .made: LocalizedStringResource("Made", comment: "The list's section with the pages, pictures and files the agents made")
+            }
+        }
+    }
+
+    static let tabKey = "drawer.work.tab"
+    let isShowing: Bool
+    let openMadeIn: (UUID) -> Void
+    @AppStorage(WorkPage.tabKey) private var tab: Tab = .planned
+    @State private var settings = Settings.shared
+
+    var body: some View {
+        Group {
+            switch tab {
+            case .planned: ComingUpList(planned: true, isShowing: isShowing).id(settings.connectionKey)
+            case .board: KanbanView().id(settings.connectionKey)
+            case .made: MadeView(openChat: openMadeIn)
+            }
+        }
+        .safeAreaBar(edge: .top) {
+            Picker(selection: $tab) {
+                ForEach(Tab.allCases) { Text($0.title).tag($0) }
+            } label: {
+                Text(NewDrawer.Page.work.title)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 16).padding(.bottom, 8)
+            .accessibilityIdentifier("work.tabs")
+        }
+        .sensoryFeedback(.selection, trigger: tab)
     }
 }

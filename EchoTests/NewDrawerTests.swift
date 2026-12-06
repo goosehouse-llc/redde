@@ -71,13 +71,45 @@ struct NewDrawerTests {
         #expect(try hello(2) == String(localized: "Hello, night owl", comment: "The drawer's hello, late at night"))
     }
 
-    /// The calendar tile sits beside the inbox (asked 2026-11-13) until it's placed by hand.
-    @Test func theCalendarTileSitsBesideTheInbox() {
-        let keys = ["list:a", "inbox", "brief:b", "upnext"]
-        #expect(TodayStrip.besideInbox(keys, order: ["list:a", "inbox"]) == ["list:a", "inbox", "upnext", "brief:b"])
-        // Placed by hand, it stays where it was put; with no inbox, where it fell.
-        #expect(TodayStrip.besideInbox(keys, order: ["upnext"]) == keys)
-        #expect(TodayStrip.besideInbox(["list:a", "upnext"], order: []) == ["list:a", "upnext"])
+    /// Today's Up Next (2026-12-06): what's left of the day, under way first; ended ones and
+    /// tomorrow's are left out.
+    @Test func upNextIsTheRestOfTheDay() throws {
+        let cal = Calendar.current
+        let now = try #require(cal.date(bySettingHour: 14, minute: 0, second: 0, of: .now))
+        func event(_ id: String, _ from: Double, _ to: Double) -> CalendarUpNext.Event {
+            CalendarUpNext.Event(id: id, title: id, start: now.addingTimeInterval(from * 3600), end: now.addingTimeInterval(to * 3600), location: nil, color: nil)
+        }
+        let events = [event("tomorrow", 20, 21), event("later", 3, 4), event("ended", -2, -1), event("workday", -5, 3), event("soon", 1, 2)]
+        #expect(CalendarUpNext.restOfDay(events, now: now).map(\.id) == ["workday", "soon", "later"])
+    }
+
+    /// Due Today (2026-12-06): the open dated items on every list but a watch list, due today or
+    /// before, overdue first.
+    @Test func dueTodayGathersEveryListsDatedItems() throws {
+        let cal = Calendar.current
+        let now = try #require(cal.date(bySettingHour: 10, minute: 0, second: 0, of: .now))
+        func item(_ id: String, days: Double?, done: Bool = false) -> TodayList.Item {
+            TodayList.Item(id: id, text: id, done: done, when: days.map { now.addingTimeInterval($0 * 86_400) })
+        }
+        let todo = TodayList(id: "todo", title: "To Do",
+                             items: [item("today", days: 0.1), item("lastWeek", days: -7), item("tomorrow", days: 1), item("anytime", days: nil),
+                                     item("doneToday", days: 0, done: true)], kind: .todo)
+        let bills = TodayList(id: "bills", title: "Bills", items: [item("water", days: -1)])
+        let films = TodayList(id: "films", title: "Films", items: [item("Elf", days: 0)], kind: .watch)
+        let due = DueItem.gathered(from: [todo, bills, films], now: now)
+        #expect(due.map(\.item.id) == ["lastWeek", "water", "today"])
+        #expect(due.map(\.overdue) == [true, true, false])
+        #expect(due.last?.list.id == "todo")
+    }
+
+    /// Goals (2026-12-06): those waiting on a step of the person's first, each kind as it came.
+    @Test func goalsWaitingOnThePersonComeFirst() {
+        func goal(_ id: String, yours: Bool) -> GoalReport {
+            GoalReport(id: id, title: id, agent: "Sol", done: 0, total: 1, headline: "", at: .now, failed: false,
+                       steps: [.init(title: "step", done: false, who: yours ? "you" : "agent")])
+        }
+        let goals = [goal("a", yours: false), goal("b", yours: true), goal("c", yours: false), goal("d", yours: true)]
+        #expect(TodayStrip.needsYouFirst(goals).map(\.id) == ["b", "d", "a", "c"])
     }
 
     @Test func theCalendarPillSaysHowLongUntil() throws {
@@ -87,11 +119,11 @@ struct NewDrawerTests {
             let start = now.addingTimeInterval(minutes * 60)
             return CalendarUpNext.Event(id: "e", title: "Lunch", start: start, end: start.addingTimeInterval(length * 60), location: nil, color: nil)
         }
-        #expect(TodayCalendarFeature.pill(event(25), now: now) == CalendarUpNext.when(event(25), now: now))
-        #expect(TodayCalendarFeature.pill(event(-10), now: now) == CalendarUpNext.when(event(-10), now: now))
-        let threeHours = TodayCalendarFeature.pill(event(200), now: now)
+        #expect(CalendarUpNext.pill(event(25), now: now) == CalendarUpNext.when(event(25), now: now))
+        #expect(CalendarUpNext.pill(event(-10), now: now) == CalendarUpNext.when(event(-10), now: now))
+        let threeHours = CalendarUpNext.pill(event(200), now: now)
         #expect(threeHours.contains("3"))
-        #expect(TodayCalendarFeature.pill(event(24 * 60), now: now) == String(localized: "Tomorrow", comment: "An agenda card's day"))
+        #expect(CalendarUpNext.pill(event(24 * 60), now: now) == String(localized: "Tomorrow", comment: "An agenda card's day"))
     }
 
     // MARK: Colours
