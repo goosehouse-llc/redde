@@ -116,7 +116,7 @@ extension Conversation {
         guard !fetched.isEmpty else { return }
         var cleaned = text
         for c in candidates where fetched.contains(c.path) {
-            cleaned = cleaned.replacingOccurrences(of: c.whole, with: "")
+            for line in c.lines { cleaned = cleaned.replacingOccurrences(of: line, with: "") }
         }
         // The speech tool's request for a voice bubble went with its file.
         if attachments.contains(where: \.isAudio) { cleaned = cleaned.replacingOccurrences(of: ServeMedia.voiceMarker, with: "") }

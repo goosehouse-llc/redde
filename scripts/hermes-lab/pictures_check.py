@@ -130,9 +130,15 @@ async def main():
     line = "@image:" + server_path
     rows = api_run(ASK + "\n" + line)
     kept = next((r for r in rows if ASK in r), "")
-    report(bool(server_path) and kept == f"{ASK}\n{line}\n[screenshot]", "API, named: the session keeps the line naming it",
+    # From 0.23.2 Hermes keeps a copy of its own as well, named after Redde's line:
+    # "[Image attached at: …/native-inputs/…]". Redde shows one of the two (ServeMedia.ownCopies).
+    own = [l[len("[Image attached at: "):-1] for l in kept.split("\n") if l.startswith("[Image attached at: ")]
+    report(bool(server_path) and kept.startswith(f"{ASK}\n{line}\n") and kept.endswith("[screenshot]")
+           and all("/native-inputs/" in p for p in own), "API, named: the session keeps the line naming it",
            f"uploaded to {server_path!r}, kept {kept!r}")
     report(bool(server_path) and readable(opener, server_path), "API, named: the file reader gives it back", server_path)
+    if own:
+        print(f"  (info) Hermes kept its own copy too; the file reader {'gives it back' if readable(opener, own[0]) else 'does not give it back'}")
 
 
 if __name__ == "__main__":

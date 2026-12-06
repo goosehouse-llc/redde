@@ -79,6 +79,11 @@ nonisolated enum ServeMedia {
         var isPage = false
         /// A picture a person's message carries by reference, as Hermes keeps one (`pictureRefs`).
         var isPicture = false
+        /// Other lines of the message naming the same pictures again (`ownCopies`), stripped with
+        /// this one.
+        var copies: [String] = []
+        /// All the text that goes once this file is shown.
+        var lines: [String] { [whole] + copies }
         /// Neither absolute nor from home: the server finds it from the session's folder.
         var isRelative: Bool { !path.hasPrefix("/") && !path.hasPrefix("~") && path.range(of: #"^[A-Za-z]:\\"#, options: .regularExpression) == nil }
     }
@@ -159,6 +164,21 @@ nonisolated enum ServeMedia {
         try! NSRegularExpression(pattern: #"^\[Image attached at: ([^\]\n]+)\][ \t]*$"#, options: [.anchorsMatchLines]),
     ]
 
+    /// Hermes 0.23.2 on keeps a copy of each picture sent to its API (`…/native-inputs/<hash>/…`) and
+    /// names it on a line of the message, `[Image attached at:]` (or `@image:` as its Dashboard
+    /// reads it back). Redde names its own copy too, so the same pictures are named twice: only
+    /// one set is shown, Redde's, unless Hermes's names more (an upload of Redde's failed). The
+    /// other set's lines go with the first picture shown.
+    private static func ownCopies(_ pictures: [Candidate]) -> [Candidate] {
+        let hermes = pictures.filter { $0.path.contains("/native-inputs/") }
+        let others = pictures.filter { !$0.path.contains("/native-inputs/") }
+        guard !hermes.isEmpty, !others.isEmpty else { return pictures }
+        let (kept, hidden) = others.count >= hermes.count ? (others, hermes) : (hermes, others)
+        var shown = kept
+        shown[0].copies = hidden.map(\.whole)
+        return shown
+    }
+
     /// The line Hermes keeps for each picture's bytes.
     static let placeholder = "[screenshot]"
 
@@ -218,14 +238,16 @@ nonisolated enum ServeMedia {
                 add(String(match.output.0), path)
             }
         }
+        var pictures: [Candidate] = []
         for regex in pictureRefs {
             for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
                 guard let group = (1..<match.numberOfRanges).first(where: { match.range(at: $0).location != NSNotFound }) else { continue }
                 let path = ns.substring(with: match.range(at: group)).trimmingCharacters(in: .whitespaces)
                 guard !path.isEmpty, seen.insert(ns.substring(with: match.range)).inserted else { continue }
-                found.append(Candidate(whole: ns.substring(with: match.range), path: path, isPicture: true))
+                pictures.append(Candidate(whole: ns.substring(with: match.range), path: path, isPicture: true))
             }
         }
+        found += ownCopies(pictures)
         for match in previewDirective.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             let attributes = ns.substring(with: match.range(at: 1))
             let attrs = attributes as NSString
@@ -277,7 +299,7 @@ nonisolated enum ServeMedia {
         let found = candidates(in: text)
         guard !found.isEmpty else { return (text, []) }
         var out = text.replacingOccurrences(of: voiceMarker, with: "")
-        for file in found { out = out.replacingOccurrences(of: file.whole, with: "") }
+        for file in found { for line in file.lines { out = out.replacingOccurrences(of: line, with: "") } }
         if found.contains(where: \.isPicture) { out = withoutPlaceholders(out) }
         var paths: Set<String> = []
         return (out.trimmingCharacters(in: .whitespacesAndNewlines), found.filter { paths.insert($0.path).inserted })
