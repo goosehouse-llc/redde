@@ -3,6 +3,14 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.62.0 (2026-12-06)
+
+- Bills, returns, renewals and expiries on Today: Redde's Today page lists what Follow-Through
+  keeps that is due today (a bill to pay, overdue ones too until they're paid; a return's last
+  day; a trial or subscription charging; something expiring), beside the dated items on your
+  lists. Ticked off there, `follow done` closes it as handled by you: gone from the list, and no
+  "did you pay?" check comes after.
+
 ## 1.61.0 (2026-12-05)
 
 - Group chats on Hermes 0.23: notes for a bot's message in a group chat you follow, and for a bot

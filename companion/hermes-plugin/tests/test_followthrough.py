@@ -221,6 +221,24 @@ class SlashTests(unittest.TestCase):
             self.assertEqual((after["items"], after["switches"]["orders"]), ([], False))
             self.assertIn("for the Redde app", follow.slash(home, ["eat"]))
 
+    def test_done_settles_it_as_handled(self):
+        # 1.62.0: ticked off on Today (a bill paid): gone from the list, settled by the person, so
+        # no "did you pay?" check comes after; done again, or an unknown id, changes nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            data = follow.load(home)
+            follow.from_sent(data, sent("bo@example.com", "Could you confirm?"), ME, TUESDAY)
+            follow.save(home, data)
+            (item,) = json.loads(follow.slash(home, ["list"]).removeprefix("redde-push follow "))["items"]
+            after = json.loads(follow.slash(home, ["done", item["id"]]).removeprefix("redde-push follow "))
+            self.assertEqual(after["items"], [])
+            kept = follow.load(home)["items"][item["id"]]
+            self.assertEqual((kept["state"], kept["how"]), ("done", "you"))
+            settled = kept["settled"]
+            follow.slash(home, ["done", item["id"]])
+            follow.slash(home, ["done", "nothing-here"])
+            self.assertEqual(follow.load(home)["items"][item["id"]]["settled"], settled)
+
 
 class ArrivalTests(unittest.TestCase):
     def setUp(self):

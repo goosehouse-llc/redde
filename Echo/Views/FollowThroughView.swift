@@ -31,6 +31,8 @@ struct FollowThrough: Equatable {
         var count: Int?
         // 1.56: a bill's banking day to pay by, when its own day banks are shut
         var payBy: Date?
+        /// A bill paid automatically: no reminder, and not due on Today.
+        var autopay: Bool?
     }
 
     var mail = true
@@ -86,7 +88,7 @@ struct FollowThrough: Equatable {
                         meetingTitle: row["title"] as? String,
                         start: (row["start"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) },
                         draft: row["draft"] as? String, count: (row["count"] as? NSNumber)?.intValue,
-                        payBy: (row["pay_by"] as? String).flatMap(day.date(from:)))
+                        payBy: (row["pay_by"] as? String).flatMap(day.date(from:)), autopay: row["autopay"] as? Bool)
         }
         return made
     }

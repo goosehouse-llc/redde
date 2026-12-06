@@ -409,12 +409,13 @@ final class TodayStripUITests: XCTestCase {
 
     /// Option A (2026-12-06): Today is only the day. The House To-Dos' dated items are under Due
     /// Today, the one from yesterday marked Overdue; its tick checks it off from there, and a tap
-    /// on another opens its list.
+    /// on another opens its list. With them, what Follow-Through keeps that's due (plugin 1.62): a
+    /// bill past its day and a return's last day, not a trial three days off or a bill on autopay.
     func testTodayGathersWhatIsDueFromTheLists() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-echo.demo", "-echo.screen", "sessions", "-echo.demoLists", "house", "-echo.drawerPage", "today"]
-            + XCUIApplication.straightToChat
+        app.launchArguments = ["-echo.demo", "-echo.screen", "sessions", "-echo.demoLists", "house", "-echo.drawerPage", "today",
+                               "-echo.demoTracked"] + XCUIApplication.straightToChat
         app.launch()
         // The house list opens at launch: put away, Today is under it.
         let look = app.buttons["Change Look"].firstMatch
@@ -433,9 +434,16 @@ final class TodayStripUITests: XCTestCase {
         XCTAssertFalse(row("Renew the car registration").exists,
                        "Something due in four days is on Today")
         XCTAssertTrue(app.staticTexts["DUE TODAY"].exists, "No Due Today heading")
+        let electric = row("City Electric bill")
+        XCTAssertTrue(electric.exists && electric.label.contains("Overdue"), "Follow-Through's late bill isn't overdue on Today")
+        XCTAssertTrue(row("Return a lamp").exists, "The return's last day isn't on Today")
+        XCTAssertFalse(row("StreamBox").exists, "A trial three days off is on Today")
+        XCTAssertFalse(row("Water Works").exists, "A bill on autopay is on Today")
         shot(app, "today-due")
-        app.buttons["today.due.tick"].firstMatch.tap()
+        app.buttons["today.due.tick.list/house/h1"].tap()
         XCTAssertTrue(water.waitForNonExistence(timeout: 5), "The tick didn't check the bill off")
+        app.buttons["today.due.tick.follow/bill-electric"].tap()
+        XCTAssertTrue(electric.waitForNonExistence(timeout: 5), "The tick didn't close Follow-Through's bill")
         dentist.tap()
         XCTAssertTrue(look.waitForExistence(timeout: 5), "The item didn't open its list")
     }

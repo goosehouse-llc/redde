@@ -1073,8 +1073,9 @@ def _listed(item: dict) -> dict:
 
 
 def slash(home: Path, words: list[str]) -> str:
-    """`/redde-push follow list`, `follow set <switch> on|off`, `follow drop <id>`, and `follow appts
-    <device> <base64url JSON>`, a phone's appointments (`appointments.py`, 1.54.0)."""
+    """`/redde-push follow list`, `follow set <switch> on|off`, `follow drop <id>`, `follow done <id>`
+    (1.62.0: ticked off on the app's Today, as a bill paid; settled, so no check comes after), and
+    `follow appts <device> <base64url JSON>`, a phone's appointments (`appointments.py`, 1.54.0)."""
     if words == ["list"]:
         from . import arrivals
         from . import paper
@@ -1091,6 +1092,14 @@ def slash(home: Path, words: list[str]) -> str:
             item = data["items"].get(words[1])
             if item:
                 item.update(state="dropped", settled=time.time())
+            save(home, data)
+        return wire.reply("follow", listing(home))
+    if len(words) == 2 and words[0] == "done":
+        with _locked(home):
+            data = load(home)
+            item = data["items"].get(words[1])
+            if item and item.get("state") == "open":
+                _settle(item, "you", time.time())
             save(home, data)
         return wire.reply("follow", listing(home))
     if words and words[0] == "appts":

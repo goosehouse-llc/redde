@@ -22,6 +22,7 @@ struct TodayStrip: View {
     @State private var briefings = BriefingsInbox.shared
     @State private var lists = TodayLists.shared
     @State private var upNext = CalendarUpNext.shared
+    @State private var tracked = FollowThroughDue.shared
     @State private var settings = Settings.shared
     @State private var arranging = false
     @Environment(\.openURL) private var openURL
@@ -36,6 +37,8 @@ struct TodayStrip: View {
     @State private var newListTitle = ""
     @State private var listError: String?
     @State private var addingGoal = false
+    /// A bill or return from Due Today, tapped: what Follow-Through keeps.
+    @State private var showingFollowThrough = false
     /// A briefing whose job's time is being changed (asked 2026-11-11).
     @State private var retiming: AgentBriefing?
     /// A briefing whose job is being changed: its time, what it asks, paused, or gone (asked 2026-12-05).
@@ -95,7 +98,7 @@ struct TodayStrip: View {
     @ViewBuilder
     private func page(_ shown: [Entry], briefs: Int, goals goalList: [GoalReport]) -> some View {
         let tone = DrawerTone(theme)
-        let due = shows == .day ? DueItem.gathered(from: lists.lists) : []
+        let due = shows == .day ? TodayDueRow.gathered(lists: lists.lists, tracked: tracked.items) : []
         let events = shows == .day && showsEvents ? CalendarUpNext.restOfDay(upNext.soon, now: .now) : []
         Section {
             hero(tone, due: due.count, events: events.count, briefs: briefs, goals: goalList)
@@ -107,6 +110,12 @@ struct TodayStrip: View {
                     ArrangeTilesSheet(tiles: shown.map { ($0.key, $0.name, $0.symbol) })
                 }
                 .sheet(isPresented: $addingGoal) { NewGoalSheet() }
+                .sheet(isPresented: $showingFollowThrough) {
+                    NavigationStack {
+                        FollowThroughView()
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingFollowThrough = false } } }
+                    }
+                }
                 .alert(Text("New List", comment: "Add to a List: the choice that makes a new list"), isPresented: $addingList) {
                     TextField(text: $newListTitle) { Text("Name", comment: "A to-do list: the rename box's field") }
                     Button("Cancel", role: .cancel) { newListTitle = "" }
@@ -119,8 +128,11 @@ struct TodayStrip: View {
                 .task(id: shows) {
                     switch shows {
                     case .day:
-                        // The inbox's counts from the server, not as this device last saw them.
+                        // The inbox's counts from the server, not as this device last saw them,
+                        // and the bills and returns due (`FollowThroughDue`).
+                        async let bills: Void = tracked.refresh()
                         await mail.refreshStatusIfStale()
+                        await bills
                     case .goals:
                         _ = await Goals.refresh()
                     case .lists:
@@ -155,8 +167,20 @@ struct TodayStrip: View {
             if !due.isEmpty {
                 heading(String(localized: "Due Today", comment: "The Today page: the heading over the dated items on every list that are due today or overdue"), tone: tone) { EmptyView() }
                 TodayDueCard(due: due, tone: tone,
-                             tick: { entry in withAnimation(.snappy) { lists.toggle(entry.item, in: entry.list) } },
-                             open: { lists.shownID = $0.list.id })
+                             tick: { row in
+                                 withAnimation(.snappy) {
+                                     switch row.source {
+                                     case .list(let entry): lists.toggle(entry.item, in: entry.list)
+                                     case .tracked(let item): tracked.done(item)
+                                     }
+                                 }
+                             },
+                             open: { row in
+                                 switch row.source {
+                                 case .list(let entry): lists.shownID = entry.list.id
+                                 case .tracked: showingFollowThrough = true
+                                 }
+                             })
                     .todayPageRow(top: 0, bottom: 14)
             }
             if !shown.isEmpty {
@@ -283,9 +307,11 @@ struct TodayStrip: View {
         BriefingsInbox.shared.reload()
         async let goals = Goals.refresh()
         async let lists: Void = TodayLists.shared.refresh()
+        async let bills: Void = FollowThroughDue.shared.refresh(force: true)
         if MailCenter.shared.isSetUp { await MailCenter.shared.refreshStatus() }
         _ = await goals
         await lists
+        await bills
     }
 
     @MainActor private static var lastForward: Date?
@@ -921,40 +947,51 @@ private struct TodayUpNext: View {
     }
 }
 
-/// Due Today (2026-12-06): the dated items on every list due today or before, overdue first; a
-/// tick checks one off where it is, a tap on its words opens its list.
+/// Due Today (2026-12-06): the dated items on every list due today or before, and the bills,
+/// returns, renewals and expiries Follow-Through keeps (plugin 1.62), overdue first. A tick
+/// checks one off where it is; a tap opens its list, or Follow-Through.
 private struct TodayDueCard: View {
-    let due: [DueItem]
+    let due: [TodayDueRow]
     let tone: DrawerTone
-    let tick: (DueItem) -> Void
-    let open: (DueItem) -> Void
+    let tick: (TodayDueRow) -> Void
+    let open: (TodayDueRow) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(Array(due.enumerated()), id: \.element.id) { index, entry in
+            ForEach(Array(due.enumerated()), id: \.element.id) { index, row in
                 if index > 0 { Divider().padding(.leading, 48) }
                 HStack(spacing: 12) {
-                    Button { tick(entry) } label: {
+                    Button { tick(row) } label: {
                         Image(systemName: "circle")
                             .font(.system(size: 22, weight: .regular))
-                            .foregroundStyle(entry.overdue ? AnyShapeStyle(tone.warm) : AnyShapeStyle(.secondary))
+                            .foregroundStyle(row.overdue ? AnyShapeStyle(tone.warm) : AnyShapeStyle(.secondary))
                             .frame(width: 24, height: 24)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Done: \(entry.item.text)", comment: "A goal's Today tile, held: ticks off the person's next step"))
-                    .accessibilityIdentifier("today.due.tick")
-                    Button { open(entry) } label: {
+                    .accessibilityLabel(Text("Done: \(row.title)", comment: "A goal's Today tile, held: ticks off the person's next step"))
+                    .accessibilityIdentifier("today.due.tick." + row.id)
+                    Button { open(row) } label: {
                         HStack(spacing: 8) {
-                            Text(entry.item.text)
-                                .font(.system(.body, design: tone.design))
-                                .foregroundStyle(tone.ink)
-                                .lineLimit(2)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.title)
+                                    .font(.system(.body, design: tone.design))
+                                    .foregroundStyle(tone.ink)
+                                    .lineLimit(2)
+                                if case .tracked(let item) = row.source, !item.detail.isEmpty {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: item.symbol).imageScale(.small)
+                                        Text(item.detail).lineLimit(1)
+                                    }
+                                    .chatFont(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .layoutPriority(1)
                             Spacer(minLength: 8)
                             Group {
-                                if entry.overdue {
+                                if row.overdue {
                                     Text("Overdue", comment: "A to-do list: the group of items whose day has passed").foregroundStyle(tone.warm)
-                                } else {
+                                } else if case .list(let entry) = row.source {
                                     Text(verbatim: [entry.list.emoji, entry.list.title].compactMap { $0 }.joined(separator: " ")).foregroundStyle(.secondary)
                                 }
                             }
@@ -964,7 +1001,7 @@ private struct TodayDueCard: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(Text("Opens the list", comment: "VoiceOver hint: a to-do list's tile on the chat list"))
+                    .accessibilityHint(row.isList ? Text("Opens the list", comment: "VoiceOver hint: a to-do list's tile on the chat list") : Text(verbatim: ""))
                 }
                 .padding(.horizontal, 14).padding(.vertical, 11)
             }

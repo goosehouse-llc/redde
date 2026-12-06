@@ -102,6 +102,36 @@ struct NewDrawerTests {
         #expect(due.last?.list.id == "todo")
     }
 
+    /// Follow-Through on Today (plugin 1.62): a bill not on autopay from its pay-by day until it's
+    /// paid; a return, a trial or an expiry on its day only; nothing else it keeps.
+    @Test func followThroughsDueAreBillsReturnsRenewalsAndExpiries() throws {
+        let cal = Calendar.current
+        let now = try #require(cal.date(bySettingHour: 10, minute: 0, second: 0, of: .now))
+        let today = cal.startOfDay(for: now)
+        func day(_ n: Int) -> Date? { cal.date(byAdding: .day, value: n, to: today) }
+        let items: [FollowThrough.Item] = [
+            .init(id: "late", kind: "bill", shop: "City Electric", day: day(-2)),
+            .init(id: "payBy", kind: "bill", shop: "Gas", day: day(2), payBy: day(0)),
+            .init(id: "auto", kind: "bill", shop: "Water", day: day(0), autopay: true),
+            .init(id: "soon", kind: "bill", shop: "Phone", day: day(3)),
+            .init(id: "return", kind: "return", what: "a lamp", day: day(0)),
+            .init(id: "missedReturn", kind: "return", what: "a chair", day: day(-1)),
+            .init(id: "trial", kind: "trial", shop: "StreamBox", day: day(0)),
+            .init(id: "expiry", kind: "expiry", day: day(0), thing: "passport"),
+            .init(id: "delivery", kind: "delivery", shop: "Shop", day: day(0)),
+            .init(id: "owed", kind: "owed", name: "Ana"),
+        ]
+        let due = FollowThroughDue.due(items, now: now)
+        #expect(due.map(\.item.id) == ["late", "payBy", "return", "trial", "expiry"])
+        #expect(due.map(\.overdue) == [true, false, false, false, false])
+        // With the lists' own, soonest first.
+        let list = TodayList(id: "todo", title: "To Do", items: [.init(id: "call", text: "Call the dentist", done: false, when: now)], kind: .todo)
+        let rows = TodayDueRow.gathered(lists: [list], tracked: items, now: now)
+        #expect(rows.first?.id == "follow/late")
+        #expect(rows.last?.id == "list/todo/call")
+        #expect(rows.count == 6)
+    }
+
     /// Goals (2026-12-06): those waiting on a step of the person's first, each kind as it came.
     @Test func goalsWaitingOnThePersonComeFirst() {
         func goal(_ id: String, yours: Bool) -> GoalReport {
