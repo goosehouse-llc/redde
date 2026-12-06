@@ -115,7 +115,8 @@ final class TodayLists {
     init() {
         #if DEBUG
         if Self.demo {
-            lists = Self.demoLists
+            lists = ["films", "followthrough"].contains(DemoDay.scene ?? "")   // (the proactive App Preview's made-up films)
+                ? DemoDay.filmLists + Self.demoLists.filter { $0.id == "groceries" } : Self.demoLists
             if DevHooks.value("-echo.demoLists") == "house" { lists.append(Self.demoDatedList) }
             // `-echo.demoFilms N`: N more made-up films on the watch list, to measure a long one scrolling.
             if let more = DevHooks.value("-echo.demoFilms").flatMap(Int.init), let at = lists.firstIndex(where: { $0.id == "films" }) {

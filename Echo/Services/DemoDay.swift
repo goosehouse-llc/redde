@@ -23,6 +23,10 @@ import UserNotifications
 ///   eat) and a checklist card (the cabin's packing list).
 /// - `routine`: a chat in which Sol planned the week's dinners, Make This a Routine open over it.
 /// - `watch`: New Watch open, on the garage door.
+/// - `plan`, `followthrough`, `films`: the proactive App Preview's (`make_27_proactive.py`): an empty
+///   chat whose "We're driving to Montreal Friday" gets a real plan card and whose Do These gets the
+///   "now" picks done; the Follow-Through cards on the ideas deck, worded as the plugin words them;
+///   a watch list of made-up films (with `-echo.demoLists films -linkPreviews YES`).
 /// The `morning` and `home` scenes ask to send notifications; a UI test taps Allow.
 @MainActor
 enum DemoDay {
@@ -52,6 +56,7 @@ enum DemoDay {
         case "shipped": today(16, 20)
         case "packing": today(20, 0)
         case "evening": today(21, 0)
+        case "plan", "followthrough", "films": today(9, 41)
         default: nil
         }
     }
@@ -113,6 +118,37 @@ enum DemoDay {
                   why: "Nobody's home until six", request: "Set the heating to 16° until 6 pm", at: .now),
     ]
 
+    /// What Follow-Through brings back, in the plugin's own words for each kind (`followthrough.py`
+    /// `step_card` and `meeting_card`, `habits.py`), about made-up bills, people and trips.
+    static let followThrough = [
+        AgentIdea(id: "follow/bill", profile: "default", agent: "Sol", title: "Pay City Electric $84.20 by Thursday",
+                  why: "November electric bill", request: "Help me pay my City Electric bill $84.20, due Thursday", at: .now),
+        AgentIdea(id: "follow/passport", profile: "default", agent: "Sol", title: "Passport expires February 20",
+                  why: "Milo's passport", request: "Milo's passport expires on February 20. Find what I need to renew it", at: .now),
+        AgentIdea(id: "follow/meeting", profile: "default", agent: "Sol", title: "Before Budget review at 2 PM",
+                  why: "you promised Ana \"the signed copy by Friday\"", request: "Before my meeting Budget review at 2 PM with Ana, brief me", at: .now),
+        AgentIdea(id: "follow/trip", profile: "default", agent: "Sol", title: "Get ready for Lisbon",
+                  why: "You leave December 4", request: "Show me a plan card of what you could do for my trip to Lisbon", at: .now),
+        AgentIdea(id: "follow/milk", profile: "default", agent: "Sol", title: "Milk again?",
+                  why: "You get it about every 6 days; last Tuesday", request: "Add Milk to my Groceries list.", at: .now),
+    ]
+
+    /// A watch list of made-up films (the posters are `ProductImages.demoPoster`'s), the first
+    /// planned with Robin.
+    static var filmLists: [TodayList] {
+        let films: [(String, Int, Bool)] = [
+            ("Paper Moons", 2019, false), ("Northbound", 2021, false), ("The Lantern Keeper", 2016, false),
+            ("The Quiet Floor", 2022, true), ("Snow on Maple Street", 1958, true), ("Hollow Pines", 2011, true),
+            ("Salt and Cedar", 2024, true), ("Midnight Orchard", 2008, true),
+        ]
+        let thursday = Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 19, minute: 30, weekday: 5), matchingPolicy: .nextTime)
+        return [TodayList(id: "films", title: "Movie Nights", items: films.enumerated().map { n, film in
+            .init(id: "f\(n)", text: film.0, done: film.2,
+                  poster: "https://demo.example/posters/\(film.0.lowercased().filter { $0.isLetter || $0 == " " }.replacingOccurrences(of: " ", with: "-")).jpg",
+                  year: film.1, when: n == 0 ? thursday : nil, company: n == 0 ? "Robin" : nil)
+        }, kind: .watch, emoji: "🍿", hue: .indigo)]
+    }
+
     /// The dentist's, as Redde's plugin (1.9) sends one: when the event starts and where, and when
     /// to leave (worked out on the phone from the travel time, here set).
     static var headsUp: AgentBriefing {
@@ -171,6 +207,7 @@ enum DemoDay {
     /// What the chat list's Briefings start with, by scene.
     static var briefings: [AgentBriefing] {
         switch scene {
+        case "plan", "followthrough", "films": []
         case "morning": [weekAhead]
         case "week": [weekAhead, read(headsUp)]
         case "ideas", "today", "coffee", "rain", "approval", "afternoon": [read(weekAhead)]
@@ -254,6 +291,15 @@ enum DemoDay {
 
                     The shopping is on your list: 14 things, sorted by aisle.
                     """),
+            ])
+        case "followthrough":
+            // The iPad shows a chat beside the Today page: the drive, its "now" picks done.
+            var done = Message(role: .assistant, text: DemoDayTransport.planDoneAnswer)
+            let args = try? JSONValue.parse(Data(DemoDayTransport.planDoneCards.utf8))
+            done.tools = [ToolActivity(name: ReplyCards.tool, preview: "cards", status: .completed, args: ToolActivity.args(ReplyCards.tool, args))]
+            done.cards = ReplyCards.parse(args)
+            conversation.replaceForDemo(id: UUID(uuidString: "DE300000-0000-4000-8000-0000000000D3")!, messages: [
+                Message(role: .user, text: "We're driving to Montreal Friday"), done,
             ])
         case "watch":
             Task {
@@ -463,8 +509,70 @@ nonisolated struct DemoDayTransport: HermesTransport {
           {"label": "Body", "value": "Hi Ana,\n\nThe dentist ran long, so I'll be about 15 minutes late for pickup. Could Milo wait with you?\n\nThanks so much!"}]}]}
         """#
 
+    // MARK: Plan For It (`make_27_proactive.py`)
+
+    private static var nextFriday: Date {
+        Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 7, weekday: 6), matchingPolicy: .nextTime) ?? .now
+    }
+
+    /// The plan card, as the agent shows one: two picked to start, some for now, some for Friday.
+    static var planCard: String {
+        let at = ISO8601DateFormatter.string(from: nextFriday, timeZone: .current, formatOptions: [.withInternetDateTime])
+        return #"""
+        {"cards": [{"type": "plan", "title": "Driving to Montreal · Friday", "actions": [
+          {"title": "Check the border and your car insurance", "why": "Crossing into Canada", "when": "now", "request": "Check what I need to drive into Canada, and whether my car insurance covers it", "picked": true},
+          {"title": "Weather on the route", "why": "I-87 and A-15", "when": "now", "request": "Look up the weather on the drive to Montreal on Friday", "picked": true},
+          {"title": "Packing list", "why": "Two nights, cold", "when": "now", "request": "Make me a packing list in Redde for two cold nights in Montreal"},
+          {"title": "Leave-By alert", "why": "Traffic out of the city", "when": "\#(at)", "request": "Tell me when to leave for Montreal, with traffic"},
+          {"title": "Tell Robin when you leave", "why": "A text drafted", "when": "\#(at)", "request": "Draft a text to Robin that we've left for Montreal"}]}]}
+        """#
+    }
+
+    /// What the "now" picks come back as: Friday's weather on the way, and the packing list.
+    static var planDoneCards: String {
+        let friday = Calendar.current.startOfDay(for: nextFriday)
+        let offset = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: friday).day ?? 4
+        let d = day(offset)
+        let skies = ["cloudy", "cloudy", "snow", "snow", "cloudy", "partly_cloudy", "partly_cloudy", "clear", "clear", "clear"]
+        let temperatures = [29, 30, 31, 32, 34, 35, 36, 35, 33, 31], chances = [10, 20, 60, 50, 20, 10, 5, 0, 0, 0]
+        let hours = (0 ..< 10).map { i in
+            #"{"time": "\#(d)T\#(String(format: "%02d", 7 + i)):00", "temperature": \#(temperatures[i]), "condition": "\#(skies[i])", "precipitation": \#(chances[i])}"#
+        }.joined(separator: ", ")
+        return """
+        {"cards": [{"type": "weather", "place": "Montreal", "units": "F", "source": "From the forecast the agent looked up",
+         "hours": [\(hours)],
+         "days": [{"date": "\(d)", "high": 36, "low": 24, "condition": "snow", "precipitation": 60},
+                  {"date": "\(day(offset + 1))", "high": 33, "low": 21, "condition": "partly_cloudy", "precipitation": 10},
+                  {"date": "\(day(offset + 2))", "high": 35, "low": 23, "condition": "clear"}]},
+         {"type": "checklist", "title": "Montreal, two nights", "emoji": "🧳", "subtitle": "Fri – Sun · Cold", "verb": "packed", "groups": [
+          {"name": "Papers", "items": [{"text": "Passports", "note": "×3"}, "Insurance card"]},
+          {"name": "Warm things", "items": ["Winter coats", "Boots", "Hats and gloves"]},
+          {"name": "The car", "items": ["Snow brush", "Snacks for the drive"]}]}]}
+        """
+    }
+
+    /// What the "now" picks come back saying.
+    static let planDoneAnswer = "**Border:** bring passports. Your car insurance covers Canada; keep the card handy.\n\n"
+        + "**Route:** snow near the border mid-morning, clear by afternoon.\n\nI'll be back **Friday at 7** with when to leave."
+
+    /// The tools Do These's "now" picks run, as steps.
+    static func steps(for asked: String) -> [(name: String, preview: String)] {
+        guard asked.contains("do these") else { return [] }
+        return [("web_search", "what you need to drive into Canada"), ("web_search", "US car insurance in Canada"),
+                ("web_search", "forecast I-87 and A-15, Friday")]
+    }
+
     /// The card to show, if any, and the words.
     static func reply(to asked: String) -> (card: String?, answer: String) {
+        // The proactive App Preview's: Do These first (its note repeats the plan's words).
+        if asked.contains("do these") {
+            return (planDoneCards, planDoneAnswer)
+        }
+        if asked.contains("montreal") { return (planCard, "Here's what I can do for the drive. Tick what you want.") }
+        // Follow-Through's cards, taken with Do It.
+        if asked.contains("city electric") { return (nil, "City Electric, $84.20, due Thursday. Want a reminder Wednesday morning?") }
+        if asked.contains("passport") { return (nil, "Milo's passport runs out February 20. Renewing takes a few weeks, so it's worth starting now.") }
+        if asked.contains("budget review") { return (nil, "You promised Ana the signed copy by Friday, and it's still open. That's the one to bring up at 2.") }
         // The 2.3 cut's.
         if asked.contains("bike part") {
             return (nil, "Watching the order 👀 I'll look every hour and tell you when it ships. And I'll check back about the plumber tomorrow at 9.")
@@ -496,6 +604,12 @@ nonisolated struct DemoDayTransport: HermesTransport {
         return AsyncThrowingStream { continuation in
             let task = Task {
                 try? await Task.sleep(for: .seconds(1.1))
+                for step in Self.steps(for: request.userText.lowercased()) {
+                    continuation.yield(.toolStarted(name: step.name, preview: step.preview, args: nil))
+                    try? await Task.sleep(for: .milliseconds(500))
+                    continuation.yield(.toolFinished(name: step.name, failed: false, output: nil))
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
                 if let card {
                     continuation.yield(.toolStarted(name: ReplyCards.tool, preview: "cards", args: card))
                     try? await Task.sleep(for: .milliseconds(250))

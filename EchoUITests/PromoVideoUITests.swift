@@ -684,6 +684,119 @@ final class PromoVideoUITests: XCTestCase {
         mark("end")
     }
 
+    // MARK: The proactive App Preview (design/video, `make_27_proactive.py`)
+
+    /// A scene of the day's demo as the agents video launched its own: no model name in the header,
+    /// no suggested replies, a ring on every touch, the standard theme, dark.
+    private func proactive(_ scene: String, _ extra: [String] = []) throws -> XCUIApplication {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["PROMO_VIDEO"] == "1", "Promo video shots run on request")
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = XCUIApplication.straightToChat
+            + ["-echo.demoHosts", "-transport", "hermesServe", "-echo.demoProjects", "-echo.demoBots", "-echo.demoDay", scene,
+               "-displayName", "Sol", "-echo.clearDrafts", "-suggestFollowUps", "<false/>", "-sessions.botActionsShown", "NO",
+               "-projectsInChatList", "NO", "-mutes", "<>", "-echo.showTouches", "-theme", "standard", "-appearance", "dark"] + extra
+        app.launch()
+        return app
+    }
+
+    /// Plan For It: "We're driving to Montreal Friday", the plan card with the keyboard away, two
+    /// more ticked, Do These, its steps; then the reply from its top (the border, the route, the
+    /// weather) down to the packing list.
+    func testProactivePlan() throws {
+        let app = try proactive("plan", ["-echo.fresh"])
+        ask(app, "We're driving to Montreal Friday")
+        hold(0.2)
+        let hide = app.keyboards.buttons["Hide keyboard"]
+        if hide.exists { hide.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.swipeDown() }
+        mark("away")
+        let leave = app.buttons["plan-action-3"].firstMatch
+        XCTAssertTrue(leave.waitForExistence(timeout: 15), "no plan card")
+        mark("card")
+        XCTAssertTrue(says(app, "Tick what you want"))
+        hold(2.6)
+        app.buttons["plan-action-2"].firstMatch.tap()
+        mark("packing")
+        hold(1.1)
+        leave.tap()
+        mark("leave")
+        hold(1.3)
+        app.buttons["plan-do-these"].firstMatch.tap()
+        mark("do")
+        XCTAssertTrue(says(app, "Friday at 7"), "the picks didn't finish")
+        mark("done")
+        hold(1.0)
+        drag(app, from: CGVector(dx: 0.5, dy: 0.3), to: CGVector(dx: 0.5, dy: 0.67), velocity: 700)
+        mark("top")
+        hold(3.0)
+        drag(app, from: CGVector(dx: 0.5, dy: 0.72), to: CGVector(dx: 0.5, dy: 0.3), velocity: 260)
+        mark("list")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// Follow-Through: three of its cards, each read, then taken with Do It (swiped right, under its
+    /// green stamp). Between the first ones the chat it opened is left for the Today page again (the
+    /// cut leaves that out); the last stays on Sol's answer.
+    func testProactiveFollowThrough() throws {
+        let app = try proactive("followthrough", ["-echo.screen", "sessions", "-echo.drawerPage", "today", "-echo.demoLists", "lists",
+                                                  "-today.page.calendarHidden", "YES", "-linkPreviews", "YES"])
+        let cards = [("bill", "Pay City Electric $84.20 by Thursday"), ("passport", "Passport expires February 20"),
+                     ("meeting", "Before Budget review at 2 PM")]
+        XCTAssertTrue(app.staticTexts[cards[0].1].firstMatch.waitForExistence(timeout: 25), "no Follow-Through cards")
+        hold(1.0)
+        let phone = app.windows.firstMatch.frame.width < 600
+        for (n, (name, title)) in cards.enumerated() {
+            let card = app.staticTexts[title].firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 10), "no \(title)")
+            hold(0.8)
+            mark(name + "in")
+            hold(2.6)
+            mark(name + "go")
+            slide(card, by: 230, hold: 0.3)
+            mark(name + "out")
+            guard n < cards.count - 1 else { break }
+            hold(1.2)
+            if phone {
+                let list = app.buttons["Conversations"].firstMatch
+                XCTAssertTrue(list.waitForExistence(timeout: 5), "no way back to the list")
+                list.tap()
+                hold(0.6)
+            }
+            // (On the iPhone `-echo.drawerPage today` opens Today again as the list comes back; the
+            // iPad's list never left, so its Today is tapped.)
+            let next = app.staticTexts[cards[n + 1].1].firstMatch
+            if !next.waitForExistence(timeout: 2.5) {
+                let today = app.descendants(matching: .any)["drawer.place.today"].firstMatch
+                if today.exists, today.isHittable { today.tap() }
+            }
+            XCTAssertTrue(next.waitForExistence(timeout: 8), "Today didn't come back")
+        }
+        XCTAssertTrue(says(app, "bring up at 2"), "no answer to the meeting's card")
+        mark("answered")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// A watch list as a wall of posters, at the default text size: one tapped, stamped Watched, and
+    /// held there for the closing's words (under the wall's top rows).
+    func testProactiveFilms() throws {
+        // The film list as a clean list (2026-11-24): a film ticked off slides down into Watched.
+        // (Launched over the chat, without the drawer, a tap on a poster did nothing.)
+        let app = try proactive("films", ["-echo.screen", "sessions", "-echo.demoLists", "films", "-linkPreviews", "YES"])
+        let film = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Northbound, 2021")).firstMatch
+        XCTAssertTrue(film.waitForExistence(timeout: 25), "no films")
+        hold(2.0)
+        mark("start")
+        hold(1.6)
+        mark("tap")
+        film.tap()
+        XCTAssertTrue(app.staticTexts["6 of 8 done"].waitForExistence(timeout: 5), "Watching one didn't count")
+        mark("watched")
+        hold(5.0)
+        mark("end")
+    }
+
     // MARK: The 2.3 day (design/video, `make_day23.py`): the new cards and proactive moments
 
     /// 7:30: "What's my day look like?", today as a timeline (the walk over, a free stretch, the

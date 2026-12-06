@@ -12,7 +12,7 @@ final class IdeasInbox {
         #if DEBUG
         // `-echo.demoDay ideas`: the day's video's (`DemoDay`).
         if DemoDay.on {
-            ideas = DemoDay.scene == "ideas" ? DemoDay.ideas : []
+            ideas = DemoDay.scene == "ideas" ? DemoDay.ideas : DemoDay.scene == "followthrough" ? DemoDay.followThrough : []
             return
         }
         // `-echo.demoIdeas`: three made-up ideas, for screenshots.

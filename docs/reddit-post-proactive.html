@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reddit Post</title>
+<style>
+:root { color-scheme: light; }
+body { background: #fff; color: #111; font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0 auto; max-width: 720px; padding: 24px 16px 64px; }
+.bar { align-items: center; display: flex; justify-content: space-between; gap: 12px; margin: 24px 0 8px; }
+.bar span { color: #666; font-size: 13px; font-weight: 600; }
+button { background: #0a66d8; border: 0; border-radius: 8px; color: #fff; cursor: pointer; font: 600 14px -apple-system, system-ui, sans-serif; padding: 8px 14px; }
+#title { font-weight: 700; }
+#post { border-top: 1px solid #ddd; padding-top: 8px; }
+</style></head><body>
+<div class="bar"><span>TITLE</span><button onclick="copyIt('title', this)">Copy Title</button></div>
+<div id="title">I want to tell Hermes &quot;I&#x27;m doing something&quot; and have it work out how to help</div>
+<div class="bar"><span>POST</span><button onclick="copyIt('post', this)">Copy Post</button></div>
+<div id="post"><p>For me, the endgame is a fully proactive Hermes assistant: one that speaks up before I've thought to ask, and when I tell it what I'm up to, works out how to help.</p>
+<p>A few weeks ago someone here asked about Muse/Grokbot. They cross European borders regularly and need a special 3-day insurance each time, and the assistant knew that and reminded them to renew before it ran out. Their question was simple: why can't Hermes do the same?</p>
+<p>So I built it into Redde. A small background loop watches your email, calendar and dates without using the model, which only runs when there's something worth thinking about.</p>
+<p>That's where your choice of model matters. Muse and Grok get away with a lot because they run on frontier models. Qwen 3.6 MoE is good, but it won't get you all the way there. I've been using DeepSeek 4.1 (1017) through <a href="http://Venice.ai">Venice.ai</a>'s end-to-end encrypted tier, and it's been great. If you're looking at hosted inference, Venice's privacy policy is worth a read.</p>
+<h3>Plan For It</h3>
+<p>Tell it what you're about to do: <em>&quot;We're driving to Montreal Friday.&quot;</em></p>
+<p>Instead of guessing, it comes back with a short list of things it could do, and you tick the ones you want:</p>
+<ul>
+<li>Check the border rules and your car insurance (now)</li>
+<li>Weather on the route (now)</li>
+<li>A packing list (now)</li>
+<li>A leave-by alert for traffic (Friday, 7 AM)</li>
+<li>A text to Robin when you leave (Friday, 7 AM)</li>
+</ul>
+<p>Tap <strong>Do These</strong>. It does the &quot;now&quot; ones right away, and the later ones come back when it's time.</p>
+<p>It works for anything that takes planning. A few more, with the kind of list you'd get back:</p>
+<ul>
+<li><em>&quot;We're hosting Thanksgiving for 12 on Thursday.&quot;</em> → A shopping list for 12, a cooking timeline worked back from dinner, a reminder Monday to start thawing the turkey, and a message to your guests about what to bring.</li>
+<li><em>&quot;I'm starting a new job Monday.&quot;</em> → Your commute at that hour, a first-day checklist, the day on your calendar, and a leave-by alert that morning.</li>
+<li><em>&quot;We're moving next month.&quot;</em> → A week-by-week checklist, a list of who needs your new address, a reminder to book movers, and one to switch the utilities over.</li>
+<li><em>&quot;We're going camping this weekend.&quot;</em> → The forecast where you're headed, any fire restrictions, a packing list, and a reminder Friday to charge everything.</li>
+<li><em>&quot;I'm running a half marathon in April.&quot;</em> → A weekly training plan on your calendar, race-day logistics, and a reminder to taper the week before.</li>
+<li><em>&quot;I'm presenting to the board Thursday.&quot;</em> → A rough outline, your recent emails on the topic, time blocked to rehearse, and a reminder the night before.</li>
+<li><em>&quot;We're selling our car next week.&quot;</em> → What it's worth right now, a draft listing, a paperwork checklist, and a reminder to clear it out.</li>
+</ul>
+<p>Your model writes the list, so yours will vary. Anything it would send, book or buy shows you a draft first. And if you ask for one thing (<em>&quot;We're driving to Montreal Friday, find me a hotel&quot;</em>), it just does that, with no list.</p>
+<h3>What else it does now</h3>
+<p><strong>The border example</strong></p>
+<ul>
+<li>Tell your agent once: <em>&quot;Whenever I drive into France I need the 3-day car insurance.&quot;</em> Heads-Ups, Morning Ideas and the Week Ahead check every trip against it, including the days around it, and tell you when the policy runs out before you're back.</li>
+</ul>
+<p><strong>Bills and paperwork</strong></p>
+<ul>
+<li>A bill in your email (or a new document in Paperless) gets a reminder 3 days before it's due. Two days after, if no payment confirmation has come in, you're asked whether it was paid. Autopay bills only get the check.</li>
+<li>Your passport comes up 3 months before it expires. Insurance policies, registrations and warranties come up a month ahead.</li>
+</ul>
+<p><strong>Things you said you'd do</strong></p>
+<ul>
+<li>Write <em>&quot;I'll send you the signed copy by Friday&quot;</em> in an email. If nothing has gone to that person by Friday afternoon, Redde offers to do it and drafts the email.</li>
+<li>Ask someone a question and hear nothing for 4 days, and it offers a polite nudge. Their reply makes it go away on its own.</li>
+<li>An email you've owed a reply for 3 days comes up once.</li>
+</ul>
+<p><strong>Orders</strong></p>
+<ul>
+<li>&quot;Arriving today&quot; on the morning a package is due. If it's two days late, it offers a note to the shop. When it arrives, it's ticked off your gift list.</li>
+<li>A return window comes up 5 days before it closes, and a free trial 3 days before it charges you.</li>
+</ul>
+<p><strong>Trips</strong></p>
+<ul>
+<li>A flight or hotel confirmation in your email sets things up:
+<ul>
+<li>3 days before: a packing list built from the weather, and the trip put on your calendar so the leave-by alert can time it.</li>
+<li>The day before: a check-in reminder with your booking code.</li>
+<li>The day after you're back: an offer to gather your trip receipts.</li>
+</ul>
+</li>
+</ul>
+<p><strong>People</strong></p>
+<ul>
+<li>An hour before a meeting someone invited you to, you get what's open with them: something you promised, a question you're waiting on, your last email. If there's nothing, there's no card.</li>
+</ul>
+<p><strong>Watching</strong></p>
+<ul>
+<li><em>&quot;Make me a Christmas movie list&quot;</em> gives you a clean list, posters and all, that you tick off as you watch.</li>
+<li>Plan one: <em>&quot;We're watching Die Hard Friday night.&quot;</em> You get a reminder that day. The next morning it checks whether Jellyfin shows it as played. If so, it's ticked off the list; if not, it offers to find another night.</li>
+<li>A film on your list that shows up in your Jellyfin library gets a heads-up. So does a new season of a show you finished.</li>
+</ul>
+<p><strong>Habits</strong></p>
+<ul>
+<li>Buy milk every 6 days or so, and on day 6 it asks whether to add milk to your grocery list.</li>
+</ul>
+<p><strong>It knows when to be quiet</strong></p>
+<ul>
+<li>Suggestions come in the day, at most one batch an hour, and never repeat.</li>
+<li><strong>Don't Suggest This</strong> keeps an idea away for good.</li>
+<li>Ideas you keep ignoring go quietly into the drawer.</li>
+<li>Each area has its own switch in Settings → Your Day → Follow-Through.</li>
+<li>The watching runs on your own Hermes server. Nothing goes to me, and the model only sees what you've set it up to see.</li>
+</ul>
+<p>The plugin side is on GitHub now (Redde plugin 1.41), and the app side comes in the next update.</p>
+<p>App Store: <a href="https://apps.apple.com/app/id6810900557">https://apps.apple.com/app/id6810900557</a>
+Source: <a href="https://github.com/goosehouse-llc/redde">https://github.com/goosehouse-llc/redde</a></p>
+<p>What would you want to be able to tell your assistant you're doing, and what should it offer?</p>
+</div>
+<script>
+function copyIt(id, button) {
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById(id));
+  const picked = getSelection();
+  picked.removeAllRanges();
+  picked.addRange(range);
+  const done = document.execCommand('copy');
+  if (done) picked.removeAllRanges();
+  const was = button.textContent;
+  button.textContent = done ? 'Copied' : 'Press Cmd-C';
+  setTimeout(() => button.textContent = was, 1800);
+}
+</script></body></html>
