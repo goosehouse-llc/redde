@@ -31,6 +31,22 @@ final class EarconPlayer {
     /// crackled there, and only there (heard 2026-10-22). The car's channel takes longer to
     /// settle than the phone's own audio does.
     static let carLead: Duration = .milliseconds(350)
+    /// How long the tones last (`listen-start.wav`, `listen-stop.wav`: 0.295 s).
+    static let tone: Duration = .milliseconds(300)
+
+    /// Where the cues are heard: in the car their lead is longer.
+    static var inCar: Bool { CarPlaySceneDelegate.isConnected || AudioSessionController.shared.route == .car }
+
+    /// How long a cue asked for now takes to be heard out: its lead, the tone, and the time the
+    /// sound takes to leave the output, longer over the car's link than on the phone. Leaving
+    /// listening, the session's mode and route, and letting go of the session, wait this long
+    /// (`VoiceSession.cueSettle`). Until 2026-12-05 they waited 450 ms everywhere, the phone's
+    /// lead and tone: in the car, where the lead had grown to 350 ms, the car's route was set
+    /// again and the session let go of halfway through the stop cue, which crackled there and
+    /// only there (heard 2026-12-04; the start cue, with nothing after it, was clean).
+    static func heardOut(inCar: Bool) -> Duration {
+        inCar ? carLead + tone + .milliseconds(250) : lead + tone + .milliseconds(50)
+    }
 
     /// Made as voice mode plays its first cue, inside its session, so preparing the players is
     /// safe here. Prepared as the app launched, they would stop another app's music (GitHub issue 30).
@@ -47,7 +63,7 @@ final class EarconPlayer {
         waiting[cue]?.cancel()
         player.stop()
         player.currentTime = 0
-        let inCar = CarPlaySceneDelegate.isConnected || AudioSessionController.shared.route == .car
+        let inCar = Self.inCar
         waiting[cue] = Task { [weak self] in
             try? await Task.sleep(for: inCar ? Self.carLead : Self.lead)
             guard !Task.isCancelled else { return }
@@ -107,10 +123,11 @@ final class VoiceSession {
             // out of voice-chat mode, or the output, restarts the audio under a sound just begun,
             // which clipped the cue to a chirp. They wait until it has been heard (and a change
             // meanwhile waits with them), except for listening again, which needs them now.
-            if oldValue == .listening, cueSettle > .zero {
+            let settle = oldValue == .listening ? cueSettle() : .zero
+            if settle > .zero {
                 settling?.cancel()
-                settling = Task { [weak self, cueSettle] in
-                    try? await Task.sleep(for: cueSettle)
+                settling = Task { [weak self] in
+                    try? await Task.sleep(for: settle)
                     guard !Task.isCancelled, let self else { return }
                     settling = nil
                     audioForPhase()
@@ -222,9 +239,9 @@ final class VoiceSession {
     let requestPermissions: () async -> Bool
     /// Injectable so tests observe the cues instead of playing sounds.
     let earcon: (Earcon) -> Void
-    /// How long the stop cue takes to be heard out once asked for (`EarconPlayer.lead` and the
-    /// tone): the mode and route changes leaving listening wait this long. Zero in tests.
-    let cueSettle: Duration
+    /// How long the stop cue takes to be heard out once asked for (`EarconPlayer.heardOut`:
+    /// longer in the car): the mode and route changes leaving listening wait this long. Zero in tests.
+    let cueSettle: () -> Duration
     /// Holds auto-lock off (true) or lets it be (false). Injectable so tests see it asked for.
     let keepAwake: (Bool) -> Void
     /// Settings → Voice → Talk over replies, and what it takes. Injectable so tests choose.
@@ -345,7 +362,7 @@ final class VoiceSession {
          eye: any VoiceLooking = VoiceCamera.forApp,
          requestPermissions: @escaping () async -> Bool = { await SpeechRecognizer.requestPermissions() },
          earcon: @escaping (Earcon) -> Void = { EarconPlayer.shared.play($0) },
-         cueSettle: Duration = .milliseconds(450),
+         cueSettle: @escaping () -> Duration = { EarconPlayer.heardOut(inCar: EarconPlayer.inCar) },
          keepAwake: @escaping (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 },
          talkOver: @escaping () -> Settings.TalkOver = { Settings.shared.talkOver },
          interruption: @escaping () -> Settings.Interruption = { Settings.shared.interruption },

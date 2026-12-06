@@ -573,7 +573,7 @@ struct LiveVoiceTests {
             let base = base, cues = cues
             session = VoiceSession(conversation: base.conversation, recognizer: VoiceSessionTests.FakeRecognizer(),
                                    output: VoiceSessionTests.FakeSpeaker(), audio: audio, requestPermissions: { true },
-                                   earcon: { cues.record($0) }, cueSettle: .zero, keepAwake: { _ in },
+                                   earcon: { cues.record($0) }, cueSettle: { .zero }, keepAwake: { _ in },
                                    liveWanted: { _ in true }, makeLive: { _ in base.live }, liveWhenLocked: { whenLocked },
                                    micAllowed: { true })
         }

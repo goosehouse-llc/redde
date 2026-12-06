@@ -421,8 +421,9 @@ extension VoiceSession {
     /// finish before handing the session back (other audio resumes ~half a second later).
     func releaseAudioAfterCue() {
         output.releaseAudio()
-        Task { [weak self, cueSettle] in
-            try? await Task.sleep(for: cueSettle + .milliseconds(100))
+        let settle = cueSettle()
+        Task { [weak self] in
+            try? await Task.sleep(for: settle + .milliseconds(100))
             guard let self, phase == .idle || isErrored else { return }
             audio.deactivate()
         }

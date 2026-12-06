@@ -161,7 +161,7 @@ struct VoiceSessionTests {
             conversation.retryDelays = [30]
             let (cues, awake) = (cues, awake)
             session = VoiceSession(conversation: conversation, recognizer: recognizer, output: speaker,
-                                   audio: audio, requestPermissions: { true }, earcon: { cues.record($0) }, cueSettle: cueSettle,
+                                   audio: audio, requestPermissions: { true }, earcon: { cues.record($0) }, cueSettle: { cueSettle },
                                    keepAwake: { awake.record($0) }, talkOver: { talkOver }, interruption: { interruption },
                                    commandsInCar: { commandsInCar }, stopPhrases: { stopPhrases })
         }
@@ -332,6 +332,25 @@ struct VoiceSessionTests {
         #expect(h.audio.earRouting.last == false)
         try await waitUntil("the reply's mode, after the cue") { h.audio.replying.last == true }
         #expect(h.audio.earRouting.last == true)
+    }
+
+    /// The car's cue starts later than the phone's (`EarconPlayer.carLead`), and what follows the
+    /// stop cue (the route set again, the session let go of) waited the phone's time, landing in
+    /// the middle of the tone, which crackled in the car (2026-12-04). Each waits its own lead,
+    /// the whole tone, and some time for the sound to leave the output.
+    @Test func whatFollowsTheStopCueWaitsUntilItIsHeardOutInTheCarToo() throws {
+        for inCar in [false, true] {
+            let lead = inCar ? EarconPlayer.carLead : EarconPlayer.lead
+            #expect(EarconPlayer.heardOut(inCar: inCar) >= lead + EarconPlayer.tone + .milliseconds(50))
+        }
+        #expect(EarconPlayer.heardOut(inCar: true) >= EarconPlayer.carLead + EarconPlayer.tone + .milliseconds(200),
+                "the car's link holds more of the sound than the phone's speaker")
+        #expect(EarconPlayer.heardOut(inCar: false) == .milliseconds(450), "the phone's timing, as it was")
+        for name in ["listen-start", "listen-stop"] {
+            let url = try #require(Bundle.main.url(forResource: name, withExtension: "wav"))
+            let player = try AVAudioPlayer(contentsOf: url)
+            #expect(player.duration <= Double(EarconPlayer.tone.components.attoseconds) / 1e18, "\(name) fits in EarconPlayer.tone")
+        }
     }
 
     @Test func interruptionWhileListeningSoundsTheClose() async throws {
