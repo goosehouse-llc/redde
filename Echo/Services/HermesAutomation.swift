@@ -11,6 +11,9 @@ nonisolated struct CronJob: Identifiable, Equatable, Sendable {
     var id: String
     var name: String
     var prompt: String
+    /// `prompt` is the first 100 characters only (a list that sends `prompt_preview`): not to be
+    /// edited and sent back, which would cut the rest off.
+    var promptIsPreview = false
     var schedule: String
     var enabled: Bool
     var state: State
@@ -59,6 +62,7 @@ nonisolated struct CronJob: Identifiable, Equatable, Sendable {
             runsLeft = times
         }
         prompt = j["prompt"]?.string ?? j["prompt_preview"]?.string ?? ""
+        promptIsPreview = j["prompt"]?.string == nil && j["prompt_preview"]?.string != nil
         schedule = j["schedule_display"]?.string ?? j["schedule"]?.string ?? j["schedule"]?["display"]?.string ?? ""
         enabled = j["enabled"]?.bool ?? true
         let raw = j["state"]?.string ?? ""
@@ -252,6 +256,20 @@ enum CronBackend {
     /// schedule and works out the next run from it, on both backends.
     func reschedule(_ id: String, schedule: String, profile: String? = nil) async throws {
         let fields: JSONValue = .object(["schedule": .string(schedule)])
+        switch self {
+        case .serve: _ = try await HermesServeClient.shared.restJSON("PUT", Self.scoped("api/cron/jobs/\(id)", profile), body: .object(["updates": fields]))
+        case let .apiServer(api): _ = try await api.requestJSON("PATCH", "api/jobs/\(id)", body: fields)
+        }
+    }
+
+    /// Changes when a job runs, what it asks, or both, and nothing else (Edit Job… on a briefing,
+    /// 2026-12-05): its name, with Redde's marks in it, and where it delivers stay as they are.
+    func edit(_ id: String, schedule: String? = nil, prompt: String? = nil, profile: String? = nil) async throws {
+        var dict: [String: JSONValue] = [:]
+        if let schedule { dict["schedule"] = .string(schedule) }
+        if let prompt { dict["prompt"] = .string(prompt) }
+        guard !dict.isEmpty else { return }
+        let fields: JSONValue = .object(dict)
         switch self {
         case .serve: _ = try await HermesServeClient.shared.restJSON("PUT", Self.scoped("api/cron/jobs/\(id)", profile), body: .object(["updates": fields]))
         case let .apiServer(api): _ = try await api.requestJSON("PATCH", "api/jobs/\(id)", body: fields)

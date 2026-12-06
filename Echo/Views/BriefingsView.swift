@@ -686,6 +686,7 @@ struct BriefingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var noted = 0
     @State private var retiming = false
+    @State private var editingJob = false
 
     var body: some View {
         NavigationStack {
@@ -741,6 +742,12 @@ struct BriefingSheet: View {
                             Label { Text("Change Time…", comment: "A briefing's menu: pick when its job runs") } icon: { Image(systemName: "clock.arrow.circlepath") }
                         }
                     }
+                    // The rest of the job: what it asks, paused, or gone (asked 2026-12-05).
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button { editingJob = true } label: {
+                            Label { Text("Edit Job…", comment: "A briefing's menu: change its scheduled job (when it runs, what it asks, pause it, delete it)") } icon: { Image(systemName: "slider.horizontal.3") }
+                        }
+                    }
                 }
                 if briefing.openableRun != nil {
                     // The run's own session, to ask on in it (GitHub issue 62).
@@ -763,6 +770,7 @@ struct BriefingSheet: View {
             }
             .sensoryFeedback(.success, trigger: noted)
             .sheet(isPresented: $retiming) { BriefingTimeSheet(briefing: briefing) }
+            .sheet(isPresented: $editingJob) { BriefingEditSheet(briefing: briefing) }
         }
     }
 }

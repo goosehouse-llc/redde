@@ -17,6 +17,46 @@ struct ComingUpTests {
         return try #require(CronJob(.object(fields)))
     }
 
+    /// Edit Job… on a briefing (2026-12-05): Save sends only what changed. A time left alone isn't
+    /// sent again (a `RoutineWhen` read twice differs in its unused one-off date), a schedule the
+    /// picker can't show stays, and what Redde's own jobs ask, or a job listed with only the start
+    /// of what it asks, can't be changed.
+    @MainActor @Test func editingABriefingsJobSendsOnlyWhatChanged() throws {
+        func listed(_ name: String, _ schedule: String, prompt: String = "Tell me the weather.", preview: Bool = false,
+                    enabled: Bool = true) throws -> CronJob {
+            try #require(CronJob(.object(["id": .string("j"), "name": .string(name), "schedule": .string(schedule),
+                                          preview ? "prompt_preview" : "prompt": .string(prompt), "enabled": .bool(enabled)])))
+        }
+        let routine = try listed("[redde-notify] Weather", "30 7 * * 1-5")
+        let read = try #require(RoutineWhen(schedule: routine.schedule))
+        func edits(_ job: CronJob, _ when: RoutineWhen? = nil, custom: String? = nil, prompt: String? = nil, paused: Bool = false) -> JobEditSheet.Edits {
+            JobEditSheet.edits(of: job, when: when ?? RoutineWhen(schedule: job.schedule) ?? RoutineWhen(), custom: custom,
+                               prompt: prompt ?? job.prompt, paused: paused)
+        }
+        #expect(edits(routine) == .init(), "nothing changed, nothing sent")
+        var later = read
+        later.hour = 8
+        #expect(edits(routine, later) == .init(schedule: "30 8 * * 1-5"))
+        #expect(edits(routine, prompt: "  Tell me the weather.\n") == .init(), "spaces round it aren't a change")
+        #expect(edits(routine, prompt: "Tell me the weather and the traffic.") == .init(prompt: "Tell me the weather and the traffic."))
+        #expect(edits(routine, prompt: "   ") == .init(), "never emptied")
+        #expect(edits(routine, paused: true) == .init(paused: true))
+        #expect(edits(try listed("[redde-notify] Weather", "30 7 * * 1-5", enabled: false), paused: false) == .init(paused: false))
+
+        let once = try listed("[redde-notify] Call the vet", "2026-12-06T09:00:00-05:00")
+        #expect(edits(once) == .init(), "a one-off's time, read in another time zone, isn't a change")
+        let custom = try listed("[redde-notify] Weather", "every day at 9am")
+        #expect(edits(custom, RoutineWhen(), custom: custom.schedule) == .init(), "a schedule the picker can't show stays as it is")
+        #expect(edits(custom, RoutineWhen(repeats: .daily, hour: 9)) == .init(schedule: "0 9 * * *"), "until a time is picked instead")
+
+        let daily = try listed("[redde] Morning ideas", "0 7 * * *", prompt: "Morning ideas. IDEA: lines…")
+        #expect(!JobEditSheet.asksEditable(daily))
+        #expect(edits(daily, prompt: "Something else") == .init(), "Redde writes what its own jobs ask")
+        let previewed = try listed("[redde-notify] Weather", "30 7 * * 1-5", prompt: String(repeating: "a", count: 100) + "...", preview: true)
+        #expect(previewed.promptIsPreview && !routine.promptIsPreview)
+        #expect(edits(previewed, prompt: "Shorter") == .init(), "only the start of it was listed: sent back, the rest would go")
+    }
+
     @Test func theNextDaySoonestFirstThenWhatIsPaused() throws {
         let jobs = [
             try job("a", "[redde-watch:k1] The kettle's price", "*/15 * * * *", in: 10),

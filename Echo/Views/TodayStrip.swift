@@ -32,6 +32,8 @@ struct TodayStrip: View {
     @AppStorage("today.page.calendarBesideInbox") private var calendarMovedBesideInbox = false
     /// A briefing whose job's time is being changed (asked 2026-11-11).
     @State private var retiming: AgentBriefing?
+    /// A briefing whose job is being changed: its time, what it asks, paused, or gone (asked 2026-12-05).
+    @State private var editingJob: AgentBriefing?
     @Environment(\.theme) private var theme
 
     /// A tile, by its key (`TodayTile.key`), with what Arrange Tiles… calls it.
@@ -91,6 +93,7 @@ struct TodayStrip: View {
                 .todayPageRow(top: 4, bottom: 12)
                 // On the one row, not the section: on the section every row brought its own copy.
                 .sheet(item: $retiming) { BriefingTimeSheet(briefing: $0) }
+                .sheet(item: $editingJob) { BriefingEditSheet(briefing: $0) }
                 .sheet(isPresented: $arranging) {
                     ArrangeTilesSheet(tiles: shown.map { ($0.key, $0.name, $0.symbol) })
                 }
@@ -253,6 +256,9 @@ struct TodayStrip: View {
             if briefing.job != nil {
                 Button { retiming = briefing } label: {
                     Label { Text("Change Time…", comment: "A briefing's menu: pick when its job runs") } icon: { Image(systemName: "clock.arrow.circlepath") }
+                }
+                Button { editingJob = briefing } label: {
+                    Label { Text("Edit Job…", comment: "A briefing's menu: change its scheduled job (when it runs, what it asks, pause it, delete it)") } icon: { Image(systemName: "slider.horizontal.3") }
                 }
             }
             // As the deck's Don't Show (asked 2026-11-19): the job's runs stop coming, here and as
