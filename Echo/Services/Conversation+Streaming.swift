@@ -108,7 +108,8 @@ extension Conversation {
             }
             guard let dataURL = await fetchServerFile(c.path, fileSource),
                   var att = ServeMedia.attachment(dataURL: dataURL, name: c.filename) else { continue }
-            if c.isPage { att = AgentPage.attachment(att, from: c.path) }
+            // A page or an SVG it names is shown drawn, as a `::preview` page is (`DesignCard`).
+            if c.isPage || DesignDoc.isDesignFile(c.filename) { att = AgentPage.attachment(att, from: c.path) }
             fetched.insert(c.path)
             attachments.append(att)
         }

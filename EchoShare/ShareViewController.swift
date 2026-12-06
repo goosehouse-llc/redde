@@ -111,7 +111,8 @@ struct ShareView: View {
     }
 
     private func addFile(_ url: URL) {
-        if let att = try? Attachment.file(url: url) { add(att) }
+        // A zip comes apart into what is in it, as it does in the app.
+        if let unpacked = try? Attachment.files(url: url) { unpacked.attachments.forEach(add) }
     }
 
     private func add(_ att: Attachment) {

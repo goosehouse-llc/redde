@@ -164,8 +164,12 @@ nonisolated enum MemoryImport {
         }
         let data = try Data(contentsOf: url, options: .alwaysMapped)
         if data.starts(with: [0x50, 0x4B, 0x03, 0x04]) {
-            let zip = try Zip(data)
-            return try zip.entries.filter { wanted($0.name) }.map { (url.lastPathComponent + "/" + $0.name, try zip.contents(of: $0, limit: maxBytes)) }
+            do {
+                let zip = try Zip(data)
+                return try zip.entries.filter { wanted($0.name) }.map { (url.lastPathComponent + "/" + $0.name, try zip.contents(of: $0, limit: maxBytes)) }
+            } catch let failure as Zip.Failure {
+                throw failure == .tooLarge ? Failure.tooLarge : Failure.unreadable
+            }
         }
         guard data.count <= maxBytes else { throw Failure.tooLarge }
         return [(url.lastPathComponent, data)]
@@ -428,85 +432,4 @@ nonisolated enum MemoryImport {
         .init(category: "memories", url: URL(string: "https://claude.ai/export/demo/download/1")!, filename: "memories-000.zip"),
         .init(category: "conversations", url: URL(string: "https://claude.ai/export/demo/download/2")!, filename: "conversations-000.zip"),
     ], createdAt: Date(timeIntervalSinceNow: -3 * 3600))
-}
-
-// MARK: - Zip
-
-/// Just enough of a zip reader for an export: the central directory, and stored or deflated files
-/// (Compression's ZLIB is raw deflate). No zip64, no encryption.
-nonisolated struct Zip {
-    struct Entry: Equatable {
-        var name: String
-        var method: UInt16
-        var compressedSize: Int
-        var size: Int
-        var localOffset: Int
-    }
-
-    let data: Data
-    let entries: [Entry]
-
-    init(_ data: Data) throws {
-        self.data = data
-        // The end of central directory record: its signature within the last 64 KB + 22 bytes.
-        let tail = max(0, data.count - 65_557)
-        guard let end = (tail..<max(tail, data.count - 21)).reversed().first(where: { Zip.u32(data, $0) == 0x0605_4B50 }) else {
-            throw MemoryImport.Failure.unreadable
-        }
-        let count = Int(Zip.u16(data, end + 10))
-        var offset = Int(Zip.u32(data, end + 16))
-        guard offset != 0xFFFF_FFFF else { throw MemoryImport.Failure.tooLarge }
-        var entries: [Entry] = []
-        for _ in 0..<count {
-            guard offset + 46 <= data.count, Zip.u32(data, offset) == 0x0201_4B50 else { throw MemoryImport.Failure.unreadable }
-            let method = Zip.u16(data, offset + 10)
-            let compressed = Int(Zip.u32(data, offset + 20)), size = Int(Zip.u32(data, offset + 24))
-            let nameLength = Int(Zip.u16(data, offset + 28)), extra = Int(Zip.u16(data, offset + 30)), comment = Int(Zip.u16(data, offset + 32))
-            let local = Int(Zip.u32(data, offset + 42))
-            guard offset + 46 + nameLength <= data.count else { throw MemoryImport.Failure.unreadable }
-            let name = String(decoding: data[(data.startIndex + offset + 46)..<(data.startIndex + offset + 46 + nameLength)], as: UTF8.self)
-            entries.append(Entry(name: name, method: method, compressedSize: compressed, size: size, localOffset: local))
-            offset += 46 + nameLength + extra + comment
-        }
-        self.entries = entries
-    }
-
-    func contents(of entry: Entry, limit: Int) throws -> Data {
-        guard entry.size <= limit, entry.compressedSize != 0xFFFF_FFFF else { throw MemoryImport.Failure.tooLarge }
-        let local = entry.localOffset
-        guard local + 30 <= data.count, Zip.u32(data, local) == 0x0403_4B50 else { throw MemoryImport.Failure.unreadable }
-        let start = local + 30 + Int(Zip.u16(data, local + 26)) + Int(Zip.u16(data, local + 28))
-        guard start + entry.compressedSize <= data.count else { throw MemoryImport.Failure.unreadable }
-        let packed = data[(data.startIndex + start)..<(data.startIndex + start + entry.compressedSize)]
-        switch entry.method {
-        case 0: return Data(packed)
-        case 8: return try Zip.inflate(Data(packed), size: entry.size)
-        default: throw MemoryImport.Failure.unreadable
-        }
-    }
-
-    static func inflate(_ packed: Data, size: Int) throws -> Data {
-        guard size > 0 else { return Data() }
-        var out = Data(count: size)
-        let written = out.withUnsafeMutableBytes { (target: UnsafeMutableRawBufferPointer) -> Int in
-            packed.withUnsafeBytes { (source: UnsafeRawBufferPointer) -> Int in
-                compression_decode_buffer(target.bindMemory(to: UInt8.self).baseAddress!, size,
-                                          source.bindMemory(to: UInt8.self).baseAddress!, packed.count, nil, COMPRESSION_ZLIB)
-            }
-        }
-        guard written == size else { throw MemoryImport.Failure.unreadable }
-        return out
-    }
-
-    static func u16(_ data: Data, _ at: Int) -> UInt16 {
-        guard at + 2 <= data.count else { return 0 }
-        let i = data.startIndex + at
-        return UInt16(data[i]) | UInt16(data[i + 1]) << 8
-    }
-
-    static func u32(_ data: Data, _ at: Int) -> UInt32 {
-        guard at + 4 <= data.count else { return 0 }
-        let i = data.startIndex + at
-        return UInt32(data[i]) | UInt32(data[i + 1]) << 8 | UInt32(data[i + 2]) << 16 | UInt32(data[i + 3]) << 24
-    }
 }

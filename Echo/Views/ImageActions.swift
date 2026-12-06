@@ -30,16 +30,21 @@ struct ImageActions: View {
 enum SavedPictures {
     /// Saves it, and says how that went, for a toast.
     static func save(_ image: UIImage, data: Data?) async -> String {
+        await save(pictures: (data ?? image.pngData()).map { [$0] } ?? [])
+    }
+
+    /// Saves each (a design's front and back), and says how that went.
+    static func save(pictures: [Data]) async -> String {
         let allowed = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard allowed == .authorized || allowed == .limited else {
             return String(localized: "Redde may not add to Photos. Allow it in Settings › Redde › Photos.", comment: "Saving a picture: Photos access was refused")
         }
-        guard let bytes = data ?? image.pngData() else {
+        guard !pictures.isEmpty else {
             return String(localized: "That picture couldn't be saved.", comment: "Saving a picture failed")
         }
         do {
             try await PHPhotoLibrary.shared().performChanges {
-                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: bytes, options: nil)
+                for bytes in pictures { PHAssetCreationRequest.forAsset().addResource(with: .photo, data: bytes, options: nil) }
             }
             return String(localized: "Saved to Photos", comment: "Saving a picture: done")
         } catch {

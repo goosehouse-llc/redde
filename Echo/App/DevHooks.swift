@@ -309,6 +309,7 @@ enum DevHooks {
         if has("-echo.demoAudio") { conversation.seedAudioDemo() }
         if has("-echo.demoDocument") { conversation.seedDocumentDemo() }
         if has("-echo.demoPage") { conversation.seedPageDemo() }
+        if has("-echo.demoDesign") { conversation.seedDesignDemo() }
         if has("-echo.demoCards") { conversation.seedCardsDemo(only: value("-echo.demoCards")) }
         // `-echo.demoUpNext`: the Up Next tile on, with "Lunch with Ana" 25 minutes from now put on
         // the simulator's calendar (grant access first: simctl privacy <sim> grant calendar <bundle>).

@@ -1358,6 +1358,46 @@ extension Conversation {
         replaceForDemo(messages: [Message(role: .user, text: "Show me how much rain is coming this week."), reply])
     }
 
+    /// Screenshot helper (`-echo.demoDesign`): a design the agent made, a ticket with a front and
+    /// a back (`DesignCard`), and a picture written as a code block.
+    func seedDesignDemo() {
+        reset()
+        let ticket = """
+        <!doctype html><html><head><style>
+          body { margin: 0; font-family: 'Avenir Next', -apple-system, sans-serif; }
+          .ticket { width: 560px; height: 230px; border-radius: 18px; position: relative; overflow: hidden; margin-bottom: 16px; }
+          .front { background: linear-gradient(135deg, #f7b733, #fc4a1a); color: #fff8e7; }
+          .front h1 { position: absolute; left: 32px; top: 26px; margin: 0; font-size: 40px; letter-spacing: 1px; }
+          .front .admit { position: absolute; left: 34px; bottom: 30px; font-size: 22px; font-weight: 700; letter-spacing: 6px; }
+          .front .no { position: absolute; right: 30px; bottom: 30px; font: 600 16px ui-monospace, monospace; opacity: .85; }
+          .stub { position: absolute; right: 120px; top: 0; bottom: 0; border-left: 3px dashed rgba(255,255,255,.6); }
+          .back { background: #1d5fa8; }
+          .back svg { width: 100%; height: 100%; }
+        </style></head><body>
+          <div class="ticket front"><h1>Adventure<br>Admission</h1><div class="stub"></div>
+            <div class="admit">ADMIT ONE</div><div class="no">Nº 000417</div></div>
+          <div class="ticket back"><svg viewBox="0 0 560 230">
+            <g fill="rgba(255,255,255,.18)"><circle cx="60" cy="40" r="8"/><circle cx="90" cy="70" r="5"/><circle cx="470" cy="60" r="7"/></g>
+            <g transform="translate(150 125)"><ellipse rx="70" ry="44" fill="#e8413c"/><path d="M60 0 L110 -36 L110 36 Z" fill="#e8413c"/>
+              <path d="M-20 -40 Q 0 -78 30 -40 Z" fill="#f4f4f4"/><circle cx="-36" cy="-8" r="13" fill="#fff"/><circle cx="-40" cy="-8" r="6" fill="#111"/></g>
+            <g transform="translate(400 105)"><path d="M0 -70 Q 46 -40 30 10 L-30 10 Q -46 -40 0 -70 Z" fill="#f4f4f4"/>
+              <path d="M-26 10 Q -40 60 -48 80 M-10 10 Q -14 60 -18 86 M10 10 Q 14 60 18 86 M26 10 Q 40 60 48 80" stroke="#f4f4f4" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <rect x="-24" y="-24" width="14" height="20" rx="4" fill="#111"/><rect x="10" y="-24" width="14" height="20" rx="4" fill="#111"/></g>
+          </svg></div>
+        </body></html>
+        """
+        let badge = """
+        ```svg
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><rect width="240" height="120" rx="16" fill="#1d5fa8"/>
+        <text x="120" y="70" font-family="Avenir Next, sans-serif" font-size="30" font-weight="700" fill="#fff8e7" text-anchor="middle">VIP · 417</text></svg>
+        ```
+        """
+        var reply = Message(role: .assistant, text: "Here's your ticket: the sunset front, and the fish and squid on the back. Tap Flip to turn it over.\n\nAnd a badge to go with it:\n\n" + badge)
+        reply.attachments = [AgentPage.attachment(Attachment(kind: .text, filename: "adventure-ticket.html", mimeType: "text/html", data: Data(ticket.utf8)),
+                                                  from: "/home/hermes/designs/adventure-ticket.html")]
+        replaceForDemo(messages: [Message(role: .user, text: "Make me an adventure admission ticket like the one I sent, with a fish and a squid on the back."), reply])
+    }
+
     /// Screenshot helper (`-echo.demoLibrary`): a few local conversations so the list isn't empty.
     /// `savedFrom`: as this iPhone's copies of conversations on that Hermes server instead
     /// (`-echo.demoSaved`), which is what the list falls back to when the server can't be reached.

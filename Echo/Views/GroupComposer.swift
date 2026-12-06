@@ -117,7 +117,13 @@ struct GroupComposer: View {
             switch result {
             case let .success(urls):
                 for url in urls {
-                    do { attachments.append(try Attachment.file(url: url)) } catch { problem = error.localizedDescription }
+                    Task {
+                        do {
+                            let unpacked = try await Task.detached(priority: .userInitiated) { try Attachment.files(url: url) }.value
+                            attachments.append(contentsOf: unpacked.attachments)
+                            if let note = unpacked.note { problem = note }
+                        } catch { problem = error.localizedDescription }
+                    }
                 }
             case let .failure(error):
                 problem = error.localizedDescription
@@ -140,16 +146,20 @@ struct GroupComposer: View {
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             Menu {
-                Button("Files", systemImage: "folder") { showFileImporter = true }
+                // In the order of the chat's own Add menu: pictures, then documents.
                 Button("Photo Library", systemImage: "photo.on.rectangle") { showPhotoPicker = true }
                 if CameraPicker.isAvailable {
                     Button("Camera", systemImage: "camera") { showCamera = true }
                 }
                 #if os(iOS)
+                Button("Drawing", systemImage: "pencil.tip.crop.circle") { showDrawing = true }
+                #endif
+                Divider()
+                Button("Files", systemImage: "folder") { showFileImporter = true }
+                #if os(iOS)
                 if DocumentScanner.isAvailable {
                     Button("Scan Document", systemImage: "doc.viewfinder") { showScanner = true }
                 }
-                Button("Drawing", systemImage: "pencil.tip.crop.circle") { showDrawing = true }
                 #endif
             } label: {
                 Image(systemName: "plus")

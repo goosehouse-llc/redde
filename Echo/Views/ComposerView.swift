@@ -287,6 +287,8 @@ struct ComposerView: View {
                 for url in urls {
                     if Attachment.isVideo(url) {
                         attachVideo(at: url, named: url.lastPathComponent)
+                    } else if Attachment.isZip(url) {
+                        attachZip(url)
                     } else {
                         do { pendingAttachments.append(try Attachment.file(url: url)) }
                         catch { attachmentError = error.localizedDescription }
@@ -365,6 +367,19 @@ struct ComposerView: View {
 
     private func attachVideo(at url: URL, named name: String) {
         Task { await attachVideo(url, named: name) }
+    }
+
+    /// A zip's files, taken out of it off the main thread (its pictures are made small).
+    private func attachZip(_ url: URL) {
+        Task {
+            do {
+                let unpacked = try await Task.detached(priority: .userInitiated) { try Attachment.files(url: url) }.value
+                pendingAttachments.append(contentsOf: unpacked.attachments)
+                if let note = unpacked.note { attachmentError = note }
+            } catch {
+                attachmentError = error.localizedDescription
+            }
+        }
     }
 
     // MARK: Dictation
@@ -603,15 +618,13 @@ struct ComposerView: View {
             VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: 2) {
                 Menu {
-                    Button("Files", systemImage: "folder") { showFileImporter = true }
+                    // Pictures, then documents, then commands. The first item sits nearest the
+                    // button, so the most used ones are under the thumb.
                     Button("Photo Library", systemImage: "photo.on.rectangle") { showPhotoPicker = true }
                     if CameraPicker.isAvailable {
                         Button("Camera", systemImage: "camera") { showCamera = true }
                     }
                     #if os(iOS)
-                    if DocumentScanner.isAvailable {
-                        Button("Scan Document", systemImage: "doc.viewfinder") { showScanner = true }
-                    }
                     Button("Drawing", systemImage: "pencil.tip.crop.circle") { showDrawing = true }
                     #endif
                     #if os(macOS)
@@ -619,6 +632,13 @@ struct ComposerView: View {
                     // text; here it is taken as the iPhone's field takes it (`ComposerPaste`).
                     Button("Paste Picture", systemImage: "doc.on.clipboard") { pastePictures() }
                         .disabled(!UIPasteboard.general.hasImages)
+                    #endif
+                    Divider()
+                    Button("Files", systemImage: "folder") { showFileImporter = true }
+                    #if os(iOS)
+                    if DocumentScanner.isAvailable {
+                        Button("Scan Document", systemImage: "doc.viewfinder") { showScanner = true }
+                    }
                     #endif
                     if conversation.connection == .hermesServe {
                         Divider()

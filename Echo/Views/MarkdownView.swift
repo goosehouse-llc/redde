@@ -117,6 +117,8 @@ struct MarkdownBlockView: View, Equatable {
         case let .code(language, code):
             if language?.lowercased() == "mermaid", !trailing {
                 MermaidBlock(source: code)
+            } else if !trailing, let drawn = DesignDoc.opensDrawn(language: language, code: code) {
+                DesignBlock(language: language, code: code, drawn: drawn)
             } else {
                 CodeBlock(language: language, code: code, live: trailing)
             }
@@ -226,6 +228,8 @@ struct CodeBlock: View {
     let code: String
     /// Still streaming: shown plain, highlighted once the fence closes.
     var live = false
+    /// A button beside Copy (a design's, to draw it).
+    var accessory: AnyView? = nil
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var colorScheme
     @State private var copied = false
@@ -245,6 +249,7 @@ struct CodeBlock: View {
             HStack {
                 Text(language ?? String(localized: "code", comment: "Label on a code block that names no language")).chatFont(.caption2, weight: .medium).foregroundStyle(.secondary).textCase(.uppercase)
                 Spacer()
+                if let accessory { accessory.padding(.trailing, 8) }
                 Button {
                     UIPasteboard.general.string = code
                     copied = true

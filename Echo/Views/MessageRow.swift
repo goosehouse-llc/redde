@@ -318,7 +318,10 @@ struct MessageRow: View, Equatable {
             if !isLive, message.error == nil, let found = AddressMaps.forReply(message) { AddressMapCard(found: found) }
             // Pages the agent made for the chat, live, under what it said about them.
             if message.role == .assistant, !isLive {
-                ForEach(message.attachments.filter { $0.page != nil }) { AgentPage(attachment: $0, messageID: message.id) }
+                // A design's front and back, written as two files, are one card with Flip.
+                ForEach(DesignDoc.groups(message.attachments.filter { $0.page != nil }, name: \.filename), id: \.[0].id) {
+                    AgentPage(attachments: $0, messageID: message.id)
+                }
             }
             // Hermes stopped the turn itself: why, from the last call of the tool (`ToolStop`).
             if message.role == .assistant, !isLive, let why = toolStop {

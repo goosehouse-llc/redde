@@ -86,7 +86,7 @@ nonisolated enum ServeMedia {
     private static let imageExts: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "heic"]
     /// Documents worth fetching as attachments; anything else stays as text in the reply.
     private static let docExts: Set<String> = ["pdf", "txt", "md", "markdown", "csv", "json", "log",
-                                              "html", "htm", "yaml", "yml", "xml", "rtf"]
+                                              "html", "htm", "svg", "yaml", "yml", "xml", "rtf"]
     /// Sound: what the agent's speech tool writes (MP3, or Opus in an .ogg for platforms with
     /// voice bubbles), and recordings. Played where it stands in the conversation.
     static let audioExts: Set<String> = ["mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "aiff", "aif", "caf"]

@@ -48,9 +48,12 @@ nonisolated enum DroppedItems {
                     loaded.problems.append(name.map { String(localized: "\($0) couldn't be read.", comment: "A file dropped on the chat, by its name") } ?? String(localized: "A picture couldn't be read."))
                 }
             case .file(let type):
-                let made = await withCheckedContinuation { requestFile(provider, as: type, $0) { try Attachment.file(url: $0) } }
+                // A zip comes apart into what is in it (`Attachment.files`).
+                let made = await withCheckedContinuation { requestFile(provider, as: type, $0) { try Attachment.files(url: $0) } }
                 switch made {
-                case .success(let attachment?): loaded.attachments.append(attachment)
+                case .success(let unpacked?):
+                    loaded.attachments.append(contentsOf: unpacked.attachments)
+                    if let note = unpacked.note { loaded.problems.append(note) }
                 case .success(nil): loaded.problems.append(name.map { String(localized: "\($0) couldn't be read.", comment: "A file dropped on the chat, by its name") } ?? String(localized: "A file couldn't be read."))
                 case .failure(let error): loaded.problems.append(error.localizedDescription)
                 }
