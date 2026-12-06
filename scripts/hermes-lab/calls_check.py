@@ -126,7 +126,9 @@ async def main():
     # ---- allowed
     report(await say(f"calls {phone.id} {BOT}") == "redde-push calls 1", "the phone lets the bot call it")
     await asyncio.sleep(5)   # each process hears of it within a couple of seconds
-    reply = await turn(dash, chat, "lab:call please")
+    # Asked as a person asks ("call me"): 0.23 offers the tool to the chat already open, so this
+    # turn may be the one that rings, and the note is checked on the turn that last asked.
+    reply = await turn(dash, chat, "lab:call me please")
     print(f"  info  in the chat open since before: {'rang' if '[call: ringing]' in reply else 'not offered'}")
     # Hermes keeps the tools a conversation started with: the app reopens the bot's chat.
     await dash.call("session.close", {"session_id": chat})

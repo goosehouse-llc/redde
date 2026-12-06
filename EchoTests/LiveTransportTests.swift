@@ -505,7 +505,11 @@ struct HermesLabSignInTests {
     private static func browser(_ authorize: URL) async throws {
         // A browser of its own: the Dashboard's sign-in cookie lives here, never in the app.
         let web = URLSession(configuration: .ephemeral)
-        _ = try await web.data(from: authorize)   // lands on the login page, with the pending sign-in in a cookie
+        // Hermes 0.23 first sends a browser on another name for the Dashboard to its public URL
+        // (the lab's is redde-lab.test, which nothing resolves); this browser is already there.
+        var start = URLComponents(url: authorize, resolvingAgainstBaseURL: false)!
+        start.queryItems = (start.queryItems ?? []) + [URLQueryItem(name: "public_host_hop", value: "1")]
+        _ = try await web.data(from: start.url!)   // lands on the login page, with the pending sign-in in a cookie
         var login = URLRequest(url: dashboard.appending(path: "auth/password-login"))
         login.httpMethod = "POST"
         login.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -1059,11 +1063,19 @@ struct HermesLabFilesTests {
         // Hermes keeps credentials out of its file manager.
         do {
             let secret = ServerFile(name: ".env", path: ServerFiles.join(scratch.path, ".env"), isDirectory: false)
-            try await client.write("LAB_SECRET=not-a-secret\n", to: secret)
+            do {
+                try await client.write("LAB_SECRET=not-a-secret\n", to: secret)
+            } catch let TransportError.http(403, body) where body.localizedCaseInsensitiveContains("sensitive") {
+                // Hermes 0.23 refuses to write one at all (0.22 wrote it, then kept it hidden).
+                report(true, "a credentials file is kept out: Hermes won't write one")
+                throw CancellationError()
+            }
             let listed = try await client.folder(at: scratch.path)
             let hidden = listed.entry(named: ".env") == nil
             let why = await refusal { _ = try await client.download(secret, watch: nil) }
             report(hidden && why == "Hermes doesn't hand this one out: it holds credentials.", "a credentials file is neither listed nor handed out", "listed: \(!hidden); download: \(why)")
+        } catch is CancellationError {
+            // Refused at the write, reported above.
         } catch {
             report(false, "a credentials file is kept out", String(error.localizedDescription.prefix(200)))
         }

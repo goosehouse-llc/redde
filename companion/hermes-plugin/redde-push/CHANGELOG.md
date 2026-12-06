@@ -3,6 +3,16 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.61.0 (2026-12-05)
+
+- Group chats on Hermes 0.23: notes for a bot's message in a group chat you follow, and for a bot
+  waiting on you there, reach your phone again. Hermes 0.23 runs a group chat in its gateway and
+  changed how its rooms are read, and the plugin stopped noticing them without a word. It now asks
+  the Dashboard the same way Redde does, whichever process runs the room; Hermes 0.22 and earlier
+  are read as before. A failure reading the group chats is now written to Hermes's log.
+- Hermes's install check no longer asks you to confirm installing or updating the plugin (one
+  comment's wording).
+
 ## 1.60.0 (2026-11-30)
 
 - Everything waiting on you, in one list (issue 89): every approval, question and sudo password a

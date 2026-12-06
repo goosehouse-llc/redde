@@ -24,7 +24,7 @@ from pathlib import Path
 FILE = "redde-pending.json"
 #: Hermes's names for what it waits on, and Redde's.
 KINDS = {"approval": "approval", "clarify": "question", "sudo": "sudo"}
-#: How long a sudo prompt waits: two minutes on the Dashboard (`tui_gateway.agent_callbacks`),
+#: How long a password prompt for a root command waits: two minutes on the Dashboard (`tui_gateway.agent_callbacks`),
 #: 45 seconds at a terminal; the longer, so it isn't dropped while it still waits.
 SUDO_WAIT = 120
 #: However long Hermes says it waits, an entry is kept no longer than this (a wait with no end

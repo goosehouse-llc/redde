@@ -62,7 +62,8 @@ async def main():
     made = await dash.call("session.create", {"source": "desktop", "close_on_disconnect": False})
     await dash.call("prompt.submit", {"session_id": made["session_id"], "text": "lab:work hand it off"})
     started, deadline = None, time.time() + 90
-    while time.time() < deadline and not started:
+    # Listed as soon as it is asked for ("starting"), its chat only once that chat is made.
+    while time.time() < deadline and not (started and started.get("session")):
         await asyncio.sleep(2)
         started = next(iter((parsed(await say(dash, "work list default")) or {}).get("work") or []), None)
     report(bool(started) and started["id"] == "W1" and started["title"] == "Lab errand" and started["session"]

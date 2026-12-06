@@ -365,7 +365,10 @@ def main():
     before = len(phone.notes())
     api_turn("hi")
     time.sleep(4)
-    report(len(phone.notes()) == before and "No device is paired" in hermes("list"), "a removed phone hears nothing more")
+    late = phone.notes()[before:]
+    listed = hermes("list")
+    report(not late and "No device is paired" in listed, "a removed phone hears nothing more",
+           f"{[(n.get('k') or n.get('kind'), n.get('s') or n.get('session')) for n in late]} / {listed.strip()[:120]}")
     sys.exit(1 if failures else 0)
 
 

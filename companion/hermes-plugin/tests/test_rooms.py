@@ -194,5 +194,79 @@ class RoomsTests(unittest.TestCase):
         self.assertNotIn("h", retry)
 
 
+class Hermes023Tests(unittest.TestCase):
+    """Hermes 0.23: rooms read through the Dashboard's own `groups.*` methods (which go on to the
+    gateway running a room), and not at all in a process with no Dashboard."""
+
+    def modules(self, bound=True, methods=None):
+        import types
+        from unittest import mock
+        hosted = types.ModuleType("gateway.hosted_rooms")
+        hosted.list_rooms = lambda store, *, placement, include_disbanded=False, limit=200, offset=0: []
+        hosted.default_db_path = lambda: Path("/nonexistent/shared-state.db")
+        gateway = types.ModuleType("gateway")
+        gateway.hosted_rooms = hosted
+        groups = types.ModuleType("tui_gateway.methods_groups")
+        groups._bound_server = object() if bound else None
+        server = types.ModuleType("tui_gateway.server")
+        server._methods = methods if methods is not None else {}
+        return mock.patch.dict(sys.modules, {"gateway": gateway, "gateway.hosted_rooms": hosted,
+                                             "tui_gateway.methods_groups": groups, "tui_gateway.server": server})
+
+    def test_rooms_their_logs_and_waits_come_from_the_dashboards_methods(self):
+        asked = []
+
+        def ok(result):
+            def handler(rid, params):
+                asked.append((rid, params))
+                return {"jsonrpc": "2.0", "id": rid, "result": result(params)}
+            return handler
+        methods = {
+            "groups.list": ok(lambda p: {"rooms": [{"room_id": "room-a", "name": "Weekend hike", "latest_seq": 7,
+                                                    "members": [{"member_id": "scout", "display_name": "Scout"}]}]}),
+            "groups.log": ok(lambda p: {"events": [{"seq": 8, "kind": "message.member", "payload": {"text": "Yes."}}],
+                                        "cursor": 8, "has_more": False} if p["since_seq"] == 7 else {"events": [], "cursor": p["since_seq"]}),
+            "groups.state": ok(lambda p: {"driver_status": {"pending_actions": [{"kind": "approval", "member_id": "scout",
+                                                                                 "request_id": "r1", "approval": {"command": "rm -rf build"}}]}}),
+        }
+        with self.modules(methods=methods):
+            source = rooms.HermesRooms()
+            self.assertEqual(source.rooms(), {"room-a": {"name": "Weekend hike", "members": {"scout": "Scout"}, "latest": 7}})
+            events, cursor = source.events("room-a", 7)
+            self.assertEqual(([e["seq"] for e in events], cursor), ([8], 8))
+            self.assertEqual(source.waits("room-a")[0]["request_id"], "r1")
+        self.assertEqual(asked[1][1], {"room_id": "room-a", "since_seq": 7, "limit": 100})
+
+    def test_a_refused_call_is_no_wait_and_a_failed_list_is_said(self):
+        refused = {name: (lambda rid, params: {"jsonrpc": "2.0", "id": rid, "error": {"code": 5124, "message": "not ready"}})
+                   for name in ("groups.list", "groups.state")}
+        with self.modules(methods=refused):
+            self.assertIsNone(rooms.HermesRooms().waits("room-a"))
+            with self.assertRaises(RuntimeError):
+                rooms.HermesRooms().rooms()
+
+    def test_a_process_with_no_dashboard_reads_nothing_and_leaves_the_cursors(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        store = core.Store(Path(home.name))
+        store.add({"id": "phone-1", "name": "Marta"})
+        store.follow_rooms(["phone-1"], ["room-a"])
+        store.set_room_cursors({"room-a": 3})
+        with self.modules(bound=False):
+            self.assertEqual(rooms.Rooms(store, lambda devices, made: 1).look(), 0)
+        self.assertEqual(store.room_cursors(), {"room-a": 3})
+
+    def test_before_0_23_the_store_is_read_as_before(self):
+        import types
+        from unittest import mock
+        hosted = types.ModuleType("gateway.hosted_rooms")
+        hosted.default_db_path = lambda: Path("/tmp/shared-state.db")
+        hosted.list_rooms = lambda db, include_disbanded=False: [{"room_id": "room-b", "name": "Garage", "members": [], "latest_seq": 2}]
+        gateway = types.ModuleType("gateway")
+        gateway.hosted_rooms = hosted
+        with mock.patch.dict(sys.modules, {"gateway": gateway, "gateway.hosted_rooms": hosted}):
+            self.assertEqual(rooms.HermesRooms().rooms(), {"room-b": {"name": "Garage", "members": {}, "latest": 2}})
+
+
 if __name__ == "__main__":
     unittest.main()

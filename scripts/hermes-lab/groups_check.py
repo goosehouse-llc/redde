@@ -32,6 +32,16 @@ import uuid
 import check
 from check import Dashboard, report
 
+
+def release():
+    """This Hermes's version, (0, 23, 6); "0.23.6+14.g…" (a patched build) reads the same, and a
+    build from source that says 0.0.0 counts as the newest."""
+    import re
+    import hermes_cli
+    parts = tuple(int(m.group()) for p in str(getattr(hermes_cli, "__version__", "0.0.0")).split(".")[:3]
+                  if (m := re.match(r"\d+", p)))
+    return (99, 0, 0) if parts in ((), (0, 0, 0)) else parts
+
 BOT = "scout"
 
 
@@ -111,10 +121,16 @@ async def main():
                      for e in page.get("events") or [])
         if not landed:
             await asyncio.sleep(0.5)
-    report("word2" in words, "a bot's reply in a room is read as it is written, from its own session", repr(words[:80]))
     found = await dash.call("session.list", {"profile": BOT, "title": title, "include_hidden": True, "limit": 20})
     keys = {r.get("resolved_id") or r.get("id") for r in found.get("sessions") or [] if r.get("title") == title}
-    report(live_key is not None and live_key in keys, "that session is the bot's, found by its title on its profile", f"{live_key} in {keys}")
+    if release() >= (0, 23, 0) and live_key is None:
+        # 0.23 runs a room in the gateway, whose sessions the Dashboard's live list doesn't hold:
+        # the reply shows once it is finished (the app copes, 37e7ab4). Still the bot's session.
+        print("  info  0.23: the room runs in the gateway, so its reply shows when finished, not as it is written")
+        report(bool(keys), "the room's session is the bot's, found by its title on its profile", f"{keys}")
+    else:
+        report("word2" in words, "a bot's reply in a room is read as it is written, from its own session", repr(words[:80]))
+        report(live_key is not None and live_key in keys, "that session is the bot's, found by its title on its profile", f"{live_key} in {keys}")
     events, cursor = await log_until(dash, room, cursor, lambda es: any(e["kind"] == "room.activity" for e in es))
 
     await dash.call("groups.send", {"room_id": room, "event_id": uuid.uuid4().hex, "payload": {"text": f"@{BOT} danger", "thread_id": "main"}})
@@ -139,7 +155,15 @@ async def main():
             stale = "taken twice"
         except RuntimeError as error:
             stale = str(error)
-        report("no longer pending" in stale, "answered again, it is refused as no longer pending", stale)
+        if "request_failed" in stale:
+            # 0.23's Dashboard hands the call to the gateway running the room, and the gateway's
+            # client keeps only a one-word reason ("room approval is no longer pending" has spaces):
+            # refused all the same, and the room waits on nothing.
+            left = ((await dash.call("groups.state", {"room_id": room})).get("driver_status") or {}).get("pending_actions") or []
+            refused = not any(a.get("request_id") == answer["request_id"] for a in left)
+        else:
+            refused = "no longer pending" in stale
+        report(refused, "answered again, it is refused as no longer pending", stale)
         events, cursor = await log_until(dash, room, cursor, lambda es: any(e["kind"] == "room.activity" for e in es))
         said_now = [str((e.get("payload") or {}).get("text") or "") for e in events if e["kind"] == "message.member"]
         report(any("[kept]" in t for t in said_now) and os.path.isdir(os.environ["LAB_TARGET"]),

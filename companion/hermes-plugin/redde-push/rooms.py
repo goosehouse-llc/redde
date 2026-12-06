@@ -10,11 +10,18 @@ each room has been read is kept on disk, under a lock, so two processes reading 
 message once. What a bot waits on is kept in memory by the process running the room: the
 Dashboard's, which is the one the app asks too, so what is announced is what the app can answer.
 
+Hermes 0.23 runs a group chat in the gateway once one serves the profile, keeps it in that
+profile's own database, and its Dashboard hands the app's `groups.*` calls on to that gateway.
+There the rooms are read with those same calls, in the Dashboard's process (where the app says
+which it follows): the answers the app gets, from whichever process runs the room. Another process
+of 0.23 (the gateway's) reads none.
+
 `HermesRooms` is all that touches Hermes, so `Rooms` can be tested alone.
 """
 
 from __future__ import annotations
 
+import inspect
 import logging
 import sys
 import threading
@@ -31,20 +38,63 @@ IDLE = 30.0
 PAGES = 5
 
 
+class Unread(Exception):
+    """This process can't read the group chats (0.23's gateway): another one does."""
+
+
+def _by_placement(module) -> bool:
+    """Hermes 0.23 reads a room through a store handle and a placement, not a database path."""
+    try:
+        return "placement" in inspect.signature(module.list_rooms).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 class HermesRooms:
-    """Hermes's group chats: the room store every process can read, and the room service of the
-    process this runs in, when it runs rooms."""
+    """Hermes's group chats: before 0.23, the room store every process can read and the room
+    service of the process this runs in, when it runs rooms; from 0.23, the Dashboard's own
+    `groups.*` methods."""
 
     @staticmethod
     def _store():
         from gateway import hosted_rooms
         return hosted_rooms, hosted_rooms.default_db_path()
 
+    @staticmethod
+    def _dashboard():
+        """0.23 and later: a call to the Dashboard's own method of that name, which goes on to
+        the gateway running the room when one does. None before 0.23. Unread where no Dashboard
+        is bound in this process."""
+        from gateway import hosted_rooms
+        if not _by_placement(hosted_rooms):
+            return None
+        groups = sys.modules.get("tui_gateway.methods_groups")
+        server = sys.modules.get("tui_gateway.server")
+        methods = getattr(server, "_methods", None) if server else None
+        if getattr(groups, "_bound_server", None) is None or not isinstance(methods, dict):
+            raise Unread()
+
+        def call(name: str, params: dict) -> dict:
+            handler = methods.get(name)
+            if handler is None:
+                raise LookupError(f"{name}: not on this Dashboard")
+            reply = handler(f"redde-push:{name}", dict(params))
+            if not isinstance(reply, dict) or "error" in reply:
+                raise RuntimeError(f"{name}: {(reply or {}).get('error') if isinstance(reply, dict) else reply!r}")
+            return reply.get("result") or {}
+        return call
+
     def rooms(self) -> dict[str, dict]:
-        """room id -> its name, its members' names by member id, and its latest event."""
-        module, db = self._store()
+        """room id -> its name, its members' names by member id, and its latest event. Raises
+        `Unread` where this process can't read them."""
+        call = self._dashboard()
+        if call is not None:
+            listed = list(call("groups.list", {}).get("rooms") or [])
+        else:
+            module, db = self._store()
+            listed = module.list_rooms(db)
         found = {}
-        for row in module.list_rooms(db):
+        for row in listed:
             members = {}
             for member in row.get("members") or []:
                 member_id = str(member.get("member_id") or "")
@@ -55,10 +105,15 @@ class HermesRooms:
 
     def events(self, room: str, since: int) -> tuple[list[dict], int]:
         """The room's events after `since`, oldest first, and how far that reads."""
-        module, db = self._store()
+        call = self._dashboard()
+        if call is None:
+            module, db = self._store()
         found, cursor = [], since
         for _ in range(PAGES):
-            page = module.read_events(db, room_id=room, since_seq=cursor, limit=100)
+            if call is not None:
+                page = call("groups.log", {"room_id": room, "since_seq": cursor, "limit": 100})
+            else:
+                page = module.read_events(db, room_id=room, since_seq=cursor, limit=100)
             events = list(page.get("events") or [])
             found += events
             last = max([int(e.get("seq") or 0) for e in events] or [cursor])
@@ -70,6 +125,15 @@ class HermesRooms:
     def waits(self, room: str) -> list[dict] | None:
         """What the room waits on the person for, as this process's room service has it: None when
         this process runs no rooms (it can't say)."""
+        try:
+            call = self._dashboard()
+            if call is not None:
+                status = call("groups.state", {"room_id": room}).get("driver_status")
+                if not isinstance(status, dict):
+                    return None
+                return [dict(action) for action in status.get("pending_actions") or [] if isinstance(action, dict)]
+        except Exception:
+            return None
         groups = sys.modules.get("tui_gateway.methods_groups")
         service = getattr(groups, "_service", None) if groups else None
         if service is None:
@@ -120,6 +184,7 @@ class Rooms:
         self.every = every
         self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
+        self._said: set[str] = set()   # failures logged already, each once
 
     def start(self) -> None:
         with self._lock:
@@ -134,8 +199,13 @@ class Rooms:
                 busy = bool(self.store.rooms_followed())
                 if busy:
                     self.look()
-            except Exception:
-                log.debug("redde-push: reading the group chats failed", exc_info=True)
+            except Exception as error:
+                # Said once each, loud enough to be seen: a Hermes that changed its rooms (as 0.23
+                # did) otherwise stops the notes without a word.
+                said = f"{type(error).__name__}: {error}"[:300]
+                if said not in self._said:
+                    self._said.add(said)
+                    log.warning("redde-push: reading the group chats failed: %s", said, exc_info=True)
             time.sleep(self.every if busy else IDLE)
 
     def look(self) -> int:
@@ -148,7 +218,10 @@ class Rooms:
         with self.store.rooms_lock() as mine:
             if not mine:
                 return 0
-            rooms = self.source.rooms()
+            try:
+                rooms = self.source.rooms()
+            except Unread:
+                return 0   # read where they can be; the cursors stay as they are
             cursors, announced = self.store.room_cursors(), self.store.room_waits()
             for room_id, devices in followed.items():
                 room = rooms.get(room_id)
