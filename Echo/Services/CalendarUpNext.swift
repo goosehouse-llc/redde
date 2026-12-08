@@ -30,13 +30,30 @@ final class CalendarUpNext {
     /// The latest reading asked for: an older one coming back later is dropped.
     @ObservationIgnored private var reading = 0
 
-    var canRead: Bool { EKEventStore.authorizationStatus(for: .event) == .fullAccess }
+    var canRead: Bool {
+        #if DEBUG
+        if Self.demo { return true }
+        #endif
+        return EKEventStore.authorizationStatus(for: .event) == .fullAccess
+    }
+
+    #if DEBUG
+    /// `-echo.demoDay drawer`: made-up events at the story's times, as if the calendar were read.
+    static var demo: Bool { DemoDay.scene == "drawer" }
+    #endif
 
     /// Asks for calendar access when it hasn't been asked yet. True once Redde may read them.
     func ask() async -> Bool { await CalendarReader.shared.allowed(.event) }
 
     /// Reads the next event again, off the main actor (`CalendarReader`): `next` follows a moment later.
     func refresh(now: Date = .now) {
+        #if DEBUG
+        if Self.demo {
+            soon = DemoDay.upNext
+            next = Self.pick(soon, now: DemoDay.clock(now))
+            return
+        }
+        #endif
         guard canRead else {
             if next != nil { next = nil }
             if !soon.isEmpty { soon = [] }

@@ -83,6 +83,15 @@ struct TodayStrip: View {
         return page(keys.compactMap { byKey[$0] }, briefs: deck.count, goals: goalList)
     }
 
+    /// Now, for what's left of the day (the day's videos: the story's clock).
+    static var now: Date {
+        #if DEBUG
+        return DemoDay.clock()
+        #else
+        return .now
+        #endif
+    }
+
     /// The goals waiting on a step of the person's first, then the rest, each as it came.
     static func needsYouFirst(_ goals: [GoalReport]) -> [GoalReport] {
         goals.filter { $0.nextForYou != nil } + goals.filter { $0.nextForYou == nil }
@@ -99,7 +108,7 @@ struct TodayStrip: View {
     private func page(_ shown: [Entry], briefs: Int, goals goalList: [GoalReport]) -> some View {
         let tone = DrawerTone(theme)
         let due = shows == .day ? TodayDueRow.gathered(lists: lists.lists, tracked: tracked.items) : []
-        let events = shows == .day && showsEvents ? CalendarUpNext.restOfDay(upNext.soon, now: .now) : []
+        let events = shows == .day && showsEvents ? CalendarUpNext.restOfDay(upNext.soon, now: Self.now) : []
         Section {
             hero(tone, due: due.count, events: events.count, briefs: briefs, goals: goalList)
                 .todayPageRow(top: 4, bottom: 12)
@@ -882,7 +891,11 @@ private struct TodayUpNext: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
+            #if DEBUG
+            let now = DemoDay.clock(context.date)
+            #else
             let now = context.date
+            #endif
             let today = CalendarUpNext.restOfDay(soon, now: now)
             let rows = today.isEmpty ? Array(soon.filter { $0.end > now }.prefix(1)) : today
             VStack(spacing: 0) {

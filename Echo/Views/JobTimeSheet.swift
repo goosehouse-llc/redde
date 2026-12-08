@@ -115,6 +115,10 @@ enum BriefingJob {
     struct Problem: Error { let text: String }
 
     static func find(_ briefing: AgentBriefing) async -> Result<CronJob, Problem> {
+        #if DEBUG
+        // The day's videos: the briefing's job from the demo's own (`DemoDay.briefingJobs`).
+        if DemoDay.on, let found = DemoDay.briefingJobs.first(where: { $0.id == briefing.job }) { return .success(found) }
+        #endif
         guard let id = briefing.job, let backend = CronBackend.current() else {
             return .failure(Problem(text: String(localized: "No gateway configured.")))
         }
@@ -230,6 +234,9 @@ struct JobEditSheet: View {
     }
 
     private func save() {
+        #if DEBUG
+        if DemoDay.on { act {}; return }
+        #endif
         guard let backend = CronBackend.current() else { problem = String(localized: "No gateway configured."); return }
         let edits = edits
         act {
@@ -244,6 +251,14 @@ struct JobEditSheet: View {
     }
 
     private func act(_ work: @escaping () async throws -> Void) {
+        #if DEBUG
+        // The day's videos: nothing to send, so as if it went.
+        if DemoDay.on {
+            onDone()
+            dismiss()
+            return
+        }
+        #endif
         working = true
         problem = nil
         Task {

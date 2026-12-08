@@ -554,3 +554,29 @@ recorded the same way.
 
 Mind the clock. Record on one side of midnight, or the drawer's date ("Sunday, Nov 15") will differ
 between takes.
+
+## 2.7 out, 2.8 next: two Reddit cuts and a store preview (2026-12-08)
+
+All in the Code theme (dark), on one song, with make_27_proactive's look. They are in design/, not in git:
+- `redde-28-proactive-reddit.mp4` (56.9 s) and `-small.mp4` (664×1440, under 5 MB), made by
+  `make_28_proactive.py [small]`. Plan For It, Follow-Through, a sign-in in the mail, the traffic and a
+  delivery, then the 2.8 parts tagged "Coming in 2.8": the drawer's four places, Due Today and Edit Job….
+- `redde-27-proactive-reddit.mp4` (56.9 s) and `-small.mp4`, made by `make_28_proactive.py v27 [small]`,
+  for 2.7's post. It opens on the bots in the drawer (p28-places 26–30 s, the title's words over them),
+  then the same shots with no 2.8 tag and no films: Edit Job comes before Due Today, and the
+  Due Today take runs on under the closing ("Version 2.7 is out now."). The test closes the app at 41.3 s
+  into cfr-p28-today.mov, so the closing starts at 36.4 s and ends before the Home Screen.
+- `redde-28-reddit.mp4` (56.9 s) and `-small.mp4`, made by `make_28_new.py [small]`. What's new in 2.8,
+  ending on the Code Blue icon.
+- `redde-28-app-preview-iphone.mp4` (29.4 s, full frame, no drawn icon), made by `make_28_new.py store`.
+  It follows the App Store rules above.
+
+Each script's docstring lists its takes. Record them with `take_28p.sh <name> <Test> [HH:MM]`, which
+sets the Code theme and the status bar, then make the CFR copy as above. The simulator the script names
+was deleted after the takes, so pass `SIM=<udid>` for your own and `DD=` for its DerivedData. The demo
+data comes from `-echo.demoDay <scene>`, `-echo.drawerPage`, `-echo.demoLists` and the other DEBUG
+flags in each test.
+
+Set the cut points from frames. Three of the takes need a clock other than 9:41:
+- The traffic and delivery takes run at 13:45 and 16:20, because their notes name the afternoon.
+- n28-work runs at 11:02, because Planned counts from the real clock.

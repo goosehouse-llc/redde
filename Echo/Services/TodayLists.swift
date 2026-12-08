@@ -115,7 +115,7 @@ final class TodayLists {
     init() {
         #if DEBUG
         if Self.demo {
-            lists = ["films", "followthrough"].contains(DemoDay.scene ?? "")   // (the proactive App Preview's made-up films)
+            lists = ["films", "followthrough", "drawer"].contains(DemoDay.scene ?? "")   // (the proactive App Preview's made-up films)
                 ? DemoDay.filmLists + Self.demoLists.filter { $0.id == "groceries" } : Self.demoLists
             if DevHooks.value("-echo.demoLists") == "house" { lists.append(Self.demoDatedList) }
             // `-echo.demoFilms N`: N more made-up films on the watch list, to measure a long one scrolling.
@@ -125,7 +125,8 @@ final class TodayLists {
             available = true
             helps = true
             // `-echo.demoLists films`: the watch list open at launch.
-            if let open = DevHooks.value("-echo.demoLists"), lists.contains(where: { $0.id == open }) { shownID = open }
+            // (Not on the Reddit video's drawer, which starts on the drawer: `-echo.demoLists house` there.)
+            if let open = DevHooks.value("-echo.demoLists"), DemoDay.scene != "drawer", lists.contains(where: { $0.id == open }) { shownID = open }
             return
         }
         #endif

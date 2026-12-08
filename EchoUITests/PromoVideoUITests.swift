@@ -687,15 +687,19 @@ final class PromoVideoUITests: XCTestCase {
     // MARK: The proactive App Preview (design/video, `make_27_proactive.py`)
 
     /// A scene of the day's demo as the agents video launched its own: no model name in the header,
-    /// no suggested replies, a ring on every touch, the standard theme, dark.
+    /// no suggested replies, a ring on every touch, the standard theme, dark. The 2.8 Reddit video
+    /// (`make_28_proactive.py`, `take_28p.sh`) takes them in the Code theme:
+    /// `TEST_RUNNER_PROMO_THEME=claudeCode` (and `TEST_RUNNER_PROMO_APPEARANCE`).
     private func proactive(_ scene: String, _ extra: [String] = []) throws -> XCUIApplication {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["PROMO_VIDEO"] == "1", "Promo video shots run on request")
         continueAfterFailure = false
+        let env = ProcessInfo.processInfo.environment
         let app = XCUIApplication()
         app.launchArguments = XCUIApplication.straightToChat
             + ["-echo.demoHosts", "-transport", "hermesServe", "-echo.demoProjects", "-echo.demoBots", "-echo.demoDay", scene,
                "-displayName", "Sol", "-echo.clearDrafts", "-suggestFollowUps", "<false/>", "-sessions.botActionsShown", "NO",
-               "-projectsInChatList", "NO", "-mutes", "<>", "-echo.showTouches", "-theme", "standard", "-appearance", "dark"] + extra
+               "-projectsInChatList", "NO", "-mutes", "<>", "-echo.showTouches",
+               "-theme", env["PROMO_THEME"] ?? "standard", "-appearance", env["PROMO_APPEARANCE"] ?? "dark"] + extra
         app.launch()
         return app
     }
@@ -739,10 +743,15 @@ final class PromoVideoUITests: XCTestCase {
     /// green stamp). Between the first ones the chat it opened is left for the Today page again (the
     /// cut leaves that out); the last stays on Sol's answer.
     func testProactiveFollowThrough() throws {
-        let app = try proactive("followthrough", ["-echo.screen", "sessions", "-echo.drawerPage", "today", "-echo.demoLists", "lists",
-                                                  "-today.page.calendarHidden", "YES", "-linkPreviews", "YES"])
+        // (Since 2.8's drawer, 2026-12-06, the ideas are behind the ideas line: their page opened,
+        // or with `PROMO_PAGE=line` the line tapped first; `PROMO_PAGE=today` for 2.7's Today page.)
+        let page = ProcessInfo.processInfo.environment["PROMO_PAGE"] ?? "ideas"
+        let app = try proactive("followthrough", ["-echo.screen", "sessions", "-echo.demoLists", "lists",
+                                                  "-today.page.calendarHidden", "YES", "-linkPreviews", "YES"]
+                                + (page == "line" ? [] : ["-echo.drawerPage", page]))
         let cards = [("bill", "Pay City Electric $84.20 by Thursday"), ("passport", "Passport expires February 20"),
                      ("meeting", "Before Budget review at 2 PM")]
+        if page == "line" { openIdeasLine(app) }
         XCTAssertTrue(app.staticTexts[cards[0].1].firstMatch.waitForExistence(timeout: 25), "no Follow-Through cards")
         hold(1.0)
         let phone = app.windows.firstMatch.frame.width < 600
@@ -767,8 +776,8 @@ final class PromoVideoUITests: XCTestCase {
             // iPad's list never left, so its Today is tapped.)
             let next = app.staticTexts[cards[n + 1].1].firstMatch
             if !next.waitForExistence(timeout: 2.5) {
-                let today = app.descendants(matching: .any)["drawer.place.today"].firstMatch
-                if today.exists, today.isHittable { today.tap() }
+                let way = app.descendants(matching: .any)[page == "today" ? "drawer.place.today" : "drawer.ideas"].firstMatch
+                if way.exists, way.isHittable { way.tap() }
             }
             XCTAssertTrue(next.waitForExistence(timeout: 8), "Today didn't come back")
         }
@@ -794,6 +803,363 @@ final class PromoVideoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["6 of 8 done"].waitForExistence(timeout: 5), "Watching one didn't count")
         mark("watched")
         hold(5.0)
+        mark("end")
+    }
+
+    // MARK: The 2.7–2.8 Reddit video (design/video, `make_28_proactive.py`)
+
+    /// The drawer's ideas line, held a moment, then tapped: the ideas as a deck.
+    private func openIdeasLine(_ app: XCUIApplication) {
+        let line = app.buttons["drawer.ideas"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 25), "no ideas line")
+        hold(2.0)
+        mark("line")
+        hold(1.6)
+        line.tap()
+        mark("deck")
+    }
+
+    /// "Was this you?": Follow-Through's card for a made-up sign-in, first on the ideas deck; taken
+    /// with Do It, Sol asks with a choice, and "Yes, that was me" is tapped. `PROMO_PAGE=line`: the
+    /// drawer's ideas line tapped first.
+    func testProactiveSecurity() throws {
+        let line = ProcessInfo.processInfo.environment["PROMO_PAGE"] == "line"
+        let app = try proactive("security", ["-echo.screen", "sessions", "-linkPreviews", "YES"] + (line ? [] : ["-echo.drawerPage", "ideas"]))
+        if line { openIdeasLine(app) }
+        let card = app.staticTexts["Was this you? Cloudbox sign-in"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 25), "no security card")
+        hold(1.0)
+        mark("start")
+        hold(2.8)
+        mark("go")
+        slide(card, by: 230, hold: 0.3)
+        mark("taken")
+        let yes = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Yes, that was me'")).firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 15), "no choice card")
+        XCTAssertTrue(says(app, "Was that you?"))
+        mark("asked")
+        hold(2.4)
+        yes.tap()
+        mark("yes")
+        XCTAssertTrue(says(app, "stay quiet"), "no answer")
+        mark("answered")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// 1:45 PM: the traffic re-check over the drawer with the day's bots and chats (as the other
+    /// takes of this video have it), then held open (`PROMO_EXPAND=1`).
+    func testV28Traffic() throws {
+        try bannerOverDrawer("traffic", at: "3", saying: "traffic is heavier")
+    }
+
+    /// 4:20 PM: the bike part's watch saying it shipped, over the drawer as the traffic's is.
+    func testV28Shipped() throws {
+        try bannerOverDrawer("shipped", at: "4", saying: "bike part")
+    }
+
+    private func bannerOverDrawer(_ scene: String, at: String, saying words: String) throws {
+        _ = try proactive(scene, ["-echo.screen", "sessions", "-echo.demoDayAt", at])
+        allowNotifications()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 20), "no \(scene) note")
+        mark("banner")
+        hold(2.5)
+        if ProcessInfo.processInfo.environment["PROMO_EXPAND"] == "1" {
+            banner.press(forDuration: 1.0)
+            mark("expanded")
+        }
+        hold(3.5)
+        mark("end")
+    }
+
+    /// The 2.8 drawer: its four places; Lists opened, then Goals (those waiting on you first).
+    func testV28Places() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.demoLists", "house", "-echo.demoTracked", "-echo.demoGoals",
+                                           "-linkPreviews", "YES"])
+        let lists = app.buttons["drawer.place.lists"].firstMatch
+        XCTAssertTrue(lists.waitForExistence(timeout: 25), "no drawer")
+        hold(2.0)
+        mark("start")
+        hold(2.0)
+        lists.tap()
+        XCTAssertTrue(app.navigationBars["Lists"].waitForExistence(timeout: 8), "no Lists")
+        mark("lists")
+        hold(2.6)
+        app.navigationBars.buttons.firstMatch.tap()
+        mark("back")
+        hold(1.2)
+        app.buttons["drawer.place.goals"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Goals"].waitForExistence(timeout: 8), "no Goals")
+        mark("goals")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// The 2.8 Today: the day's counts, the ideas line, Up Next, then Due Today (bills from
+    /// Follow-Through with the lists' dated items); a bill and a to-do ticked off there.
+    func testV28Today() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.demoLists", "house", "-echo.demoTracked", "-echo.demoGoals",
+                                           "-linkPreviews", "YES"])
+        let today = app.buttons["drawer.place.today"].firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 25), "no drawer")
+        hold(2.0)
+        mark("start")
+        hold(1.2)
+        today.tap()
+        let bill = app.buttons["today.due.tick.follow/bill-electric"].firstMatch
+        XCTAssertTrue(bill.waitForExistence(timeout: 10), "no Due Today")
+        mark("today")
+        hold(3.5)
+        bill.tap()
+        mark("bill")
+        hold(1.4)
+        let water = app.buttons["today.due.tick.list/house/h1"].firstMatch
+        XCTAssertTrue(water.waitForExistence(timeout: 5), "no water bill")
+        water.tap()
+        mark("water")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// Edit Job… on a briefing's tile on Today: the dinner plan's routine, Wednesday added, saved.
+    func testV28EditJob() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.drawerPage", "today", "-echo.demoLists", "house",
+                                           "-echo.demoTracked", "-linkPreviews", "YES"])
+        let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Plan the week's dinners")).firstMatch
+        XCTAssertTrue(app.buttons["today.due.tick.follow/bill-electric"].firstMatch.waitForExistence(timeout: 25), "no Today")
+        hold(1.0)
+        // The tiles under Due Today, brought up.
+        drag(app, from: CGVector(dx: 0.5, dy: 0.8), to: CGVector(dx: 0.5, dy: 0.35), velocity: 400)
+        XCTAssertTrue(tile.waitForExistence(timeout: 5), "no dinner briefing")
+        hold(1.5)
+        mark("start")
+        hold(1.0)
+        tile.press(forDuration: 0.8)
+        let edit = app.buttons["Edit Job…"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "no Edit Job…")
+        mark("menu")
+        hold(1.4)
+        edit.tap()
+        XCTAssertTrue(says(app, "What It Asks"), "no job sheet")
+        mark("sheet")
+        hold(2.0)
+        let wednesday = app.buttons["Wednesday"].firstMatch
+        XCTAssertTrue(wednesday.waitForExistence(timeout: 5), "no weekdays")
+        wednesday.tap()
+        mark("wednesday")
+        hold(1.6)
+        app.buttons["Save"].firstMatch.tap()
+        mark("saved")
+        hold(2.5)
+        mark("end")
+    }
+
+    // MARK: What's new in 2.8 (design/video, `make_28_new.py`), in the Code theme as the above
+
+    /// A watch list as a shelf of posters, two swiped by and one watched; then Ticket Stubs from
+    /// Change Look, and a stub torn off.
+    func testV28Shelf() throws {
+        let app = try proactive("films", ["-echo.screen", "sessions", "-echo.demoLists", "films", "-linkPreviews", "YES",
+                                          "-listLayouts", "<dict><key>films</key><string>shelf</string></dict>"])
+        let watched = app.buttons["shelf-watched"]
+        XCTAssertTrue(watched.waitForExistence(timeout: 25), "no shelf")
+        hold(2.0)
+        mark("start")
+        hold(1.6)
+        for n in 1 ... 2 {
+            drag(app, from: CGVector(dx: 0.78, dy: 0.42), to: CGVector(dx: 0.22, dy: 0.42))
+            mark("swiped\(n)")
+            hold(1.4)
+        }
+        watched.tap()
+        mark("watched")
+        hold(2.0)
+        lookPicked(app) { app.segmentedControls["list-layout"].buttons["Ticket Stubs"] }
+        mark("stubs")
+        hold(2.4)
+        let stub = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Paper Moons, 2019")).firstMatch
+        if stub.waitForExistence(timeout: 5) {
+            stub.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            mark("torn")
+        }
+        hold(3.0)
+        mark("end")
+    }
+
+    /// A film long-pressed on the watch list: TMDb, Wikipedia, Where can I watch it?
+    func testV28FilmLookUp() throws {
+        let app = try proactive("films", ["-echo.screen", "sessions", "-echo.demoLists", "films", "-linkPreviews", "YES"])
+        let film = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Northbound, 2021")).firstMatch
+        XCTAssertTrue(film.waitForExistence(timeout: 25), "no films")
+        hold(2.0)
+        mark("start")
+        hold(1.2)
+        film.press(forDuration: 1.0)
+        mark("pressed")
+        XCTAssertTrue(app.buttons["TMDb"].waitForExistence(timeout: 5), "no film menu")
+        hold(3.5)
+        mark("end")
+    }
+
+    /// The house to-do list: dated items under their day; then Notepad and Week from Change Look.
+    func testV28House() throws {
+        let app = try proactive("films", ["-echo.screen", "sessions", "-echo.demoLists", "house", "-linkPreviews", "YES",
+                                          "-listLayouts", "<dict/>"])
+        XCTAssertTrue(app.buttons["Change Look"].firstMatch.waitForExistence(timeout: 25), "no house list")
+        hold(2.0)
+        mark("start")
+        hold(2.6)
+        lookPicked(app) { app.buttons["Notepad"].firstMatch }
+        mark("notepad")
+        hold(3.0)
+        lookPicked(app) { app.buttons["Week"].firstMatch }
+        mark("week")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// A look picked in the list's Change Look, and Done.
+    private func lookPicked(_ app: XCUIApplication, _ option: () -> XCUIElement) {
+        let look = app.buttons["Change Look"].firstMatch
+        for _ in 0 ..< 3 where !look.exists || !look.isHittable { app.swipeDown() }
+        look.tap()
+        XCTAssertTrue(app.navigationBars["Change Look"].waitForExistence(timeout: 5), "Change Look didn't open")
+        hold(1.0)
+        let choice = option()
+        for _ in 0 ..< 2 where !choice.exists || !choice.isHittable { app.swipeUp() }
+        XCTAssertTrue(choice.waitForExistence(timeout: 3), "no such look")
+        choice.tap()
+        hold(0.8)
+        app.navigationBars["Change Look"].buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Change Look"].waitForNonExistence(timeout: 5), "Change Look didn't close")
+    }
+
+    /// A goal's page as a trail: opened from Goals, down the trail, their next step ticked.
+    func testV28Goal() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.demoGoals", "-echo.demoLists", "house", "-echo.drawerPage", "goals",
+                                           "-listLayouts", "<dict><key>goal:g10k</key><string>trail</string></dict>"])
+        let goal = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Run a 10K by March")).firstMatch
+        XCTAssertTrue(goal.waitForExistence(timeout: 25), "no goal")
+        hold(1.5)
+        mark("start")
+        hold(1.0)
+        goal.tap()
+        mark("open")
+        XCTAssertTrue(app.buttons["goal-trail-waiting"].waitForExistence(timeout: 5), "no trail")
+        hold(2.6)
+        app.buttons["goal-trail-waiting"].tap()
+        mark("waiting")
+        hold(1.4)
+        let next = app.buttons["goal-step-5"]   // Long run at 8 km, their next step
+        for _ in 0 ..< 4 where !(next.exists && next.isHittable) { app.swipeUp(); hold(0.8) }
+        mark("scrolled")
+        hold(1.0)
+        if next.isHittable { next.tap(); mark("ticked") }
+        hold(1.6)
+        app.swipeUp()
+        mark("finish")
+        hold(2.6)
+        mark("end")
+    }
+
+    /// Work's three tabs: Planned, Board and Made.
+    func testV28Work() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.demoComingUp", "-echo.demoKanban", "-echo.demoMade",
+                                           "-echo.drawerPage", "planned"])
+        let tabs = ["Planned", "Board", "Made"].map { app.buttons[$0].firstMatch }
+        XCTAssertTrue(tabs[0].waitForExistence(timeout: 25), "no Work tabs")
+        hold(2.0)
+        mark("start")
+        hold(2.6)
+        tabs[1].tap()
+        mark("board")
+        hold(3.0)
+        tabs[2].tap()
+        mark("made")
+        hold(3.0)
+        mark("end")
+    }
+
+    /// A design drawn in the chat, a ticket: flipped to its back and front again, then its menu.
+    func testV28Design() throws {
+        let app = try proactive("films", ["-echo.demoDesign"])
+        let flip = app.buttons["Flip"].firstMatch
+        XCTAssertTrue(flip.waitForExistence(timeout: 25), "no design")
+        hold(2.0)
+        mark("start")
+        hold(2.0)
+        flip.tap()
+        mark("back")
+        hold(2.4)
+        flip.tap()
+        mark("front")
+        hold(1.6)
+        app.buttons["Save or Print"].firstMatch.tap()
+        mark("menu")
+        hold(2.6)
+        mark("end")
+    }
+
+    /// The drawer with what waits on you from every chat: a question with its answers, a command.
+    func testV28Waiting() throws {
+        let app = try proactive("drawer", ["-echo.screen", "sessions", "-echo.demoWidgets", "-echo.demoLists", "house"])
+        let more = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "1 more")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 25), "no stack")
+        hold(2.0)
+        mark("start")
+        hold(2.6)
+        more.tap()
+        mark("more")
+        hold(3.6)
+        mark("end")
+    }
+
+    /// Your own message long-pressed: Make This a Routine…, named from it.
+    func testV28Routine() throws {
+        let app = try proactive("films", ["-echo.demo", "-echo.demoShort"])
+        // The bubble, not the chat's title (which says the same, cut short).
+        let said = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "remind me to call the vet"))
+        XCTAssertTrue(said.firstMatch.waitForExistence(timeout: 25), "no prompt")
+        hold(1.0)
+        let prompt = said.allElementsBoundByIndex.first { $0.frame.minY > app.frame.height * 0.08 } ?? said.firstMatch
+        hold(1.0)
+        mark("start")
+        hold(1.2)
+        prompt.press(forDuration: 1.0)
+        mark("pressed")
+        let item = app.buttons["Make This a Routine…"]
+        XCTAssertTrue(item.waitForExistence(timeout: 4), "no Make This a Routine")
+        hold(1.6)
+        item.tap()
+        mark("sheet")
+        XCTAssertTrue(app.navigationBars["Make This a Routine"].waitForExistence(timeout: 5), "no routine sheet")
+        hold(3.5)
+        mark("end")
+    }
+
+    /// Settings searched for "default": the hit opens General on its row, Default bot, set to Home.
+    func testV28Settings() throws {
+        let app = try proactive("films", ["-echo.screen", "settings"])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 25), "no Settings")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "no search field")
+        hold(2.0)
+        mark("start")
+        hold(1.0)
+        field.tap()
+        hold(0.5)
+        for ch in "default" { field.typeText(String(ch)); hold(0.12) }
+        mark("typed")
+        let hit = app.buttons["settings-hit-defaultBot"]
+        XCTAssertTrue(hit.waitForExistence(timeout: 5), "Default bot wasn't found")
+        hold(1.4)
+        hit.tap()
+        mark("landed")
+        hold(2.2)
+        pick(app, "Default bot", "Home")
+        hold(3.0)
         mark("end")
     }
 

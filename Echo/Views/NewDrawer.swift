@@ -193,7 +193,7 @@ extension ConversationsList {
         let servers = settings.servers.count > 1 && settings.transport != .chatCompletions
         let profiles = showsProfileMenu && !pickerInTitle
         let line = CalendarUpNext.shared.next.map {
-            String(localized: "Up next: \("\($0.title) · \(CalendarUpNext.when($0, now: .now))")",
+            String(localized: "Up next: \("\($0.title) · \(CalendarUpNext.when($0, now: Self.helloNow))")",
                    comment: "The drawer, under the hello: the next event on the calendar and when, as Up next: Lunch with Ana · 12:30")
         }
             ?? Date.now.formatted(.dateTime.weekday(.wide).month().day())

@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import SwiftUI
 import UserNotifications
 
 /// "A day with Redde", the promo video for the release with briefings, ideas, @tags, triggers,
@@ -27,6 +28,10 @@ import UserNotifications
 ///   chat whose "We're driving to Montreal Friday" gets a real plan card and whose Do These gets the
 ///   "now" picks done; the Follow-Through cards on the ideas deck, worded as the plugin words them;
 ///   a watch list of made-up films (with `-echo.demoLists films -linkPreviews YES`).
+/// - `security`, `drawer`: the 2.7–2.8 Reddit video's (`make_28_proactive.py`): Follow-Through's
+///   "Was this you?" card for a made-up sign-in, first on the ideas deck, answered with a choice;
+///   and the drawer's Today with made-up events in Up Next (as if the calendar were read), a
+///   routine's briefing whose Edit Job… finds its job here and saves nothing, and the day's ideas.
 /// The `morning` and `home` scenes ask to send notifications; a UI test taps Allow.
 @MainActor
 enum DemoDay {
@@ -56,10 +61,13 @@ enum DemoDay {
         case "shipped": today(16, 20)
         case "packing": today(20, 0)
         case "evening": today(21, 0)
-        case "plan", "followthrough", "films": today(9, 41)
+        case "plan", "followthrough", "films", "security", "drawer": today(9, 41)
         default: nil
         }
     }
+
+    /// Now, for what reads the time: the story's clock in the day's videos, else the device's.
+    static func clock(_ now: Date = .now) -> Date { storyNow ?? now }
 
     /// The 2.3 cut's day (`make_day23.py`): the dentist in the afternoon, 2:30, where the first
     /// cut's morning scenes (`morning`, `week`) have it at 7:30.
@@ -133,6 +141,25 @@ enum DemoDay {
                   why: "You get it about every 6 days; last Tuesday", request: "Add Milk to my Groceries list.", at: .now),
     ]
 
+    /// A security notice from the mail, its card as the plugin's `mailwatch.card` words one (1.55) and
+    /// its ask cut short for the video, for a made-up service: first on the deck in the `security` scene, the rest of Follow-Through after it.
+    static let securityNotice = AgentIdea(
+        id: "follow/security", profile: "default", agent: "Sol", title: "Was this you? Cloudbox sign-in",
+        why: "Cloudbox sign-in on Chrome on Windows near Denver, Colorado at 9:14 AM",
+        request: "A security notice in my email: a Cloudbox sign-in. Ask me if it was me.",
+        at: .now)
+
+    /// The ideas each scene starts with.
+    static var sceneIdeas: [AgentIdea] {
+        switch scene {
+        case "ideas": ideas
+        case "followthrough": followThrough
+        case "security": [securityNotice] + followThrough.prefix(3)
+        case "drawer": [ideas[1], ideas[2], ideas[0]]
+        default: []
+        }
+    }
+
     /// A watch list of made-up films (the posters are `ProductImages.demoPoster`'s), the first
     /// planned with Robin.
     static var filmLists: [TodayList] {
@@ -204,10 +231,58 @@ enum DemoDay {
             """, at: today(21, 0), failed: false)
     }
 
+    /// A routine of the person's own, as a briefing: its job is `dinnerJob`, whose words may be
+    /// changed (Edit Job…).
+    static var dinnerPlan: AgentBriefing {
+        var briefing = AgentBriefing(id: "day/dinners", title: "Plan the week's dinners", agent: "Sol", text: """
+            Five dinners this week, quick ones on the busy nights:
+
+            - **Mon** Lemon chicken traybake
+            - **Tue** Veggie tacos 🌮
+            - **Wed** Pasta with peas and bacon
+
+            The shopping is on your Groceries list.
+            """, at: today(8, 0), failed: false)
+        briefing.profile = "default"
+        briefing.job = dinnerJob
+        return briefing
+    }
+
+    static let dinnerJob = "d1nn3rs7"
+    static let weekJob = "w33k4h3d"
+
+    /// The jobs behind the `drawer` scene's briefings, as Hermes lists them: Edit Job… finds them here.
+    static var briefingJobs: [CronJob] {
+        let iso = ISO8601DateFormatter()
+        let sunday = Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 17, weekday: 1), matchingPolicy: .nextTime) ?? .now
+        let rows: [JSONValue] = [
+            .object(["id": .string(dinnerJob), "name": .string("Plan the week's dinners"), "schedule": .string("0 17 * * 0"),
+                     "prompt": .string("Plan five dinners for the week, quick ones on busy nights, and put the shopping on my Groceries list."),
+                     "enabled": .bool(true), "next_run_at": .string(iso.string(from: sunday))]),
+        ]
+        return rows.compactMap(CronJob.init)
+    }
+
+    /// What's on the calendar today, as Up Next reads it (`CalendarUpNext`), at the story's times.
+    static var upNext: [CalendarUpNext.Event] {
+        func at(_ hour: Int, _ minute: Int) -> Date { today(hour, minute) }
+        return [
+            .init(id: "up-1", title: "Team standup", start: at(10, 0), end: at(10, 15), location: nil, color: .blue),
+            .init(id: "up-2", title: "Lunch with Dana", start: at(12, 30), end: at(13, 15), location: "Maple Table", color: .orange),
+            .init(id: "up-3", title: "Pick Milo up from soccer", start: at(15, 45), end: at(16, 15), location: nil, color: .green),
+        ]
+    }
+
     /// What the chat list's Briefings start with, by scene.
     static var briefings: [AgentBriefing] {
         switch scene {
-        case "plan", "followthrough", "films": []
+        case "plan", "followthrough", "films", "security": []
+        case "drawer":
+            [dinnerPlan, {
+                var week = weekAhead
+                week.job = weekJob
+                return week
+            }()]
         case "morning": [weekAhead]
         case "week": [weekAhead, read(headsUp)]
         case "ideas", "today", "coffee", "rain", "approval", "afternoon": [read(weekAhead)]
@@ -509,6 +584,15 @@ nonisolated struct DemoDayTransport: HermesTransport {
           {"label": "Body", "value": "Hi Ana,\n\nThe dentist ran long, so I'll be about 15 minutes late for pickup. Could Milo wait with you?\n\nThanks so much!"}]}]}
         """#
 
+    // MARK: Was this you? (`make_28_proactive.py`)
+
+    static let securityAnswer = "Someone signed in to your **Cloudbox** account from Chrome on Windows, near Denver, at 9:14 this morning. Was that you?"
+    static let securityCard = #"""
+        {"cards": [{"type": "choice", "title": "Cloudbox sign-in", "options": [
+          {"title": "Yes, that was me", "detail": "Sign-ins from that computer go quiet"},
+          {"title": "No, it wasn't me", "detail": "Lock the account down in the Cloudbox app"}]}]}
+        """#
+
     // MARK: Plan For It (`make_27_proactive.py`)
 
     private static var nextFriday: Date {
@@ -564,6 +648,12 @@ nonisolated struct DemoDayTransport: HermesTransport {
 
     /// The card to show, if any, and the words.
     static func reply(to asked: String) -> (card: String?, answer: String) {
+        // The Reddit video's "Was this you?" (`make_28_proactive.py`): the answer first, as the
+        // notice's own words ask "if it was me".
+        if asked.contains("yes, that was me") {
+            return (nil, "Thanks! 👍 I'll stay quiet about sign-ins from that computer.")
+        }
+        if asked.contains("a security notice in my email") { return (securityCard, securityAnswer) }
         // The proactive App Preview's: Do These first (its note repeats the plan's words).
         if asked.contains("do these") {
             return (planDoneCards, planDoneAnswer)
