@@ -54,8 +54,18 @@ struct ComposerEditor: View {
 /// is taken the same way, as a text file (`isLongPaste`). In every other case the original
 /// answers. If the field is ever backed by something that isn't a text view, nothing
 /// is changed, and pasting is what it was.
+///
+/// On the Mac (2026-12-07, he couldn't paste a screenshot) ⌘V is caught on its way to the field
+/// instead (`listenForMacPaste`): a copied picture, or files copied in the Finder (a screenshot
+/// saved on the desktop), become attachments; text pastes as before.
 final class ComposerPaste {
     static let shared = ComposerPaste()
+
+    #if os(macOS)
+    /// The window whose composer has the focus, and the key-down watcher (one, for the app).
+    weak var window: NSWindow?
+    private var monitor: Any?
+    #endif
 
     /// Where pasted pictures go, with anything that couldn't be read said the composer's way.
     /// Set while the composer's field has the focus, nil otherwise.
@@ -136,15 +146,93 @@ final class ComposerPaste {
         types.contains { $0.conforms(to: .image) } && !readsAsText
     }
 
+    /// What the Mac's composer takes from the clipboard itself, where its text field can't.
+    enum MacTake: Equatable { case files, pictures }
+
+    /// Files copied in the Finder are attached as a drop attaches them, not pasted as their
+    /// names. A picture is taken when no text comes with it, or always from Paste Picture
+    /// (`asked`). Nil leaves it to the field: text pastes as text.
+    nonisolated static func macTake(files: Int, hasImages: Bool, hasStrings: Bool, asked: Bool = false) -> MacTake? {
+        if files > 0 { return .files }
+        if hasImages, asked || !hasStrings { return .pictures }
+        return nil
+    }
+
     /// The composer's field has just taken the focus: teach the text view behind it.
     func teachFocusedField() {
         #if os(iOS)
         guard deliver != nil, let field = UIResponder.currentFirstResponder, field is UITextView || field is UITextField,
               !(field is FieldTextView) else { return }   // ComposerField pastes this way itself
         PicturePasting.teach(field)
+        #elseif os(macOS)
+        guard deliver != nil else { return }
+        listenForMacPaste(in: NSApp.keyWindow)
         #endif
     }
 }
+
+#if os(macOS)
+extension ComposerPaste {
+    /// Files copied in the Finder, folders left out.
+    static var copiedFiles: [URL] {
+        let urls = NSPasteboard.general.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        return urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory != true }
+    }
+
+    /// Paste Picture has something to take. Only asks what kinds are there: nothing is read.
+    static var macHasSomethingToTake: Bool {
+        UIPasteboard.general.hasImages
+            || NSPasteboard.general.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+    }
+
+    /// Takes from the clipboard what the field can't (`macTake`), into `deliver` as a drop's
+    /// attachments. False when there is nothing of that kind, for the field to paste.
+    @discardableResult
+    static func takeOnMac(asked: Bool = false, into deliver: @escaping ([Attachment], [String]) -> Void) -> Bool {
+        let files = copiedFiles
+        let providers: [NSItemProvider]
+        switch macTake(files: files.count, hasImages: UIPasteboard.general.hasImages, hasStrings: UIPasteboard.general.hasStrings, asked: asked) {
+        case .files?:
+            // Named as the Finder names them (a provider made from a file suggests no name, and a
+            // picture came out "PNG image.jpg").
+            providers = files.compactMap { url in
+                let provider = NSItemProvider(contentsOf: url)
+                provider?.suggestedName = url.lastPathComponent
+                return provider
+            }
+        case .pictures?:
+            providers = UIPasteboard.general.itemProviders.filter {
+                isPicture(types: $0.registeredContentTypes, readsAsText: $0.canLoadObject(ofClass: NSString.self))
+            }
+        case nil:
+            return false
+        }
+        guard !providers.isEmpty else { return false }
+        Task {
+            let loaded = await DroppedItems.load(providers)
+            deliver(loaded.attachments, loaded.problems)
+        }
+        return true
+    }
+
+    /// ⌘V in the composer, seen before the field: it greys out Paste over a picture and pastes a
+    /// copied file's name. What the composer takes itself goes no further; anything else (text,
+    /// another field, another window) goes on as it was.
+    func listenForMacPaste(in window: NSWindow?) {
+        self.window = window
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let paste = ComposerPaste.shared
+            guard let deliver = paste.deliver, let window = event.window, window === paste.window,
+                  event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command,
+                  event.charactersIgnoringModifiers?.lowercased() == "v",
+                  window.firstResponder is NSTextView,
+                  Self.takeOnMac(into: deliver) else { return event }
+            return nil
+        }
+    }
+}
+#endif
 
 #if os(iOS)
 /// The run-time subclass `ComposerPaste` describes.

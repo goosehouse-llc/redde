@@ -629,9 +629,15 @@ struct ComposerView: View {
                     #endif
                     #if os(macOS)
                     // A Mac's text field turns Paste down when the clipboard has a picture and no
-                    // text; here it is taken as the iPhone's field takes it (`ComposerPaste`).
-                    Button("Paste Picture", systemImage: "doc.on.clipboard") { pastePictures() }
-                        .disabled(!UIPasteboard.general.hasImages)
+                    // text; here it is taken as ⌘V takes it, files copied in the Finder too
+                    // (`ComposerPaste.takeOnMac`).
+                    Button("Paste Picture", systemImage: "doc.on.clipboard") {
+                        ComposerPaste.takeOnMac(asked: true) { attachments, problems in
+                            pendingAttachments += attachments
+                            if let problem = problems.first { attachmentError = problem }
+                        }
+                    }
+                        .disabled(!ComposerPaste.macHasSomethingToTake)
                     #endif
                     Divider()
                     Button("Files", systemImage: "folder") { showFileImporter = true }
@@ -798,18 +804,6 @@ struct ComposerView: View {
         pendingAttachments.append(.pastedText(pasted, alongside: pendingAttachments))
         draft = old
         return true
-    }
-
-    private func pastePictures() {
-        let providers = UIPasteboard.general.itemProviders.filter {
-            ComposerPaste.isPicture(types: $0.registeredContentTypes, readsAsText: $0.canLoadObject(ofClass: NSString.self))
-        }
-        guard !providers.isEmpty else { return }
-        Task {
-            let loaded = await DroppedItems.load(providers)
-            pendingAttachments += loaded.attachments
-            if let problem = loaded.problems.first { attachmentError = problem }
-        }
     }
     #endif
 

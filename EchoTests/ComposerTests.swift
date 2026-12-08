@@ -102,6 +102,18 @@ struct ComposerLogicTests {
         #expect(!ComposerPaste.isPicture(types: [.pdf], readsAsText: false))
     }
 
+    /// The Mac's ⌘V (12-07, a screenshot wouldn't paste): copied files and a lone picture are the
+    /// composer's, text is the field's.
+    @Test func onTheMacCopiedFilesAndALonePictureAreAttached() {
+        #expect(ComposerPaste.macTake(files: 1, hasImages: true, hasStrings: true) == .files, "a screenshot copied in the Finder, not its name")
+        #expect(ComposerPaste.macTake(files: 2, hasImages: false, hasStrings: true) == .files)
+        #expect(ComposerPaste.macTake(files: 0, hasImages: true, hasStrings: false) == .pictures, "⌃⇧⌘4 to the clipboard")
+        #expect(ComposerPaste.macTake(files: 0, hasImages: true, hasStrings: true) == nil, "a picture with text: the text, as on the iPhone")
+        #expect(ComposerPaste.macTake(files: 0, hasImages: true, hasStrings: true, asked: true) == .pictures, "Paste Picture takes it anyway")
+        #expect(ComposerPaste.macTake(files: 0, hasImages: false, hasStrings: true) == nil)
+        #expect(ComposerPaste.macTake(files: 0, hasImages: false, hasStrings: false, asked: true) == nil)
+    }
+
     @Test func aLongPasteIsALotOfTextOrManyLines() {
         #expect(!ComposerPaste.isLongPaste("Could you look at this?"))
         #expect(!ComposerPaste.isLongPaste(String(repeating: "a", count: ComposerPaste.longPasteCharacters - 1)))
