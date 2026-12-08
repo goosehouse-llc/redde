@@ -157,7 +157,7 @@ struct GroupChatView: View {
             }
             .modifier(TapHidesKeyboard(focused: focused))
             .chatTextSize()
-            .background(theme.pageColor)
+            .background { ChatBackdrop() }
             .foregroundStyle(theme.textColor)
             .safeAreaInset(edge: .bottom) {
                 Group {
@@ -169,7 +169,9 @@ struct GroupChatView: View {
                 }
                     .frame(maxWidth: 820).frame(maxWidth: .infinity)
                     // As under a conversation: solid themes have no glass to hide what scrolls past.
-                    .background(theme.usesGlass ? AnyShapeStyle(.clear) : AnyShapeStyle(theme.pageColor))
+                    .background(ChatBackdrop.clearBehindComposer(theme) ? AnyShapeStyle(.clear) : AnyShapeStyle(theme.pageColor))
+                    // Over a picture, faded into the page colour as under a conversation.
+                    .background { if ChatBackground.shared.isSet { ComposerFade(color: theme.pageColor) } }
             }
             .navigationTitle(feed.room.name)
             .navigationBarTitleDisplayMode(.inline)

@@ -213,6 +213,7 @@ extension Settings {
         noteLevels = ""
         returnSends = false
         chatTextSize = 0
+        chatBackgroundShows = Self.chatBackgroundShowsDefault
         chatFont = .theme
         botColors = true
         eventColor = .byCalendar

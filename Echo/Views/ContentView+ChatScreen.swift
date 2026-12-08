@@ -34,7 +34,8 @@ extension ContentView {
             .environment(\.sayToAgent, conversation.isWorkerTranscript ? nil
                          : AgentSayer { [conversation] text in _ = conversation.send(text) })
             .chatTextSize()
-            .background(theme.pageColor)
+            // The theme's colour, or a picture of your own under it (Settings › Appearance › Chat background).
+            .background { ChatBackdrop() }
             .foregroundStyle(theme.textColor)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
@@ -54,9 +55,10 @@ extension ContentView {
                     .padding(.bottom, 10)   // clear of the window's edge, which a phone's home bar keeps it from
                     #endif
                     // Solid themes have no glass field to hide the transcript scrolling past the composer.
-                    .background(theme.usesGlass ? AnyShapeStyle(.clear) : AnyShapeStyle(theme.pageColor))
+                    // Over a picture the composer leaves it showing, faded as on glass.
+                    .background(ChatBackdrop.clearBehindComposer(theme) ? AnyShapeStyle(.clear) : AnyShapeStyle(theme.pageColor))
                     // On glass, a reply scrolled away ran on behind the field and below it (Reddit, 2026-11-23).
-                    .background { if theme.usesGlass { ComposerFade(color: theme.pageColor) } }
+                    .background { if ChatBackdrop.clearBehindComposer(theme) { ComposerFade(color: theme.pageColor) } }
             }
             // Pictures, files, links and text dropped anywhere on the chat go to the composer.
             .chatDropTarget(draft: $draft, attachments: $pendingAttachments) { composerFocused = true }
@@ -391,7 +393,7 @@ private struct WorkerRunNote: View {
 }
 
 /// Behind the composer on a glass theme: the transcript fades into the page as it reaches the field.
-private struct ComposerFade: View {
+struct ComposerFade: View {
     let color: Color
 
     var body: some View {

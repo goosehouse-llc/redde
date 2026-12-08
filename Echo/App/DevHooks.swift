@@ -127,6 +127,7 @@ import WidgetKit
 ///   (`connection`, `general`, `chatList`, `carPlay`…). `-echo.screen dailyJobs|location|chatListCards`
 ///   open the 2.4 tidy's pages on their own.
 /// - `-echo.expandAppIcons`: open Settings' app icon grid.
+/// - `-echo.expandChatBackground`: open Settings › Appearance › Chat background (with `-echo.settingsAnchor appearance`).
 /// - `-echo.draft "text"`: type a question into a focused composer (keyboard screenshots).
 ///   `-echo.clearDrafts` forgets every conversation's unsent draft first (UI tests).
 ///   `-echo.forget "title"` deletes the saved conversations whose title starts so (a UI test's
@@ -223,6 +224,7 @@ enum DevHooks {
     static var demoModels: Bool { has("-echo.demoModels") }
     static var demoFiles: Bool { has("-echo.demoFiles") }
     static var expandAppIcons: Bool { has("-echo.expandAppIcons") }
+    static var expandChatBackground: Bool { has("-echo.expandChatBackground") }
     static var voiceDemo: Bool { has("-echo.voiceDemo") }
     /// `-echo.voiceDemoPhase speaking`: the voice demo posed speaking rather than listening.
     static var voiceDemoSpeaking: Bool { value("-echo.voiceDemoPhase") == "speaking" }

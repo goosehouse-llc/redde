@@ -298,6 +298,10 @@ extension Settings {
     var effectiveColorScheme: ColorScheme? { resolvedTheme.palette.scheme ?? appearance.colorScheme }
 
     static let chatTextSizes = -2 ... 2
+    /// How much of a chat background picture shows through the theme's colour (`ChatBackdrop`):
+    /// never so much that replies can't be read on it.
+    static let chatBackgroundRange = 0.1 ... 0.7
+    static let chatBackgroundShowsDefault = 0.35
 
     nonisolated static let defaultContextWindow = 131_072
     nonisolated static let defaultKokoroURL = ""

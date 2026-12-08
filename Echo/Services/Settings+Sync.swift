@@ -79,6 +79,7 @@ extension Settings {
         static let noteLevels = "noteLevels"
         static let returnSends = "returnSends"
         static let chatTextSize = "chatTextSize"
+        static let chatBackgroundShows = "chatBackgroundShows"
         static let botColors = "botColors"
         static let eventColor = "eventColor"
         static let cardColor = "cardColor"

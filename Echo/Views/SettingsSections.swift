@@ -93,6 +93,9 @@ struct AppearanceSettings: View {
             }
             .settingRow(.colors)
 
+            ChatBackgroundRow()
+                .settingRow(.chatBackground)
+
             DisclosureGroup(isExpanded: $showFonts) {
                 ForEach(ChatFont.allCases) { font in
                     Button { settings.chatFont = font } label: {
@@ -1497,6 +1500,7 @@ struct ResetSettings: View {
         TerminalAccount.forgetAll()
         WidgetSnapshot.clear()
         NeedsYou.clear()
+        ChatBackground.shared.remove()
         ContextReading.clear()
         AgentBoard.clear()
         WidgetCenter.shared.reloadAllTimelines()

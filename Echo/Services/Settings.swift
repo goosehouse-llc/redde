@@ -502,6 +502,11 @@ final class Settings: ServeEndpoint {
     var chatTextSize: Int {
         didSet { store(chatTextSize, forKey: Keys.chatTextSize) }
     }
+    /// How much of the chat background picture shows through the theme's colour
+    /// (`ChatBackground`, `chatBackgroundRange`). This device's alone, as the picture is.
+    var chatBackgroundShows: Double {
+        didSet { store(chatBackgroundShows, forKey: Keys.chatBackgroundShows) }
+    }
     /// Whether Redde's notifications make a sound. Kept in the app group as well: the
     /// notification extension decides for the ones a paired Hermes sends (`NotificationSound`).
     var notificationSound: Bool {
@@ -732,6 +737,8 @@ final class Settings: ServeEndpoint {
         noteLevels = defaults.string(forKey: Keys.noteLevels) ?? ""
         returnSends = defaults.bool(forKey: Keys.returnSends)
         chatTextSize = min(max(defaults.integer(forKey: Keys.chatTextSize), Self.chatTextSizes.lowerBound), Self.chatTextSizes.upperBound)
+        chatBackgroundShows = min(max(defaults.object(forKey: Keys.chatBackgroundShows) as? Double ?? Self.chatBackgroundShowsDefault,
+                                      Self.chatBackgroundRange.lowerBound), Self.chatBackgroundRange.upperBound)
         botColors = defaults.object(forKey: Keys.botColors) as? Bool ?? true
         eventColor = EventColor(rawValue: defaults.string(forKey: Keys.eventColor) ?? "") ?? .byCalendar
         cardColor = CardColor(rawValue: defaults.string(forKey: Keys.cardColor) ?? "") ?? .plain

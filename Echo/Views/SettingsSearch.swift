@@ -27,7 +27,7 @@ enum SettingsRow: String, CaseIterable, Identifiable {
     // General.
     case whenOpens, listenOnOpen, defaultBot, icloud, syncAppearance, appLock, lockAfter, erase
     // Appearance.
-    case theme, colors, font, chatTextSize, botFaces, cards, todayTiles, cardAppearance, botColors, appIcon
+    case theme, colors, chatBackground, font, chatTextSize, botFaces, cards, todayTiles, cardAppearance, botColors, appIcon
     // Chat List.
     case showBots, projects, topCards, upNext, remindersOnDay, filmNights
     // Replies & Writing.
@@ -165,6 +165,9 @@ enum SettingsRow: String, CaseIterable, Identifiable {
                            words: String(localized: "dark mode, light mode, night, colors", comment: "Settings search: other words for Settings › Appearance › Theme, comma-separated"))
         case .colors: Entry(page: .appearance, title: String(localized: "\(Settings.shared.theme.label) colors"),
                             inner: [String(localized: "Accent"), String(localized: "Your bubbles"), String(localized: "Wallpaper")])
+        case .chatBackground: Entry(page: .appearance, title: String(localized: "Chat background", comment: "Settings › Appearance: a picture of your own behind every chat"),
+                                    inner: [String(localized: "Choose Photo")],
+                                    words: String(localized: "wallpaper, photo, picture, image", comment: "Settings search: other words for Settings › Appearance › Chat background, comma-separated"))
         case .font: Entry(page: .appearance, title: String(localized: "Font", comment: "Settings → Appearance: the face of the conversation"),
                           inner: ChatFont.allCases.map(\.label),
                           words: String(localized: "typeface, serif", comment: "Settings search: other words for Settings › Appearance › Font, comma-separated"))
