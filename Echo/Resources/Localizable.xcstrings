@@ -369776,6 +369776,113 @@
         }
       }
     },
+    "Put a photo of your own behind every chat: Settings → Appearance → Chat background. Your theme's color lies over it, so replies stay easy to read." : {
+      "comment" : "What's New 2.8: the chat background",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læg dit eget foto bag hver chat: Indstillinger → Udseende → Chatbaggrund. Dit temas farve ligger over det, så svarene stadig er lette at læse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg ein eigenes Foto hinter jeden Chat: Einstellungen → Erscheinungsbild → Chat-Hintergrund. Die Farbe deines Farbschemas liegt darüber, damit Antworten gut lesbar bleiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon una foto tuya detrás de cada chat: Ajustes → Aspecto → Fondo del chat. El color de tu tema queda por encima para que las respuestas se lean bien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez votre propre photo derrière chaque discussion : Réglages → Apparence → Fond des discussions. La couleur de votre thème la recouvre, pour que les réponses restent faciles à lire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti una tua foto dietro ogni chat: Impostazioni → Aspetto → Sfondo della chat. Il colore del tuo tema ci sta sopra, così le risposte restano facili da leggere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 外観 → チャットの背景 で、自分の写真をすべてのチャットの背景にできます。テーマの色を重ねるので、返信は読みやすいままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 → 모양 → 채팅 배경에서 내 사진을 모든 채팅 뒤에 둘 수 있습니다. 테마 색상이 위에 덮여 답장을 계속 쉽게 읽을 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg ditt eget bilde bak hver chat: Innstillinger → Utseende → Chatbakgrunn. Fargen fra temaet ligger over, så svarene er lette å lese."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een eigen foto achter elke chat: Instellingen → Weergave → Chatachtergrond. De kleur van je thema ligt eroverheen, zodat antwoorden goed leesbaar blijven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umieść własne zdjęcie za każdym czatem: Ustawienia → Wygląd → Tło czatu. Kolor motywu leży na wierzchu, więc odpowiedzi łatwo przeczytać."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque uma foto sua atrás de cada conversa: Ajustes → Aparência → Fundo das conversas. A cor do seu tema fica por cima, para as respostas continuarem fáceis de ler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставьте своё фото за каждым чатом: Настройки → Оформление → Фон чата. Поверх лежит цвет темы, чтобы ответы легко читались."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg ett eget foto bakom varje chatt: Inställningar → Utseende → Chattbakgrund. Temats färg ligger över, så att svaren är lätta att läsa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her sohbetin arkasına kendi fotoğrafınızı koyun: Ayarlar → Görünüm → Sohbet arka planı. Temanın rengi üstüne gelir, böylece yanıtlar kolay okunur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставте своє фото позаду кожного чату: Параметри → Вигляд → Тло чату. Зверху лежить колір теми, тож відповіді легко читати."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 设置 → 外观 → 聊天背景 中，把自己的照片放在每个聊天背后。主题色覆盖在上面，回复依然清晰易读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 設定 → 外觀 → 聊天背景 中，把自己的照片放在每個聊天背後。主題顏色會覆蓋在上面，回覆依然清晰易讀。"
+          }
+        }
+      }
+    },
     "Put All Back on the Default Model" : {
       "localizations" : {
         "da" : {
@@ -578538,6 +578645,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的下一步"
+          }
+        }
+      }
+    },
+    "Your own chat background" : {
+      "comment" : "What's New 2.8: a photo of your own behind every chat",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din egen chatbaggrund"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigener Chat-Hintergrund"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propio fondo de chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre propre fond de discussion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo sfondo della chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分だけのチャット背景"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나만의 채팅 배경"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din egen chatbakgrunn"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je eigen chatachtergrond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własne tło czatu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu próprio fundo das conversas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой фон чата"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din egen chattbakgrund"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi sohbet arka planınız"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власне тло чату"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己的聊天背景"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己的聊天背景"
           }
         }
       }

@@ -108,6 +108,7 @@ ALSO NEW
 • Designs in the chat: a page or a drawing your agent makes in HTML or SVG is drawn right there. Flip it, save it to Photos or as a PDF, or print it. Zips you send are unpacked on the phone.
 • Home Screen widgets: Up Next counts down to leaving, Needs You answers a question, Lists ticks things off, and Your Day, Your Agents and Goals are new.
 • Default bot: Redde opens in that bot's chat, and Siri, the Action button and the car talk to it. Settings → General.
+• Your own chat background: a photo of yours behind every chat, under your theme's color so replies stay easy to read. Settings → Appearance.
 • Search every setting from the top of Settings.
 • Code Blue, a new app icon. Sync Appearance lets each device keep its own look.
 
@@ -122,11 +123,11 @@ FIXES
 What's new on your Hermes takes the Redde plugin 1.44 to 1.62: Settings → Redde Plugin offers the update.
 
 ## Before submitting 2.8
-- The build is 2.8 (305), iPhone and iPad, archived from main once everything is committed and pushed (2026-12-08). The Mac stays on 2.7 (304), still in review.
-- In-app What's New 2.8: twelve items in 17 languages (four places, Due Today, waiting on you, Edit a briefing, Make it a routine, designs in the chat, lists your way, goals as a trail, widgets, notifications that matter, more follow-through, default bot and more).
+- The build is 2.8 (306), iPhone and iPad, archived from main once everything is committed and pushed (2026-12-08). 305 went up first and was attached; 306 adds the chat background and replaces it. The Mac stays on 2.7 (304), still in review.
+- In-app What's New 2.8: thirteen items in 17 languages (four places, Due Today, waiting on you, Edit a briefing, Make it a routine, designs in the chat, your own chat background, lists your way, goals as a trail, widgets, notifications that matter, more follow-through, default bot and more).
 - Screenshots: the 2.7 set with 05-goals retaken (the Trail), and a new 02-today slot (Today with Due Today) on iPhone and iPad. The iPhone App Preview is the 2.8 cut (design/redde-28-app-preview-iphone.mp4, make_28_new.py store); the iPad keeps 2.7's proactive cut.
 - Plugin 1.62.0 must be on main, and its GitHub release published at release.
-- App Privacy stays "Data Not Collected": designs are drawn on the phone, zips are unpacked on the phone, a film's long press opens TMDb, Wikipedia or JustWatch in the browser, and the appointments the phone reads go only to the person's own Hermes.
+- App Privacy stays "Data Not Collected": designs are drawn on the phone, zips are unpacked on the phone, a film's long press opens TMDb, Wikipedia or JustWatch in the browser, the appointments the phone reads go only to the person's own Hermes, and a chat background picture stays on the device it was chosen on.
 - Submit only on his word (2026-12-08: upload, then stop before Submit).
 
 ## What's New in 2.7 (4000)
