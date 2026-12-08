@@ -108,10 +108,6 @@ struct CarPlayTests {
         #expect(speaking(false) == .showing(.thinking))
         #expect(speaking(true) == .showing(.speaking))
         #expect(CarPlaySceneDelegate.card(phase: .speaking, waitingOnPhone: false, muted: false, paused: true, heard: false) == .showing(.paused))
-        let started = Date.now
-        #expect(!CarPlaySceneDelegate.heardInCar(since: nil, now: started.addingTimeInterval(10)), "no sound yet")
-        #expect(!CarPlaySceneDelegate.heardInCar(since: started, now: started.addingTimeInterval(0.5)))
-        #expect(CarPlaySceneDelegate.heardInCar(since: started, now: started.addingTimeInterval(CarPlaySceneDelegate.carSoundLag)))
     }
 
     @Test func serverSessionsListPinnedFirstThenNewest() {

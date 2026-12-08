@@ -1265,7 +1265,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// What the card does for where the voice session stands.
     enum Card: Equatable { case showing(CarPlayArtwork.VoiceState), closed, failed }
 
-    /// `heard`: the reply's sound has reached the car (`heardInCar`). Until then a reply that has
+    /// `heard`: the reply's sound has started (`VoiceSession.soundStartedAt`). Until then a reply that has
     /// begun is still Thinking on the card: its mouth moved a second or more before its voice
     /// came (asked 2026-10-23, "wait a few seconds before the mouth starts moving"). `quiet`: a
     /// reply has gone quiet while the agent works on (`VoiceSession.quietInReply`), Thinking
@@ -1386,17 +1386,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
-    /// How long after the phone starts playing a reply the car is taken to be playing it: the
-    /// car's own audio comes a little behind the phone's.
-    static let carSoundLag: TimeInterval = 1
-
-    /// Whether the reply's sound has reached the car, `lag` after the phone first played it.
-    static func heardInCar(since started: Date?, lag: TimeInterval = carSoundLag, now: Date = .now) -> Bool {
-        guard let started else { return false }
-        return now.timeIntervalSince(started) >= lag
-    }
-
-    private var heardCheck: Task<Void, Never>?
     /// The card's state said again once it has settled (GitHub issue 87).
     private let stateResend = CardStateResend()
 
@@ -1405,16 +1394,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // Going again from wherever it was asked to (the phone, a card): no longer stopped.
         if session.phase != .idle { stopped = false }
         guard let voiceCard else { return }
-        let heard = Self.heardInCar(since: session.soundStartedAt)
-        // Sound started, not yet in the car: looked at again once it is.
-        heardCheck?.cancel()
-        if !heard, let started = session.soundStartedAt {
-            heardCheck = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(max(0, Self.carSoundLag - Date.now.timeIntervalSince(started)) + 0.05))
-                guard !Task.isCancelled else { return }
-                self?.phaseChanged()
-            }
-        }
+        // The mouth moves as the reply's sound starts. (Until 2026-12-07 a second after that, for
+        // the car's audio coming behind the phone's; asked to go: the face looked late.)
+        let heard = session.soundStartedAt != nil
         switch Self.card(phase: session.phase, waitingOnPhone: session.activeTool == "waiting for you", muted: session.isMuted,
                          paused: session.isPaused, stopped: stopped, heard: heard, quiet: session.quietInReply,
                          opening: listensOnceOpen) {

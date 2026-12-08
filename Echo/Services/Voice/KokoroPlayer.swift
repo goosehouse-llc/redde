@@ -32,6 +32,8 @@ final class KokoroPlayer {
     /// Playback parked on an empty queue; `enqueue`, `finish` and `stop` wake it.
     private var wake: CheckedContinuation<Void, Never>?
     private var warmTask: Task<Void, Never>?
+    /// The engine's warm-up, waiting for the stop cue to be heard out (`begin`).
+    private var engineWarming: Task<Void, Never>?
     /// Scheduled but not yet played, oldest first. Kept so a route change, which drops whatever
     /// the engine had queued, can put it back.
     private var unplayed: [AVAudioPCMBuffer] = []
@@ -148,8 +150,19 @@ final class KokoroPlayer {
             }
         }
         // Warm the engine now so the first chunk doesn't pay for a cold start. It stays running
-        // between replies; `release()` is what stops it.
-        startEngine(reason: "warmup")
+        // between replies; `release()` is what stops it. Not under the stop cue, though, asked for
+        // in the same beat as the reply begins: an engine starting sets the route again, and in
+        // the car the stop cue still crackled after the 12-05 fix (heard 2026-12-07), this being
+        // what was left changing the audio under it. A reply's first sound before then starts the
+        // engine itself (`cold start`).
+        let wait = EarconPlayer.untilHeardOut
+        guard wait > .zero else { startEngine(reason: "warmup"); return }
+        let warming = generation
+        engineWarming = Task { [weak self] in
+            try? await Task.sleep(for: wait)
+            guard let self, !Task.isCancelled, generation == warming else { return }
+            startEngine(reason: "warmup")
+        }
     }
 
     func enqueue(_ text: String, baseURL: URL, model: String, voice: String, speed: Double = 1.0) {
@@ -235,6 +248,7 @@ final class KokoroPlayer {
     func stop() {
         meter.reset()
         warmTask?.cancel(); warmTask = nil
+        engineWarming?.cancel(); engineWarming = nil
         generation += 1
         for sentence in queue { sentence.fetch?.cancel() }
         current?.fetch?.cancel()

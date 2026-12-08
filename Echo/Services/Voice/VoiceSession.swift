@@ -48,6 +48,17 @@ final class EarconPlayer {
         inCar ? carLead + tone + .milliseconds(250) : lead + tone + .milliseconds(50)
     }
 
+    /// When the last cue asked for will have been heard out (`heardOut`).
+    private static var heardOutAt: ContinuousClock.Instant?
+
+    /// How long until the last cue asked for has been heard out, zero once it has: the reply's
+    /// engine waits that long to warm up (`KokoroPlayer.begin`), as it would otherwise start under
+    /// the stop cue, which is asked for in the same beat as the reply begins.
+    static var untilHeardOut: Duration {
+        guard let heardOutAt else { return .zero }
+        return max(.zero, heardOutAt - .now)
+    }
+
     /// Made as voice mode plays its first cue, inside its session, so preparing the players is
     /// safe here. Prepared as the app launched, they would stop another app's music (GitHub issue 30).
     private init() {
@@ -64,6 +75,7 @@ final class EarconPlayer {
         player.stop()
         player.currentTime = 0
         let inCar = Self.inCar
+        Self.heardOutAt = .now + Self.heardOut(inCar: inCar)
         waiting[cue] = Task { [weak self] in
             try? await Task.sleep(for: inCar ? Self.carLead : Self.lead)
             guard !Task.isCancelled else { return }

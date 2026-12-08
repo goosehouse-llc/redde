@@ -384,6 +384,12 @@ final class AudioSessionController {
 
         // CarPlay wins whenever a car is connected: use its mic and speakers, no proximity games.
         if let carInput = session.availableInputs?.first(where: { $0.portType == .carAudio }) {
+            // Already the car's both ways: left alone. Set again anyway, by every engine start, the
+            // recogniser letting go and each re-check 300 ms later, it was being set under the stop
+            // cue, which still crackled in the car after the 12-05 fix (heard 2026-12-07). A speaker
+            // override left from before the car (the output not the car's) is still undone.
+            if session.currentRoute.outputs.contains(where: { $0.portType == .carAudio }),
+               session.preferredInput?.uid == carInput.uid { return }
             do {
                 try session.overrideOutputAudioPort(.none)
                 if session.preferredInput?.uid != carInput.uid {
