@@ -87,6 +87,21 @@ struct PaperThemesTests {
         }
     }
 
+    /// The Code theme's accent in dark mode is the Code blue its bubbles have there (2026-12-08);
+    /// by day it keeps GitHub's blue, which reads on the white page.
+    @Test func codesDarkAccentIsTheCodeBlue() {
+        func rgb(_ color: Color, _ style: UIUserInterfaceStyle) -> ThemeColors.RGB {
+            ThemeColors.RGB(Color(uiColor: UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))))
+        }
+        func near(_ a: ThemeColors.RGB, _ b: ThemeColors.RGB) -> Bool {
+            abs(a.red - b.red) + abs(a.green - b.green) + abs(a.blue - b.blue) < 0.003
+        }
+        let code = Theme.claudeCode.palette
+        #expect(near(rgb(code.accent, .dark), .codeBlue))
+        #expect(near(rgb(code.accent, .dark), rgb(Theme.claudeCode.userBubble, .dark)), "the accent as the bubbles")
+        #expect(!near(rgb(code.accent, .light), .codeBlue), "by day the blue that reads on white")
+    }
+
     @Test func paperHasItsOwnPageNow() {
         #expect(Theme.paper.palette.background != nil)
         #expect(Theme.paper.palette.headingDesign == .serif)

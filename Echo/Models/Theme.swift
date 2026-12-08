@@ -231,7 +231,9 @@ nonisolated enum Theme: String, CaseIterable, Identifiable, Codable {
     private static let claudeCodePalette = Palette(
         label: String(localized: "Code", comment: "Name of a color theme in Settings → Appearance"),
         blurb: String(localized: "An editor: crisp white or GitHub dark, monospaced headings and tables, your messages in pale sky."),
-        accent: dyn((0.035, 0.412, 0.855), (0.345, 0.651, 1.000)),          // GitHub blue
+        // GitHub blue by day; in dark the Code blue, as your bubbles are (asked 2026-12-08). By day the
+        // Code blue would vanish on the white page, so the blue stays there (`everyPairReads`).
+        accent: dyn((0.035, 0.412, 0.855), (ThemeColors.RGB.codeBlue.red, ThemeColors.RGB.codeBlue.green, ThemeColors.RGB.codeBlue.blue)),
         background: dyn((0.953, 0.965, 0.984), (0.051, 0.067, 0.090)),
         surface: dyn((1.000, 1.000, 1.000), (0.086, 0.106, 0.133)),
         userBubble: dyn((0.867, 0.957, 1.000), (ThemeColors.RGB.codeBlue.red, ThemeColors.RGB.codeBlue.green, ThemeColors.RGB.codeBlue.blue)),   // pale sky; the Code blue in dark
