@@ -298,7 +298,12 @@ extension ConversationsList {
         // The theme's page behind the chats (2.4: Paper and Paper White looked half done on the
         // system's white); a theme that leaves the page to the system keeps the list as it was.
         .themedPage(settings.theme.listPage)
-        .navigationDestination(item: $drawerPage) { drawerDestination($0).sidebarPage(Text($0.title)) }
+        .navigationDestination(item: $drawerPage) { page in
+            drawerDestination(page).sidebarPage(Text(page.title))
+                #if os(macOS)
+                .modifier(ListAndGoalSheets(shown: true, goal: $shownGoal, ask: askFromList))
+                #endif
+        }
         .task(id: "\(isShowing)|\(scenePhase == .active && pace.onScreen)") { await watchDrawerWaits() }
         .navigationDestination(for: ProjectRoute.self) { route in
             if let project = projects.first(where: { $0.id == route.id }) {
@@ -397,19 +402,9 @@ extension ConversationsList {
         }
         .sheet(item: $shareItem) { ShareSheet(items: [$0.url]) }
         .sheet(isPresented: $addingGoal) { NewGoalSheet().macSheetSize() }
-        // A list's tile on the Today row (`TodayStrip`): the list, to check off and add to.
-        .sheet(isPresented: Binding(get: { TodayLists.shared.shownID != nil }, set: { if !$0 { TodayLists.shared.shownID = nil } })) {
-            NavigationStack {
-                // A help line tapped (Agent Can Help): a new conversation with the agent, open.
-                TodayListView(ask: { words in
-                    TodayLists.shared.shownID = nil
-                    if conversation.hasMessages || !conversation.outbox.isEmpty { conversation.reset() }
-                    conversation.send(words)
-                    opened()
-                })
-            }
-            .macSheetSize()
-        }
+        // A list and a goal, from the drawer's pages; on the Mac, while one of those pages is up,
+        // the page's own copy shows them (`ListAndGoalSheets`).
+        .modifier(ListAndGoalSheets(shown: !macPagePushed, goal: $shownGoal, ask: askFromList))
         // The person's lists, when the chat list shows and when Redde comes back to the front; and
         // what the calendar says of their appointments, at most every six hours (plugin 1.54).
         .task(id: "\(settings.connectionKey)|\(scenePhase == .active)") {
@@ -423,13 +418,6 @@ extension ConversationsList {
             GoalsInbox.shared.opening = nil
             shownGoal = GoalsInbox.shared.goals.first { $0.id == id }
                 ?? GoalReport(id: id, title: "", agent: "", done: 0, total: 0, headline: "", at: .now, failed: false)
-        }
-        .sheet(item: $shownGoal) { goal in
-            NavigationStack {
-                GoalView(goalID: goal.id)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shownGoal = nil } } }
-            }
-            .macSheetSize(width: 600, height: 760)
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search conversations")
         .modifier(ListSearchCarry(query: $query, wide: wide))
@@ -548,6 +536,52 @@ extension ConversationsList {
             if (a.pinned ?? false) != (b.pinned ?? false) { return a.pinned ?? false }
             return (a.lastActiveDate ?? .distantPast) > (b.lastActiveDate ?? .distantPast)
         }
+    }
+}
+
+extension ConversationsList {
+    /// A drawer page is pushed over the chat list on the Mac, where the list's own sheets then
+    /// wait for it to go (`ListAndGoalSheets`). Never on the iPhone and iPad.
+    var macPagePushed: Bool {
+        #if os(macOS)
+        drawerPage != nil
+        #else
+        false
+        #endif
+    }
+
+    /// A list's help line tapped (Agent Can Help): a new conversation with the agent, open.
+    func askFromList(_ words: String) {
+        TodayLists.shared.shownID = nil
+        if conversation.hasMessages || !conversation.outbox.isEmpty { conversation.reset() }
+        conversation.send(words)
+        opened()
+    }
+}
+
+/// A list, to check off and add to (a list's tile on Today or Lists, a Due Today row), and a
+/// goal's page (Goals, a goal's notice). On the Mac a sheet on a view under a pushed page waits
+/// until that page is gone: a list tapped on Lists came up only after Back (2026-12-07). So
+/// there the drawer page has its own copy, and the chat list's is off (`shown`) while it's up.
+struct ListAndGoalSheets: ViewModifier {
+    var shown: Bool
+    @Binding var goal: GoalReport?
+    let ask: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(get: { shown && TodayLists.shared.shownID != nil },
+                                        set: { if !$0 { TodayLists.shared.shownID = nil } })) {
+                NavigationStack { TodayListView(ask: ask) }
+                    .macSheetSize()
+            }
+            .sheet(item: Binding(get: { shown ? goal : nil }, set: { goal = $0 })) { shownGoal in
+                NavigationStack {
+                    GoalView(goalID: shownGoal.id)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { goal = nil } } }
+                }
+                .macSheetSize(width: 600, height: 760)
+            }
     }
 }
 
