@@ -30,6 +30,32 @@ nonisolated enum WhatsNew {
 
     /// Newest first. Keep each to a handful of lines a person reads in ten seconds.
     static let releases: [Release] = [
+        Release(version: "2.8", items: [
+            Item(symbol: "square.grid.2x2", title: String(localized: "Four places", comment: "What's New 2.8: the drawer's Today, Lists, Goals and Work"),
+                 detail: String(localized: "The drawer opens on Today, Lists, Goals and Work. Today is just your day: what's due, your events, your briefings and your ideas in one line. Work holds Planned, Board and Made.", comment: "What's New 2.8: the drawer's four places")),
+            Item(symbol: "checklist", title: String(localized: "Due Today", comment: "What's New 2.8: Today's list of what's due, ticked off there"),
+                 detail: String(localized: "Bills to pay, returns, renewals and anything about to expire, and every list's items due today, sit on Today. Tick one off right there. It takes the Redde plugin 1.62.", comment: "What's New 2.8: Due Today")),
+            Item(symbol: "exclamationmark.bubble", title: String(localized: "Waiting on you", comment: "What's New 2.8: every approval and question an agent waits on, in one list"),
+                 detail: String(localized: "Every approval and question your agents are waiting on, from any chat, bot or device, is in one list under Waiting in the drawer, with the chat and how long it has waited. An approval from any chat reaches your phone with buttons. It takes the Redde plugin 1.60.", comment: "What's New 2.8: waiting on you")),
+            Item(symbol: "slider.horizontal.3", title: String(localized: "Edit a briefing", comment: "What's New 2.8: Edit Job… on a briefing"),
+                 detail: String(localized: "Long-press a briefing on Today and choose Edit Job… to change when it runs and what it asks, or to pause or delete it.", comment: "What's New 2.8: Edit Job…")),
+            Item(symbol: "repeat", title: String(localized: "Make it a routine", comment: "What's New 2.8: Make This a Routine… on your own message"),
+                 detail: String(localized: "Long-press a message you sent and choose Make This a Routine… to have it asked again on the days and at the time you pick.", comment: "What's New 2.8: a routine from your own message")),
+            Item(symbol: "paintpalette", title: String(localized: "Designs in the chat", comment: "What's New 2.8: HTML and SVG drawn in the chat; zips unpacked"),
+                 detail: String(localized: "A page or a drawing your agent makes in HTML or SVG is drawn right in the chat. Flip one with a front and a back, save it to Photos or as a PDF, or print it. Zips you send are unpacked on the phone.", comment: "What's New 2.8: designs in the chat")),
+            Item(symbol: "film.stack", title: String(localized: "Lists your way", comment: "What's New 2.8: new list layouts and the film long press"),
+                 detail: String(localized: "Show a film list as Ticket Stubs or a Shelf of posters, and long-press a film for TMDb, Wikipedia or where to watch it. To-dos come By When, Next Up, Agent Can Help, Week or Notepad, with dated items under their day. Change Look on any list. It takes the Redde plugin 1.46.", comment: "What's New 2.8: lists your way")),
+            Item(symbol: "signpost.right", title: String(localized: "Goals as a trail", comment: "What's New 2.8: a goal's page layouts, Trail first"),
+                 detail: String(localized: "A goal's page shows its plan as a trail to its date, with what waits on you where you've got to. Or pick This Week, Who Does What, Check-in Log or List. It takes the Redde plugin 1.47.", comment: "What's New 2.8: goal layouts")),
+            Item(symbol: "apps.iphone", title: String(localized: "Home Screen widgets", comment: "What's New 2.8: the new and reworked widgets"),
+                 detail: String(localized: "Up Next counts down to leaving, Needs You answers a question on the widget, Lists ticks things off, and Your Day, Your Agents and Goals are new.", comment: "What's New 2.8: widgets")),
+            Item(symbol: "bell.badge", title: String(localized: "Notifications that matter", comment: "What's New 2.8: a sound, a banner only or the summary, per kind of notification"),
+                 detail: String(localized: "Choose how each kind of notification comes: with a sound, as a banner only, or in a summary at the times you pick. Settings → Notifications → How Notifications Come. It takes the Redde plugin 1.57.", comment: "What's New 2.8: notification levels")),
+            Item(symbol: "envelope.badge.shield.half.filled", title: String(localized: "More follow-through", comment: "What's New 2.8: security notices, bounces, appointments, days out, bank days"),
+                 detail: String(localized: "A new sign-in asks \"Was this you?\", mail that bounced comes back, a haircut or the dentist comes round again when it's due, a day out gets what helps you go and the photos after, and bills count in bank days. It takes the Redde plugin 1.56.", comment: "What's New 2.8: more follow-through")),
+            Item(symbol: "person.crop.circle.badge.checkmark", title: String(localized: "Default bot, and more", comment: "What's New 2.8: Default bot, Settings search, the Code Blue icon"),
+                 detail: String(localized: "Settings → General → Default bot opens Redde in that bot's chat, and Siri, the Action button and the car talk to it. Search finds any setting, and Code Blue is a new app icon.", comment: "What's New 2.8: default bot, search, Code Blue")),
+        ]),
         Release(version: "2.7", items: [
             Item(symbol: "list.bullet.clipboard", title: String(localized: "Plan for it", comment: "What's New 2.7: Plan For It"),
                  detail: String(localized: "Tell your agent what you're about to do, like \"We're driving to Montreal Friday\", and it offers a plan: a few things it can do for it, now or at the right time. Tick what you want and tap Do These. What's for later comes back when it's time. It takes the Redde plugin 1.41.", comment: "What's New 2.7: Plan For It")),

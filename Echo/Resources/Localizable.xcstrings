@@ -51536,6 +51536,113 @@
         }
       }
     },
+    "A goal's page shows its plan as a trail to its date, with what waits on you where you've got to. Or pick This Week, Who Does What, Check-in Log or List. It takes the Redde plugin 1.47." : {
+      "comment" : "What's New 2.8: goal layouts",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et måls side viser planen som en sti frem til datoen, med det, der venter på dig, der hvor du er nået til. Eller vælg Denne uge, Hvem gør hvad, Opfølgningslog eller Liste. Kræver Redde-pluginet 1.47."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seite eines Ziels zeigt seinen Plan als Pfad bis zum Datum, mit dem, was auf dich wartet, an der Stelle, an der du gerade bist. Oder wähle „Diese Woche“, „Wer macht was“, „Check-in-Verlauf“ oder „Liste“. Erfordert das Redde-Plugin 1.47."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página de un objetivo muestra su plan como un camino hasta su fecha, con lo que te espera en el punto al que has llegado. O elige Esta semana, Quién hace qué, Registro de seguimientos o Lista. Requiere el plugin de Redde 1.47."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page d’un objectif montre son plan comme un parcours jusqu’à sa date, avec ce qui vous attend là où vous en êtes. Ou choisissez Cette semaine, Qui fait quoi, Journal des points ou Liste. Nécessite le plugin Redde 1.47."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pagina di un obiettivo mostra il piano come un percorso fino alla sua data, con ciò che tocca a te nel punto in cui sei arrivato. Oppure scegli Questa settimana, Chi fa cosa, Registro aggiornamenti o Elenco. Richiede il plugin Redde 1.47."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標のページでは、計画が期日までの道のりとして表示され、今いる地点にあなた待ちのことが示されます。「今週」「役割分担」「確認の記録」「リスト」も選べます。Reddeプラグイン1.47が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표 페이지가 계획을 날짜까지 이어지는 여정으로 보여 주고, 지금 도달한 곳에 나를 기다리는 일을 표시합니다. 이번 주, 누가 무엇을, 점검 기록, 목록 중에서 고를 수도 있습니다. Redde 플러그인 1.47이 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et måls side viser planen som en sti frem til datoen, med det som venter på deg der du har kommet til. Eller velg Denne uken, Hvem gjør hva, Oppfølgingslogg eller Liste. Krever Redde-tillegget 1.47."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pagina van een doel toont het plan als een pad naar de datum, met wat op jou wacht op het punt waar je bent. Of kies Deze week, Wie doet wat, Check-inlogboek of Lijst. Vereist de Redde-plug-in 1.47."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strona celu pokazuje plan jako szlak do jego daty, z tym, co czeka na Ciebie, w miejscu, w którym teraz jesteś. Albo wybierz Ten tydzień, Kto co robi, Dziennik podsumowań lub Lista. Wymaga wtyczki Redde 1.47."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A página de uma meta mostra o plano como uma trilha até a data, com o que espera por você no ponto onde você está. Ou escolha Esta semana, Quem faz o quê, Registro de acompanhamentos ou Lista. Requer o plugin do Redde 1.47."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница цели показывает план как тропу к её дате, а то, что ждёт вас, — там, где вы сейчас. Или выберите «Эта неделя», «Кто что делает», «Журнал проверок» или «Список». Нужен плагин Redde 1.47."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett måls sida visar planen som en stig fram till datumet, med det som väntar på dig där du har kommit. Eller välj Den här veckan, Vem gör vad, Avstämningslogg eller Lista. Kräver Redde-pluginet 1.47."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hedefin sayfası, planını tarihine uzanan bir patika olarak gösterir; sizi bekleyenler geldiğiniz yerde durur. Ya da Bu hafta, Kim ne yapıyor, Kontrol günlüğü veya Liste'yi seçin. Redde eklentisi 1.47 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінка цілі показує план як стежку до її дати, а те, що чекає на вас, — там, де ви зараз. Або виберіть «Цей тиждень», «Хто що робить», «Журнал перевірок» чи «Список». Потрібен плагін Redde 1.47."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标页会把计划显示成通往目标日期的路线，等你处理的事就在你走到的地方。也可以选“本周”、“分工”、“跟进记录”或“列表”。需要 Redde 插件 1.47。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標頁會把計畫顯示成通往目標日期的路線，等你處理的事就在你走到的地方。也可以選「本週」、「分工」、「追蹤紀錄」或「列表」。需要 Redde 外掛 1.47。"
+          }
+        }
+      }
+    },
     "A goal's plan says which steps are yours and which your agent's. Tick yours off on the goal or from its Today tile, and the count moves at once; your agent starts on its own as soon as you agree the plan, and asks about yours at its check-ins. It takes the Redde plugin 1.35." : {
       "comment" : "What's New 2.7: goals",
       "localizations" : {
@@ -54088,6 +54195,113 @@
         }
       }
     },
+    "A new sign-in asks \"Was this you?\", mail that bounced comes back, a haircut or the dentist comes round again when it's due, a day out gets what helps you go and the photos after, and bills count in bank days. It takes the Redde plugin 1.56." : {
+      "comment" : "What's New 2.8: more follow-through",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et nyt login spørger “Var det dig?”, en mail, der kom retur, dukker op igen, en klipning eller tandlægen melder sig igen, når det er tid, en udflugt får det, der hjælper dig af sted, og bagefter billederne, og regninger regnes i bankdage. Kræver Redde-pluginet 1.56."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue Anmeldung fragt „Warst du das?“, unzustellbare Mails tauchen wieder auf, Friseur oder Zahnarzt melden sich wieder, wenn es Zeit ist, ein Ausflug bekommt, was dir beim Losgehen hilft, und danach die Fotos, und Rechnungen zählen in Bankarbeitstagen. Erfordert das Redde-Plugin 1.56."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un inicio de sesión nuevo pregunta «¿Fuiste tú?», el correo que rebotó vuelve a aparecer, el corte de pelo o el dentista vuelven cuando toca, una salida trae lo que te ayuda a ir y, después, las fotos, y las facturas cuentan en días hábiles bancarios. Requiere el plugin de Redde 1.56."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une nouvelle connexion demande « C’était vous ? », un e-mail non distribué vous est signalé, le coiffeur ou le dentiste reviennent quand c’est le moment, une sortie reçoit ce qui vous aide à y aller, puis les photos, et les factures se comptent en jours ouvrables bancaires. Nécessite le plugin Redde 1.56."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuovo accesso chiede “Eri tu?”, la posta non recapitata viene segnalata, il taglio di capelli o il dentista tornano quando è ora, un’uscita riceve ciò che ti aiuta ad andare e poi le foto, e le bollette si contano in giorni lavorativi bancari. Richiede il plugin Redde 1.56."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいサインインには「あなたでしたか？」と尋ね、届かなかったメールを知らせ、散髪や歯医者はそろそろの時期にまた知らせ、お出かけには出かけるのに役立つことと、あとから写真が届き、請求書は銀行営業日で数えます。Reddeプラグイン1.56が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 로그인에는 “본인이었나요?”라고 묻고, 반송된 메일은 다시 알려 주고, 이발이나 치과는 때가 되면 다시 챙기고, 나들이에는 가는 데 도움이 되는 것과 다녀온 뒤 사진이 오며, 청구서는 은행 영업일로 셉니다. Redde 플러그인 1.56이 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny pålogging spør «Var det deg?», e-post som kom i retur, dukker opp igjen, hårklipp eller tannlegen melder seg igjen når det er tid, en utflukt får det som hjelper deg av gårde, og bildene etterpå, og regninger telles i bankdager. Krever Redde-tillegget 1.56."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuwe aanmelding vraagt ‘Was jij dit?’, onbestelbare mail wordt gemeld, de kapper of de tandarts komt weer langs als het tijd is, een uitje krijgt wat je helpt om te gaan en daarna de foto's, en rekeningen tellen in bankwerkdagen. Vereist de Redde-plug-in 1.56."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe logowanie pyta „Czy to ty?”, niedostarczona poczta wraca do Ciebie, fryzjer czy dentysta przypominają się, gdy przyjdzie pora, wypad dostaje to, co pomoże Ci się wybrać, a potem zdjęcia, a rachunki liczą się w dniach roboczych banków. Wymaga wtyczki Redde 1.56."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um novo login pergunta “Foi você?”, o e-mail que voltou reaparece, o corte de cabelo ou o dentista voltam quando estiver na hora, um passeio ganha o que ajuda você a ir e, depois, as fotos, e as contas contam em dias úteis bancários. Requer o plugin do Redde 1.56."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый вход спрашивает «Это были вы?», недоставленные письма снова всплывают, стрижка или стоматолог напоминают о себе, когда подходит срок, к прогулке приходит то, что поможет собраться, а после — фото, а счета считаются в банковских днях. Нужен плагин Redde 1.56."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny inloggning frågar ”Var det du?”, mejl som studsade dyker upp igen, klippningen eller tandläkaren hör av sig igen när det är dags, en utflykt får det som hjälper dig iväg och bilderna efteråt, och räkningar räknas i bankdagar. Kräver Redde-pluginet 1.56."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir oturum açma “Bu siz miydiniz?” diye sorar, teslim edilemeyen e-postalar yeniden önünüze gelir, saç kesimi ya da diş hekimi vakti gelince yeniden hatırlatılır, bir gezmeye gitmenize yardımcı olacaklar ve sonrasında fotoğraflar gelir, faturalar da banka iş günleriyle sayılır. Redde eklentisi 1.56 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий вхід питає «Це були ви?», недоставлені листи знову спливають, стрижка чи стоматолог нагадують про себе, коли настає час, до прогулянки приходить те, що допоможе вирушити, а після — фото, а рахунки рахуються в банківських днях. Потрібен плагін Redde 1.56."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的登录会问“是你吗？”，被退回的邮件会再提醒你，理发或看牙到时候会再提醒，外出会收到帮你出门的信息，之后还有照片，账单按银行工作日计算。需要 Redde 插件 1.56。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的登入會問「是你嗎？」，被退回的郵件會再提醒你，理髮或看牙到時候會再提醒，外出會收到幫你出門的資訊，之後還有照片，帳單按銀行營業日計算。需要 Redde 外掛 1.56。"
+          }
+        }
+      }
+    },
     "A new sign-in, a password or two-step change, a phone number taken off an account: one card for the ones that come together, asking if it was you. Say it was, and that device's sign-ins go quiet." : {
       "comment" : "Follow-Through: under the security switch",
       "localizations" : {
@@ -54617,6 +54831,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包裹"
+          }
+        }
+      }
+    },
+    "A page or a drawing your agent makes in HTML or SVG is drawn right in the chat. Flip one with a front and a back, save it to Photos or as a PDF, or print it. Zips you send are unpacked on the phone." : {
+      "comment" : "What's New 2.8: designs in the chat",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En side eller en tegning, din agent laver i HTML eller SVG, tegnes direkte i chatten. Vend en med for- og bagside, gem den i Fotos eller som PDF, eller udskriv den. Zip-filer, du sender, pakkes ud på telefonen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Seite oder Zeichnung, die dein Agent in HTML oder SVG erstellt, wird direkt im Chat gezeichnet. Dreh eine mit Vorder- und Rückseite um, sichere sie in Fotos oder als PDF, oder drucke sie. ZIP-Dateien, die du sendest, werden auf dem Telefon entpackt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página o un dibujo que tu agente hace en HTML o SVG se dibuja ahí mismo en el chat. Dale la vuelta a uno con anverso y reverso, guárdalo en Fotos o como PDF, o imprímelo. Los zips que envías se descomprimen en el teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une page ou un dessin que votre agent crée en HTML ou SVG s’affiche directement dans la discussion. Retournez-en un qui a un recto et un verso, enregistrez-le dans Photos ou en PDF, ou imprimez-le. Les zips que vous envoyez sont décompressés sur le téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pagina o un disegno che il tuo agente crea in HTML o SVG viene disegnato direttamente nella chat. Gira quelli con fronte e retro, salvali in Foto o come PDF, oppure stampali. Gli zip che invii vengono estratti sul telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントがHTMLやSVGで作ったページや絵は、チャットの中にそのまま描かれます。表と裏があるものは裏返せて、写真やPDFに保存したり、プリントしたりできます。送ったzipはiPhone上で展開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트가 HTML이나 SVG로 만든 페이지나 그림이 채팅 안에 바로 그려집니다. 앞뒷면이 있는 것은 뒤집을 수 있고, 사진이나 PDF로 저장하거나 프린트할 수 있습니다. 보낸 zip 파일은 휴대폰에서 압축이 풀립니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En side eller en tegning agenten din lager i HTML eller SVG, tegnes rett i chatten. Snu en med forside og bakside, lagre den i Bilder eller som PDF, eller skriv den ut. Zip-filer du sender, pakkes ut på telefonen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een pagina of tekening die je agent in HTML of SVG maakt, wordt meteen in de chat getekend. Draai er een om met een voor- en achterkant, bewaar hem in Foto's of als PDF, of druk hem af. Zips die je stuurt, worden op de telefoon uitgepakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strona lub rysunek, które agent zrobi w HTML-u lub SVG, rysują się od razu w czacie. Odwróć taki, który ma przód i tył, zapisz go w Zdjęciach lub jako PDF albo wydrukuj. Wysłane przez Ciebie pliki zip są rozpakowywane na telefonie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma página ou um desenho que seu agente faz em HTML ou SVG é desenhado ali mesmo na conversa. Vire um que tenha frente e verso, salve em Fotos ou como PDF, ou imprima. Os zips que você envia são descompactados no telefone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница или рисунок, которые агент делает в HTML или SVG, отрисовываются прямо в чате. Переворачивайте те, у которых есть лицевая и оборотная сторона, сохраняйте в Фото или как PDF, печатайте. Отправленные вами zip-архивы распаковываются на телефоне."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sida eller teckning som din agent gör i HTML eller SVG ritas direkt i chatten. Vänd en med fram- och baksida, spara den i Bilder eller som PDF, eller skriv ut den. Zip-filer du skickar packas upp på telefonen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanınızın HTML ya da SVG ile yaptığı bir sayfa veya çizim doğrudan sohbette çizilir. Önü ve arkası olanı çevirin, Fotoğraflar'a ya da PDF olarak kaydedin veya yazdırın. Gönderdiğiniz zip dosyaları telefonda açılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінка чи малюнок, які агент робить у HTML або SVG, малюються просто в чаті. Перевертайте ті, що мають лицьовий і зворотний бік, зберігайте у Фото чи як PDF або друкуйте. Надіслані вами zip-архіви розпаковуються на телефоні."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的智能体用 HTML 或 SVG 做的页面或图画，会直接画在聊天里。有正反面的可以翻转，可以存储到照片或存为 PDF，也可以打印。你发送的 zip 会在手机上解压。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的代理用 HTML 或 SVG 做的頁面或圖畫，會直接畫在聊天裡。有正反面的可以翻轉，可以儲存到照片或存成 PDF，也可以列印。你傳送的 zip 會在手機上解壓縮。"
           }
         }
       }
@@ -103118,6 +103439,113 @@
         }
       }
     },
+    "Bills to pay, returns, renewals and anything about to expire, and every list's items due today, sit on Today. Tick one off right there. It takes the Redde plugin 1.62." : {
+      "comment" : "What's New 2.8: Due Today",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regninger, der skal betales, returneringer, fornyelser og alt, der snart udløber, og alle listers punkter, der forfalder i dag, ligger på I dag. Kryds dem af lige dér. Kræver Redde-pluginet 1.62."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu zahlende Rechnungen, Rücksendungen, Verlängerungen und alles, was bald abläuft, und die heute fälligen Einträge jeder Liste stehen unter „Heute“. Hake sie gleich dort ab. Erfordert das Redde-Plugin 1.62."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las facturas por pagar, las devoluciones, las renovaciones y todo lo que está a punto de caducar, y lo que vence hoy en cada lista, están en Hoy. Márcalo ahí mismo. Requiere el plugin de Redde 1.62."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les factures à payer, les retours, les renouvellements, tout ce qui va expirer et les éléments de chaque liste à faire aujourd’hui sont dans Aujourd’hui. Cochez-les sur place. Nécessite le plugin Redde 1.62."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bollette da pagare, resi, rinnovi e tutto ciò che sta per scadere, e le voci di ogni elenco in scadenza oggi, stanno in Oggi. Spuntale lì stesso. Richiede il plugin Redde 1.62."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払う請求書、返品、更新、期限切れ間近のもの、そしてどのリストでも今日が期限の項目が「今日」に並びます。その場でチェックできます。Reddeプラグイン1.62が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내야 할 청구서, 반품, 갱신, 곧 만료되는 모든 것, 그리고 모든 목록에서 오늘 마감인 항목이 오늘에 모입니다. 바로 거기서 체크하세요. Redde 플러그인 1.62가 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regninger som skal betales, returer, fornyelser og alt som snart går ut, og alle listers punkter som forfaller i dag, ligger i I dag. Kryss dem av rett der. Krever Redde-tillegget 1.62."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te betalen rekeningen, retouren, verlengingen en alles wat bijna verloopt, en de items van elke lijst die vandaag moeten, staan op Vandaag. Vink ze daar meteen af. Vereist de Redde-plug-in 1.62."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rachunki do zapłaty, zwroty, odnowienia i wszystko, co zaraz wygasa, a także pozycje z każdej listy na dziś są w Dzisiaj. Odhaczaj je od razu tam. Wymaga wtyczki Redde 1.62."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contas a pagar, devoluções, renovações e tudo o que está para vencer, e os itens de cada lista para hoje, ficam em Hoje. Marque ali mesmo. Requer o plugin do Redde 1.62."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счета к оплате, возвраты, продления и всё, что скоро истекает, а также пункты любых списков на сегодня — в «Сегодня». Отмечайте их прямо там. Нужен плагин Redde 1.62."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Räkningar att betala, returer, förnyelser och allt som snart går ut, och alla listors punkter som förfaller i dag, finns på Idag. Bocka av dem direkt där. Kräver Redde-pluginet 1.62."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödenecek faturalar, iadeler, yenilemeler, süresi dolmak üzere olan her şey ve her listenin bugün yapılacakları Bugün'de durur. Hemen orada işaretleyin. Redde eklentisi 1.62 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рахунки до сплати, повернення, подовження й усе, що скоро закінчується, а також пункти будь-яких списків на сьогодні — у «Сьогодні». Позначайте їх просто там. Потрібен плагін Redde 1.62."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要付的账单、退货、续期、即将到期的东西，以及每个清单里今天到期的事项，都在“今天”里。直接在那里勾掉。需要 Redde 插件 1.62。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要付的帳單、退貨、續約、即將到期的東西，以及每個清單裡今天到期的項目，都在「今天」裡。直接在那裡勾掉。需要 Redde 外掛 1.62。"
+          }
+        }
+      }
+    },
     "Bills, trips and meetings" : {
       "comment" : "What's New 2.7: more follow-through",
       "localizations" : {
@@ -126275,6 +126703,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇其他照片"
+          }
+        }
+      }
+    },
+    "Choose how each kind of notification comes: with a sound, as a banner only, or in a summary at the times you pick. Settings → Notifications → How Notifications Come. It takes the Redde plugin 1.57." : {
+      "comment" : "What's New 2.8: notification levels",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg, hvordan hver slags meddelelse kommer: med lyd, kun som banner eller i en opsummering på de tidspunkter, du vælger. Indstillinger → Meddelelser → Sådan kommer meddelelser. Kræver Redde-pluginet 1.57."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, wie jede Art von Mitteilung kommt: mit Ton, nur als Banner oder in einer Zusammenfassung zu den Zeiten, die du wählst. Einstellungen → Mitteilungen → Wie Mitteilungen kommen. Erfordert das Redde-Plugin 1.57."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige cómo llega cada tipo de notificación: con sonido, solo como aviso o en un resumen a las horas que elijas. Ajustes → Notificaciones → Cómo llegan los avisos. Requiere el plugin de Redde 1.57."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez comment arrive chaque type de notification : avec un son, en bannière seule, ou dans un résumé aux heures que vous choisissez. Réglages → Notifications → Comment arrivent les notifications. Nécessite le plugin Redde 1.57."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli come arriva ogni tipo di notifica: con un suono, solo come banner o in un riepilogo agli orari che scegli. Impostazioni → Notifiche → Come arrivano le notifiche. Richiede il plugin Redde 1.57."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の種類ごとに届き方を選べます：サウンドつき、バナーのみ、または選んだ時刻のまとめで。設定 → 通知 → 通知の届き方。Reddeプラグイン1.57が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 종류마다 오는 방식을 고르세요: 소리와 함께, 배너만, 또는 원하는 시간에 요약으로. 설정 → 알림 → 알림이 오는 방식. Redde 플러그인 1.57이 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg hvordan hver type varsel kommer: med lyd, bare som banner eller i et sammendrag på tidene du velger. Innstillinger → Varslinger → Slik kommer varsler. Krever Redde-tillegget 1.57."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies hoe elk soort melding binnenkomt: met geluid, alleen als banner of in een samenvatting op de tijden die je kiest. Instellingen → Meldingen → Hoe meldingen binnenkomen. Vereist de Redde-plug-in 1.57."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz, jak przychodzi każdy rodzaj powiadomień: z dźwiękiem, tylko jako baner albo w podsumowaniu o wybranych godzinach. Ustawienia → Powiadomienia → Jak przychodzą powiadomienia. Wymaga wtyczki Redde 1.57."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha como cada tipo de notificação chega: com som, só como banner ou num resumo nos horários que você escolher. Ajustes → Notificações → Como as Notificações Chegam. Requer o plugin do Redde 1.57."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, как приходит каждый вид уведомлений: со звуком, только баннером или в сводке в выбранные часы. Настройки → Уведомления → Как приходят уведомления. Нужен плагин Redde 1.57."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj hur varje sorts notis kommer: med ljud, bara som banner eller i en sammanfattning vid de tider du väljer. Inställningar → Notiser → Så kommer notiser. Kräver Redde-pluginet 1.57."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her bildirim türünün nasıl geleceğini seçin: sesli, yalnızca afiş olarak ya da seçtiğiniz saatlerde bir özette. Ayarlar → Bildirimler → Bildirimler Nasıl Gelir. Redde eklentisi 1.57 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть, як надходить кожен вид сповіщень: зі звуком, лише банером або в підсумку у вибрані години. Параметри → Сповіщення → Як надходять сповіщення. Потрібен плагін Redde 1.57."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为每类通知选择送达方式：带声音、仅横幅，或在你选的时间放入摘要。设置 → 通知 → 通知如何送达。需要 Redde 插件 1.57。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為每類通知選擇送達方式：有聲音、僅橫幅，或在你選的時間放入摘要。設定 → 通知 → 通知如何送達。需要 Redde 外掛 1.57。"
           }
         }
       }
@@ -154242,6 +154777,113 @@
         }
       }
     },
+    "Default bot, and more" : {
+      "comment" : "What's New 2.8: Default bot, Settings search, the Code Blue icon",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardbot og mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Bot und mehr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot predeterminado y más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot par défaut, et plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot predefinito e altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトのボットなど"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 봇 외"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardbot og mer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaardbot en meer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domyślny bot i nie tylko"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot padrão e mais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бот по умолчанию и не только"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förvald bot med mera"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan bot ve dahası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бот за замовчуванням і не тільки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认机器人及更多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設機器人及更多"
+          }
+        }
+      }
+    },
     "default model" : {
       "comment" : "Under the chat's title: the server's own model",
       "localizations" : {
@@ -160337,6 +160979,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設計"
+          }
+        }
+      }
+    },
+    "Designs in the chat" : {
+      "comment" : "What's New 2.8: HTML and SVG drawn in the chat; zips unpacked",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design i chatten"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Designs im Chat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diseños en el chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des designs dans la discussion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design nella chat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットにデザイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채팅 속 디자인"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design i chatten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontwerpen in de chat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty w czacie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Designs na conversa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дизайны в чате"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design i chatten"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbette tasarımlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дизайни в чаті"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天里的设计"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天裡的設計"
           }
         }
       }
@@ -174008,6 +174757,113 @@
         }
       }
     },
+    "Edit a briefing" : {
+      "comment" : "What's New 2.8: Edit Job… on a briefing",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger en briefing"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Briefing bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edita un informe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier un briefing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica un briefing"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブリーフィングを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브리핑 편집"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger en briefing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een briefing bewerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj briefing"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edite um briefing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить сводку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redigera en briefing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brifingi düzenle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати зведення"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑简报"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯簡報"
+          }
+        }
+      }
+    },
     "Edit Account" : {
       "localizations" : {
         "da" : {
@@ -184155,6 +185011,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登錄表中的所有代理都已在橋接上。"
+          }
+        }
+      }
+    },
+    "Every approval and question your agents are waiting on, from any chat, bot or device, is in one list under Waiting in the drawer, with the chat and how long it has waited. An approval from any chat reaches your phone with buttons. It takes the Redde plugin 1.60." : {
+      "comment" : "What's New 2.8: waiting on you",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle godkendelser og spørgsmål, dine agenter venter på, fra enhver chat, bot eller enhed, står på én liste under Venter i skuffen, med chatten og hvor længe de har ventet. En godkendelse fra enhver chat når din telefon med knapper. Kræver Redde-pluginet 1.60."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Genehmigung und jede Frage, auf die deine Agenten warten, aus jedem Chat, von jedem Bot und Gerät, steht in einer Liste unter „Wartet“ in der Ablage, mit dem Chat und wie lange sie schon wartet. Eine Genehmigung aus jedem Chat kommt mit Tasten auf dein Telefon. Erfordert das Redde-Plugin 1.60."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada aprobación y cada pregunta que esperan tus agentes, de cualquier chat, bot o dispositivo, están en una sola lista en En espera, en el cajón, con el chat y cuánto llevan esperando. Una aprobación de cualquier chat llega a tu teléfono con botones. Requiere el plugin de Redde 1.60."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque approbation et chaque question qu’attendent vos agents, de n’importe quelle discussion, bot ou appareil, sont dans une seule liste sous En attente dans le tiroir, avec la discussion et depuis combien de temps elles attendent. Une approbation de n’importe quelle discussion arrive sur votre téléphone avec des boutons. Nécessite le plugin Redde 1.60."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni approvazione e domanda che i tuoi agenti aspettano, da qualsiasi chat, bot o dispositivo, è in un solo elenco sotto In attesa nel cassetto, con la chat e da quanto aspetta. Un’approvazione da qualsiasi chat arriva sul telefono con i pulsanti. Richiede il plugin Redde 1.60."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントが待っている承認と質問は、どのチャット・ボット・デバイスのものでも、ドロワーの「対応待ち」にある1つのリストに、チャットと待っている時間つきで並びます。どのチャットの承認も、ボタンつきでiPhoneに届きます。Reddeプラグイン1.60が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트가 기다리는 모든 승인과 질문이 어느 채팅, 봇, 기기에서 왔든 서랍의 대기 중 아래 한 목록에 채팅과 기다린 시간과 함께 모입니다. 어느 채팅의 승인이든 버튼과 함께 휴대폰으로 옵니다. Redde 플러그인 1.60이 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle godkjenninger og spørsmål agentene dine venter på, fra hvilken som helst chat, bot eller enhet, står i én liste under Venter i skuffen, med chatten og hvor lenge de har ventet. En godkjenning fra hvilken som helst chat når telefonen din med knapper. Krever Redde-tillegget 1.60."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke goedkeuring en vraag waar je agents op wachten, uit elke chat, van elke bot of elk apparaat, staat in één lijst onder Wacht in de lade, met de chat en hoe lang die al wacht. Een goedkeuring uit elke chat komt met knoppen op je telefoon binnen. Vereist de Redde-plug-in 1.60."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde zatwierdzenie i pytanie, na które czekają Twoi agenci, z dowolnego czatu, bota czy urządzenia, jest na jednej liście pod Czeka w szufladzie, z czatem i informacją, jak długo czeka. Zatwierdzenie z dowolnego czatu trafia na telefon z przyciskami. Wymaga wtyczki Redde 1.60."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda aprovação e pergunta que seus agentes estão esperando, de qualquer conversa, bot ou dispositivo, fica numa só lista em Aguardando, na gaveta, com a conversa e há quanto tempo espera. Uma aprovação de qualquer conversa chega ao seu telefone com botões. Requer o plugin do Redde 1.60."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все одобрения и вопросы, которых ждут ваши агенты, из любого чата, от любого бота и с любого устройства, собраны в одном списке «Ждёт» на панели — с чатом и тем, сколько они ждут. Одобрение из любого чата приходит на телефон с кнопками. Нужен плагин Redde 1.60."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla godkännanden och frågor som dina agenter väntar på, från vilken chatt, bot eller enhet som helst, finns i en lista under Väntar i lådan, med chatten och hur länge de har väntat. Ett godkännande från vilken chatt som helst når din telefon med knappar. Kräver Redde-pluginet 1.60."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanlarınızın beklediği her onay ve soru, hangi sohbetten, bottan ya da aygıttan gelirse gelsin, çekmecedeki Bekliyor altında tek bir listede, sohbetiyle ve ne kadar süredir beklediğiyle durur. Herhangi bir sohbetten gelen onay, düğmeleriyle telefonunuza ulaşır. Redde eklentisi 1.60 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі схвалення й запитання, на які чекають ваші агенти, з будь-якого чату, бота чи пристрою, зібрані в одному списку «Чекає» на панелі — з чатом і тим, скільки вони чекають. Схвалення з будь-якого чату приходить на телефон із кнопками. Потрібен плагін Redde 1.60."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的智能体在等的每个批准和问题，不管来自哪个聊天、机器人或设备，都在抽屉“待处理”下的同一个列表里，并附上所在聊天和已等多久。任何聊天里的批准都会带着按钮送到你的手机上。需要 Redde 插件 1.60。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的代理在等的每個核准和問題，不管來自哪個聊天、機器人或裝置，都在抽屜「待處理」下的同一個列表裡，並附上所在聊天和已等多久。任何聊天裡的核准都會帶著按鈕送到你的手機上。需要 Redde 外掛 1.60。"
           }
         }
       }
@@ -199132,6 +200095,113 @@
         }
       }
     },
+    "Four places" : {
+      "comment" : "What's New 2.8: the drawer's Today, Lists, Goals and Work",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fire steder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vier Bereiche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuatro lugares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quatre espaces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quattro spazi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4つの場所"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네 곳"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fire steder"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vier plekken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cztery miejsca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quatro lugares"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Четыре раздела"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fyra platser"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dört bölüm"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чотири розділи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四个版块"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四個區塊"
+          }
+        }
+      }
+    },
     "Freckles" : {
       "comment" : "A bot face's mark",
       "localizations" : {
@@ -207778,6 +208848,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目標"
+          }
+        }
+      }
+    },
+    "Goals as a trail" : {
+      "comment" : "What's New 2.8: a goal's page layouts, Trail first",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål som en sti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziele als Pfad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivos como un camino"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des objectifs en parcours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivi come un percorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標を道のりで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여정으로 보는 목표"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål som en sti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doelen als een pad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cele jako szlak"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metas como trilha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цели как тропа"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål som en stig"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patika olarak hedefler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цілі як стежка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标的路线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標的路線"
           }
         }
       }
@@ -230710,6 +231887,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主畫面圖像"
+          }
+        }
+      }
+    },
+    "Home Screen widgets" : {
+      "comment" : "What's New 2.8: the new and reworked widgets",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets på hjemmeskærmen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets für den Home-Bildschirm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets de la pantalla de inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets de l’écran d’accueil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget della schermata Home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面のウィジェット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면 위젯"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgeter på Hjem-skjermen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets op het beginscherm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widżety na ekranie początkowym"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets da Tela de Início"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты на экране «Домой»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgetar på hemskärmen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana Ekran widget'ları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віджети на початковому екрані"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕小组件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主畫面小工具"
           }
         }
       }
@@ -268887,6 +270171,113 @@
         }
       }
     },
+    "Lists your way" : {
+      "comment" : "What's New 2.8: new list layouts and the film long press",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lister på din måde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen, wie du sie magst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas a tu manera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des listes à votre façon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elenchi a modo tuo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストを自分好みに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 방식대로 목록"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lister på din måte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lijsten zoals jij wilt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listy po Twojemu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas do seu jeito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списки на ваш вкус"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listor på ditt sätt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğiniz gibi listeler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списки на ваш смак"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清单随你所好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清單隨你所好"
+          }
+        }
+      }
+    },
     "Live" : {
       "comment" : "A game on a score card is being played",
       "localizations" : {
@@ -273266,6 +274657,220 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長對話，更輕快"
+          }
+        }
+      }
+    },
+    "Long-press a briefing on Today and choose Edit Job… to change when it runs and what it asks, or to pause or delete it." : {
+      "comment" : "What's New 2.8: Edit Job…",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold på en briefing i I dag, og vælg Rediger job… for at ændre, hvornår den kører, og hvad den spørger om, eller for at sætte den på pause eller slette den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte ein Briefing unter „Heute“ gedrückt und wähle „Aufgabe bearbeiten …“, um zu ändern, wann es läuft und was es fragt, oder um es zu pausieren oder zu löschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado un informe en Hoy y elige Editar tarea… para cambiar cuándo se ejecuta y qué pregunta, o para pausarlo o eliminarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez un briefing dans Aujourd’hui et choisissez Modifier la tâche… pour changer quand il s’exécute et ce qu’il demande, ou pour le mettre en pause ou le supprimer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto un briefing in Oggi e scegli Modifica attività… per cambiare quando viene eseguito e cosa chiede, oppure per sospenderlo o eliminarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」でブリーフィングを長押しして「ジョブを編集…」を選ぶと、実行するタイミングや尋ねる内容を変えたり、一時停止や削除をしたりできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘에서 브리핑을 길게 누르고 작업 편집…을 선택하면 실행 시간과 묻는 내용을 바꾸거나, 일시 정지하거나 삭제할 수 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold på en briefing i I dag og velg Rediger jobb… for å endre når den kjører og hva den spør om, eller for å sette den på pause eller slette den."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd een briefing in Vandaag vast en kies Taak bewerken… om te wijzigen wanneer hij draait en wat hij vraagt, of om hem te pauzeren of te verwijderen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj briefing w Dzisiaj i wybierz Edytuj zadanie…, aby zmienić, kiedy się uruchamia i o co pyta, albo go wstrzymać lub usunąć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure um briefing em Hoje e escolha Editar tarefa… para mudar quando ele roda e o que pergunta, ou para pausá-lo ou apagá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте сводку в «Сегодня» и выберите «Изменить задачу…», чтобы поменять, когда она запускается и о чём спрашивает, или чтобы приостановить или удалить её."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll på en briefing i Idag och välj Redigera jobb… för att ändra när den körs och vad den frågar, eller för att pausa eller radera den."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün'de bir brifinge basılı tutun ve ne zaman çalışacağını ve ne soracağını değiştirmek ya da onu duraklatmak veya silmek için İşi Düzenle…'yi seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте зведення в «Сьогодні» й виберіть «Редагувати завдання…», щоб змінити, коли воно запускається і про що питає, або щоб призупинити чи видалити його."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“今天”中按住一份简报，选择“编辑任务…”，即可更改它的运行时间和要问的内容，或者暂停、删除它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」中按住一份簡報，選擇「編輯工作…」，即可更改它的執行時間和要問的內容，或者暫停、刪除它。"
+          }
+        }
+      }
+    },
+    "Long-press a message you sent and choose Make This a Routine… to have it asked again on the days and at the time you pick." : {
+      "comment" : "What's New 2.8: a routine from your own message",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold på en besked, du har sendt, og vælg Gør det til en rutine… for at få den spurgt igen på de dage og det tidspunkt, du vælger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte eine Nachricht gedrückt, die du gesendet hast, und wähle „Daraus eine Routine machen …“, damit sie an den Tagen und zu der Uhrzeit, die du wählst, erneut gestellt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado un mensaje que enviaste y elige Convertir en rutina… para que se vuelva a preguntar los días y a la hora que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez un message que vous avez envoyé et choisissez En faire une routine… pour qu’il soit redemandé les jours et à l’heure que vous choisissez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto un messaggio che hai inviato e scegli Trasforma in routine… per farlo chiedere di nuovo nei giorni e all’ora che scegli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分が送ったメッセージを長押しして「ルーチンにする…」を選ぶと、選んだ日と時刻にもう一度尋ねるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 보낸 메시지를 길게 누르고 루틴으로 만들기…를 선택하면 고른 날과 시간에 다시 물어봅니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold på en melding du har sendt, og velg Gjør dette til en rutine… for å få den spurt igjen på dagene og klokkeslettet du velger."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd een bericht dat je hebt gestuurd vast en kies Maak hier een routine van… om het opnieuw te laten vragen op de dagen en het tijdstip die je kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj wysłaną przez siebie wiadomość i wybierz Zrób z tego rutynę…, aby była zadawana ponownie w wybrane dni o wybranej godzinie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure uma mensagem que você enviou e escolha Transformar em Rotina… para que ela seja perguntada de novo nos dias e no horário que você escolher."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте отправленное вами сообщение и выберите «Сделать сценарием…», чтобы оно задавалось снова в выбранные дни и в выбранное время."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll på ett meddelande du har skickat och välj Gör det här till en rutin… för att få det frågat igen på de dagar och den tid du väljer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderdiğiniz bir mesaja basılı tutun ve seçtiğiniz günlerde ve saatte yeniden sorulması için Bunu Rutin Yap…'ı seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте надіслане вами повідомлення й виберіть «Зробити сценарієм…», щоб воно знову надсилалося у вибрані дні й о вибраній годині."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住你发出的一条消息，选择“设为例行任务…”，它就会在你选的日子和时间再次发问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住你傳出的一則訊息，選擇「設為例行程序…」，它就會在你選的日子和時間再次發問。"
           }
         }
       }
@@ -278630,6 +280235,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "做成列表"
+          }
+        }
+      }
+    },
+    "Make it a routine" : {
+      "comment" : "What's New 2.8: Make This a Routine… on your own message",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gør det til en rutine"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Routine daraus machen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conviértelo en rutina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En faire une routine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasformalo in routine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルーチンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴으로 만들기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjør det til en rutine"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak er een routine van"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrób z tego rutynę"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transforme em rotina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделать сценарием"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör det till en rutin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutine dönüştür"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зробити сценарієм"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设为例行任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設為例行程序"
           }
         }
       }
@@ -290728,6 +292440,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多"
+          }
+        }
+      }
+    },
+    "More follow-through" : {
+      "comment" : "What's New 2.8: security notices, bounces, appointments, days out, bank days",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg med i mere"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Nachverfolgung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más en Pendientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de suivi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora più monitoraggio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抜け漏れチェックがさらに充実"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 넓어진 끝까지 챙기기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Følg med på mer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer bijhouden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze więcej dopilnowania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais em Pendências"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё больше на контроле"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll koll på mer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla Sonuç Takibi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще більше на контролі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多落实追踪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多落實追蹤"
           }
         }
       }
@@ -324976,6 +326795,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來自你的 Hermes 的通知會送達這部 iPhone。"
+          }
+        }
+      }
+    },
+    "Notifications that matter" : {
+      "comment" : "What's New 2.8: a sound, a banner only or the summary, per kind of notification",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelelser, der betyder noget"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen, die zählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones que importan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des notifications qui comptent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche che contano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の届き方を選べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중요한 알림은 확실하게"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varslinger som betyr noe"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen die ertoe doen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia, które się liczą"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações que importam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления, которые важны"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiser som spelar roll"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önemli bildirimler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення, що мають значення"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知分轻重"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知分輕重"
           }
         }
       }
@@ -425091,6 +427017,113 @@
         }
       }
     },
+    "Settings → General → Default bot opens Redde in that bot's chat, and Siri, the Action button and the car talk to it. Search finds any setting, and Code Blue is a new app icon." : {
+      "comment" : "What's New 2.8: default bot, search, Code Blue",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstillinger → Generelt → Standardbot åbner Redde i den bots chat, og Siri, Handlingsknappen og bilen taler med den. Søgning finder enhver indstilling, og Kodeblå er et nyt appsymbol."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen → Allgemein → Standard-Bot öffnet Redde im Chat dieses Bots, und Siri, die Aktionstaste und das Auto sprechen mit ihm. Die Suche findet jede Einstellung, und Code-Blau ist ein neues App-Symbol."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → General → Bot predeterminado abre Redde en el chat de ese bot, y Siri, el botón de acción y el coche hablan con él. La búsqueda encuentra cualquier ajuste, y Azul Código es un nuevo icono de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages → Général → Bot par défaut ouvre Redde dans la discussion de ce bot, et Siri, le bouton Action et la voiture s’adressent à lui. La recherche trouve n’importe quel réglage, et Bleu Code est une nouvelle icône de l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni → Generali → Bot predefinito apre Redde nella chat di quel bot, e Siri, il tasto Azione e l’auto parlano con lui. La ricerca trova qualsiasi impostazione, e Blu Codice è una nuova icona dell’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 一般 → デフォルトのボット で、Reddeはそのボットのチャットで開き、Siri、アクションボタン、車もそのボットと話します。検索でどの設定も見つかり、コードブルーが新しいアプリアイコンとして加わりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 → 일반 → 기본 봇을 정하면 Redde가 그 봇의 채팅에서 열리고, Siri, 동작 버튼, 차량도 그 봇과 대화합니다. 검색으로 어떤 설정이든 찾을 수 있고, 코드 블루가 새 앱 아이콘으로 추가되었습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innstillinger → Generelt → Standardbot åpner Redde i den botens chat, og Siri, Handlingsknappen og bilen snakker med den. Søk finner enhver innstilling, og Kodeblå er et nytt appsymbol."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen → Algemeen → Standaardbot opent Redde in de chat van die bot, en Siri, de Actieknop en de auto praten met hem. Zoeken vindt elke instelling, en Codeblauw is een nieuw appsymbool."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia → Ogólne → Domyślny bot otwiera Redde w czacie tego bota, a Siri, przycisk czynności i samochód rozmawiają z nim. Wyszukiwanie znajdzie każde ustawienie, a Niebieski Kod to nowa ikona aplikacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Geral → Bot padrão abre o Redde no chat desse bot, e a Siri, o botão de Ação e o carro falam com ele. A busca encontra qualquer ajuste, e Azul Código é um novo ícone do app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки → Основные → Бот по умолчанию открывает Redde в чате этого бота, а Siri, кнопка действия и автомобиль говорят с ним. Поиск находит любую настройку, а «Голубой Code» — новый значок приложения."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inställningar → Allmänt → Förvald bot öppnar Redde i den botens chatt, och Siri, Åtgärdsknappen och bilen pratar med den. Sök hittar vilken inställning som helst, och Kodblå är en ny appsymbol."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar → Genel → Varsayılan bot, Redde'yi o botun sohbetinde açar; Siri, Eylem düğmesi ve araç da onunla konuşur. Arama her ayarı bulur ve Kod Mavisi yeni bir uygulama simgesidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметри → Загальні → Бот за замовчуванням відкриває Redde в чаті цього бота, а Siri, кнопка дії та автомобіль говорять із ним. Пошук знаходить будь-який параметр, а «Блакитний код» — нова іконка програми."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 → 通用 → 默认机器人 会让 Redde 在该机器人的聊天中打开，Siri、操作按钮和车辆也会和它对话。搜索能找到任何设置，“代码蓝”是新的 App 图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 → 一般 → 預設機器人 會讓 Redde 在該機器人的聊天中開啟，Siri、動作按鈕和車輛也會和它對話。搜尋能找到任何設定，「程式碼藍」是新的 App 圖像。"
+          }
+        }
+      }
+    },
     "Settings → Phone tools lets your agent use what is on this device: the calendar, reminders, contacts, photos, a folder of files, alarms and timers, and a widget it writes on. It can start a call, which iOS asks you about, or write a text for you to send. You switch on each area yourself, and adding, changing or deleting always asks you first. It takes Redde's plugin on your Hermes, which that screen installs." : {
       "localizations" : {
         "da" : {
@@ -427534,6 +429567,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示 %@"
+          }
+        }
+      }
+    },
+    "Show a film list as Ticket Stubs or a Shelf of posters, and long-press a film for TMDb, Wikipedia or where to watch it. To-dos come By When, Next Up, Agent Can Help, Week or Notepad, with dated items under their day. Change Look on any list. It takes the Redde plugin 1.46." : {
+      "comment" : "What's New 2.8: lists your way",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis en filmliste som Billetter eller som en Hylde med plakater, og hold på en film for TMDb, Wikipedia eller hvor den kan ses. To-dos kan vises som Efter tid, Næste, Agenten kan hjælpe, Uge eller Notesblok, med daterede punkter under deres dag. Skift udseende på enhver liste. Kræver Redde-pluginet 1.46."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeig eine Filmliste als „Tickets“ oder als „Regal“ voller Plakate, und halte einen Film gedrückt für TMDb, Wikipedia oder wo er läuft. To-dos gibt es als „Nach Termin“, „Als Nächstes“, „Agent kann helfen“, „Woche“ oder „Notizblock“, mit datierten Einträgen unter ihrem Tag. „Aussehen ändern“ gibt es bei jeder Liste. Erfordert das Redde-Plugin 1.46."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra una lista de películas como Entradas o como un Estante de pósteres, y mantén pulsada una película para ver TMDb, Wikipedia o dónde verla. Las tareas se ven Por fecha, A continuación, El agente puede ayudar, Semana o Bloc de notas, con las que tienen fecha bajo su día. Cambiar aspecto en cualquier lista. Requiere el plugin de Redde 1.46."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichez une liste de films en Billets ou en Étagère d’affiches, et maintenez un film pour TMDb, Wikipedia ou où le regarder. Les tâches s’affichent Par échéance, À suivre, L’agent peut aider, Semaine ou Bloc-notes, avec les éléments datés sous leur jour. Changer l’apparence sur n’importe quelle liste. Nécessite le plugin Redde 1.46."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra un elenco di film come Biglietti o come Scaffale di locandine, e tieni premuto un film per TMDb, Wikipedia o dove guardarlo. Le cose da fare si vedono Per scadenza, Prossimo, L’agente può aiutare, Settimana o Blocco note, con le voci datate sotto il loro giorno. Cambia aspetto su qualsiasi elenco. Richiede il plugin Redde 1.46."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映画のリストは「チケット」や、ポスターが並ぶ「シェルフ」で表示でき、映画を長押しするとTMDb、Wikipedia、どこで見られるかを開けます。ToDoは「期日順」「次にやること」「エージェントが手伝える」「週」「メモ帳」から選べ、日付のある項目はその日の下に並びます。どのリストでも「見た目を変更」できます。Reddeプラグイン1.46が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영화 목록을 티켓이나 포스터가 놓인 선반으로 보여 주고, 영화를 길게 누르면 TMDb, Wikipedia 또는 어디서 볼 수 있는지 확인할 수 있습니다. 할 일은 날짜순, 다음 할 일, 에이전트가 도울 수 있음, 주간, 메모장으로 볼 수 있고, 날짜가 있는 항목은 그날 아래에 놓입니다. 어떤 목록이든 모양 변경으로 바꿀 수 있습니다. Redde 플러그인 1.46이 필요합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis en filmliste som Billetter eller som en Hylle med plakater, og hold på en film for TMDb, Wikipedia eller hvor du kan se den. Gjøremål kan vises som Etter tid, Neste, Agenten kan hjelpe, Uke eller Notatblokk, med daterte punkter under dagen sin. Endre utseende på hvilken som helst liste. Krever Redde-tillegget 1.46."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon een filmlijst als Kaartjes of als een Plank vol posters, en houd een film vast voor TMDb, Wikipedia of waar je hem kunt zien. Taken kunnen als Op datum, Hierna, Agent kan helpen, Week of Kladblok, met gedateerde items onder hun dag. Uiterlijk wijzigen op elke lijst. Vereist de Redde-plug-in 1.46."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż listę filmów jako Bilety albo Półkę z plakatami i przytrzymaj film, by wybrać TMDb, Wikipedia albo „Gdzie mogę to obejrzeć?”. Zadania mogą być Według terminu, Następne, Agent może pomóc, Tydzień lub Notatnik, z datowanymi pozycjami pod ich dniem. Zmień wygląd na każdej liście. Wymaga wtyczki Redde 1.46."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostre uma lista de filmes como Ingressos ou como uma Estante de pôsteres, e toque e segure um filme para ver TMDb, Wikipedia ou onde assistir. As tarefas aparecem Por data, A seguir, O agente pode ajudar, Semana ou Bloco de notas, com os itens com data sob o seu dia. Mudar aparência em qualquer lista. Requer o plugin do Redde 1.46."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывайте список фильмов как «Билеты» или «Полка» с постерами, а удерживая фильм, открывайте TMDb, Wikipedia или узнавайте, где его посмотреть. Задачи можно показать «По сроку», «Далее», «Агент может помочь», «Неделя» или «Блокнот», а задачи с датой стоят под своим днём. «Изменить вид» есть у любого списка. Нужен плагин Redde 1.46."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa en filmlista som Biljetter eller som en Hylla med affischer, och håll på en film för TMDb, Wikipedia eller var du kan se den. Att göra-punkter visas Efter tid, Näst på tur, Agenten kan hjälpa, Vecka eller Anteckningsblock, med daterade punkter under sin dag. Ändra utseende på vilken lista som helst. Kräver Redde-pluginet 1.46."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir film listesini Biletler ya da afişlerden bir Raf olarak gösterin ve TMDb, Wikipedia veya nerede izleneceği için bir filme basılı tutun. Yapılacaklar Zamana göre, Sıradaki, Ajan yardım edebilir, Hafta ya da Not defteri olarak gelir; tarihli öğeler kendi gününün altında durur. Her listede Görünümü Değiştir. Redde eklentisi 1.46 gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показуйте список фільмів як «Квитки» або «Полиця» з постерами, а утримуючи фільм, відкривайте TMDb, Wikipedia чи дізнавайтеся, де його подивитися. Завдання можна показати «За терміном», «Далі», «Агент може допомогти», «Тиждень» або «Блокнот», а завдання з датою стоять під своїм днем. «Змінити вигляд» є в будь-якого списку. Потрібен плагін Redde 1.46."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影片清单可以显示为“票根”或摆满海报的“片架”，按住一部影片可查看 TMDb、Wikipedia 或在哪里可以看。待办可选“按时间”、“下一件”、“智能体可帮忙”、“周视图”或“便笺本”，带日期的事项排在当天下面。任何清单都能“更改外观”。需要 Redde 插件 1.46。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影片清單可以顯示為「票根」或擺滿海報的「片架」，按住一部影片可查看 TMDb、Wikipedia 或在哪裡可以看。待辦可選「按時間」、「下一件」、「代理可幫忙」、「週檢視」或「便條本」，有日期的項目排在當天下面。任何清單都能「更改外觀」。需要 Redde 外掛 1.46。"
           }
         }
       }
@@ -478765,6 +480905,113 @@
         }
       }
     },
+    "The drawer opens on Today, Lists, Goals and Work. Today is just your day: what's due, your events, your briefings and your ideas in one line. Work holds Planned, Board and Made." : {
+      "comment" : "What's New 2.8: the drawer's four places",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuffen åbner på I dag, Lister, Mål og Arbejde. I dag er kun din dag: det, der forfalder, dine begivenheder, dine briefinger og dine idéer på én linje. Arbejde rummer Planlagt, Tavle og Lavet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ablage öffnet sich mit „Heute“, „Listen“, „Ziele“ und „Arbeit“. „Heute“ zeigt nur deinen Tag: was fällig ist, deine Termine, deine Briefings und deine Ideen in einer Zeile. „Arbeit“ enthält „Geplant“, „Board“ und „Erstellt“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cajón se abre en Hoy, Listas, Objetivos y Trabajo. Hoy es solo tu día: lo que vence, tus eventos, tus informes y tus ideas en una sola línea. Trabajo reúne Planificado, Tablero y Creaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tiroir s’ouvre sur Aujourd’hui, Listes, Objectifs et Travail. Aujourd’hui ne montre que votre journée : ce qui arrive à échéance, vos événements, vos briefings et vos idées sur une ligne. Travail regroupe Prévu, Tableau et Créations."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il cassetto si apre su Oggi, Elenchi, Obiettivi e Lavoro. Oggi è solo la tua giornata: ciò che scade, i tuoi eventi, i tuoi briefing e le tue idee in una riga. Lavoro raccoglie Pianificato, Bacheca e Creati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドロワーは「今日」「リスト」「目標」「仕事」で開きます。「今日」はあなたの1日だけ：期限のもの、予定、ブリーフィング、そして1行にまとまったアイデア。「仕事」には「予定済み」「ボード」「作成物」があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서랍이 오늘, 목록, 목표, 업무로 열립니다. 오늘에는 나의 하루만 담깁니다: 마감인 일, 일정, 브리핑, 그리고 한 줄로 모은 아이디어. 업무에는 계획됨, 보드, 만든 항목이 있습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuffen åpner på I dag, Lister, Mål og Jobb. I dag er bare dagen din: det som forfaller, hendelsene dine, briefingene dine og idéene dine på én linje. Jobb har Planlagt, Tavle og Laget."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lade opent op Vandaag, Lijsten, Doelen en Werk. Vandaag is alleen je dag: wat er te doen is, je afspraken, je briefings en je ideeën op één regel. Werk bevat Gepland, Bord en Gemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szuflada otwiera się na stronach Dzisiaj, Listy, Cele i Praca. Dzisiaj to tylko Twój dzień: co jest na dziś, Twoje wydarzenia, briefingi i pomysły w jednym wierszu. W sekcji Praca są Zaplanowane, Tablica i Utworzone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gaveta abre em Hoje, Listas, Metas e Trabalho. Hoje é só o seu dia: o que vence, seus eventos, seus briefings e suas ideias em uma linha. Trabalho reúne Planejado, Quadro e Criações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель открывается на разделах «Сегодня», «Списки», «Цели» и «Работа». «Сегодня» — только ваш день: что пора сделать, ваши события, сводки и идеи в одну строку. В разделе «Работа» — «Запланировано», «Доска» и «Созданное»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lådan öppnas på Idag, Listor, Mål och Jobb. Idag är bara din dag: det som förfaller, dina händelser, dina briefingar och dina idéer på en rad. Jobb rymmer Planerat, Tavla och Skapat."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çekmece Bugün, Listeler, Hedefler ve İş ile açılır. Bugün yalnızca sizin gününüzdür: vadesi gelenler, etkinlikleriniz, brifingleriniz ve tek satırda fikirleriniz. İş; Planlananlar, Pano ve Üretilenler'i içerir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель відкривається на розділах «Сьогодні», «Списки», «Цілі» й «Робота». «Сьогодні» — лише ваш день: що на сьогодні, ваші події, зведення та ідеї в один рядок. У розділі «Робота» — «Заплановане», «Дошка» і «Створене»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抽屉打开后是“今天”、“清单”、“目标”和“工作”。“今天”只放你的一天：到期的事、你的日程、你的简报，以及排成一行的想法。“工作”里有“计划中”、“看板”和“成果”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抽屜打開後是「今天」、「清單」、「目標」和「工作」。「今天」只放你的一天：到期的事、你的行程、你的簡報，以及排成一行的點子。「工作」裡有「已規劃」、「看板」和「成果」。"
+          }
+        }
+      }
+    },
     "The email" : {
       "comment" : "VoiceOver: an email's body, as its sender laid it out",
       "localizations" : {
@@ -523269,6 +525516,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來"
+          }
+        }
+      }
+    },
+    "Up Next counts down to leaving, Needs You answers a question on the widget, Lists ticks things off, and Your Day, Your Agents and Goals are new." : {
+      "comment" : "What's New 2.8: widgets",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste tæller ned til, at du skal af sted, Har brug for dig besvarer et spørgsmål direkte på widgetten, Lister krydser ting af, og Din dag, Dine agenter og Mål er nye."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Als Nächstes“ zählt bis zum Losgehen herunter, „Braucht dich“ beantwortet eine Frage direkt im Widget, „Listen“ hakt Dinge ab, und „Dein Tag“, „Deine Agenten“ und „Ziele“ sind neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A continuación hace la cuenta atrás hasta la hora de salir, Te necesita responde una pregunta en el propio widget, Listas marca cosas como hechas, y Tu día, Tus agentes y Objetivos son nuevos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À suivre fait le compte à rebours jusqu’au départ, Vous attend répond à une question sur le widget, Listes coche des éléments, et Votre journée, Vos agents et Objectifs sont nouveaux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimo fa il conto alla rovescia fino a quando uscire, Tocca a te risponde a una domanda sul widget, Elenchi spunta le cose, e La tua giornata, I tuoi agenti e Obiettivi sono nuovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「次の予定」は出発までをカウントダウンし、「要対応」はウィジェット上で質問に答え、「リスト」は項目をチェックできます。「あなたの1日」「あなたのエージェント」「目標」は新しいウィジェットです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 일정은 출발까지 남은 시간을 세고, 확인 필요는 위젯에서 바로 질문에 답하며, 목록은 항목을 체크합니다. 나의 하루, 나의 에이전트, 목표는 새로 추가되었습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste teller ned til du må dra, Trenger deg svarer på et spørsmål rett på widgeten, Lister krysser av ting, og Dagen din, Agentene dine og Mål er nye."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierna telt af tot je moet vertrekken, Wacht op jou beantwoordt een vraag op de widget, Lijsten vinkt dingen af, en Je dag, Je agents en Doelen zijn nieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne odlicza czas do wyjścia, Czeka na Ciebie odpowiada na pytanie na widżecie, Listy odhaczają rzeczy, a Twój dzień, Twoi agenci i Cele są nowe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Seguir faz a contagem regressiva até a hora de sair, Precisa de você responde a uma pergunta no próprio widget, Listas marca itens, e Seu Dia, Seus Agentes e Metas são novos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Далее» отсчитывает время до выхода, «Ждет вас» отвечает на вопрос прямо в виджете, «Списки» отмечают выполненное, а «Ваш день», «Ваши агенты» и «Цели» — новые."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Härnäst räknar ner till när du ska gå, Behöver dig svarar på en fråga direkt i widgeten, Listor bockar av saker, och Din dag, Dina agenter och Mål är nya."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki çıkış saatine geri sayar, Sizi bekliyor bir soruyu widget üzerinde yanıtlar, Listeler öğeleri işaretler; Gününüz, Ajanlarınız ve Hedefler ise yeni."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Далі» відлічує час до виходу, «Потрібні ви» відповідає на запитання просто у віджеті, «Списки» позначають виконане, а «Ваш день», «Ваші агенти» й «Цілі» — нові."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“接下来”会倒数到出发时间，“需要你”可以直接在小组件上回答问题，“清单”可以勾掉事项，还有全新的“你的一天”、“你的智能体”和“目标”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「接下來」會倒數到出發時間，「需要你」可以直接在小工具上回答問題，「清單」可以勾掉項目，還有全新的「你的一天」、「你的代理」和「目標」。"
           }
         }
       }

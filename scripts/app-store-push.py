@@ -49,9 +49,10 @@ SETS = [
     # 2.7 (2026-11-24, his "make sure the screenshots all depict good proactive use cases"): what
     # you're up to, typed or said; follow-through; leave on time; goals; lists; watches; the inbox;
     # approvals (design/screenshots/compose.py and pano.py).
-    ('iphone-6.9', 'APP_IPHONE_67', ['pano-01a', 'pano-01b', '03-follow', '04-leave', '05-goals', '06-lists',
+    # 2.8 (2026-12-08): 02-today (Today with Due Today) after the panorama; 05-goals retaken (Trail).
+    ('iphone-6.9', 'APP_IPHONE_67', ['pano-01a', 'pano-01b', '02-today', '03-follow', '04-leave', '05-goals', '06-lists',
                                     '07-watch', '08-inbox', '09-approve']),
-    ('ipad-13', 'APP_IPAD_PRO_3GEN_129', ['pano-01a', 'pano-01b', '03-ipad-follow', '04-ipad-leave', '05-ipad-goals',
+    ('ipad-13', 'APP_IPAD_PRO_3GEN_129', ['pano-01a', 'pano-01b', '02-ipad-today', '03-ipad-follow', '04-ipad-leave', '05-ipad-goals',
                                           '06-ipad-lists', '07-ipad-watch', '08-ipad-inbox', '09-ipad-approve']),
 ]
 LIMITS = {'promotionalText': 170, 'keywords': 100, 'description': 4000, 'whatsNew': 4000}
@@ -63,7 +64,9 @@ LIMITS = {'promotionalText': 170, 'keywords': 100, 'description': 4000, 'whatsNe
 # Claude Code's approval (15 s in) shown before it plays; the iPad keeps the day cut.
 # 2.7 (2026-11-24): both are the proactive cut (design/video/make_27_proactive.py [ipad]), full
 # frame, 29.4 s, ending on the film list; the Montreal plan card (6 s in) is shown before they play.
-PREVIEWS = [('IPHONE_67', [('design/redde-27-proactive-app-preview-iphone.mp4', '00:00:06:00')]),
+# 2.8 (2026-12-08, his pick): the iPhone's is 2.8's cut (design/video/make_28_new.py store), "Your day,
+# in four places", full frame, 29.4 s; the iPad keeps 2.7's proactive cut.
+PREVIEWS = [('IPHONE_67', [('design/redde-28-app-preview-iphone.mp4', '00:00:06:00')]),
             ('IPAD_PRO_3GEN_129', [('design/redde-27-proactive-app-preview-ipad.mp4', '00:00:06:00')])]
 # The Mac's (`--mac`): 2880 × 1800, App Store Connect's largest 16:10 size, made by
 # design/screenshots/mac.py.

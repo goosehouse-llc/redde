@@ -15,7 +15,7 @@ From 2.7 (2026-11-22, "AI" moved into the name; before that the same day "Every 
 No other company's product names here or in the keywords (Claude Code, Codex, Hermes): Apple rejects them in metadata. Nor Apple's own: 2.6 (295) was rejected 2026-11-17 under 5.2.5 for "Voice Chat, Coding & CarPlay" (CarPlay in the subtitle); this subtitle went in that day and the same build was resubmitted. CarPlay named as a feature in the description passed.
 
 ## Promotional text (170, editable without a new build)
-New in 2.7: tell your agent what you're up to and it offers a plan. It follows up on bills, trips and promises, and stays quiet until something needs you.
+New in 2.8: your day in four places, what's due ticked off right there, everything waiting on you in one list, and goals laid out as a trail.
 
 ## Keywords (100, comma-separated, no spaces after commas; don't repeat words from the name or subtitle)
 assistant,self-hosted,llm,bots,private,chatbot,local,homelab,coding,terminal,mcp,server,voice,chat
@@ -78,6 +78,56 @@ Two pictures App Store Connect has taken since October 2026, on the version page
 - Search results (`search-3840x2560.png`, 3:2): "Talk to your own AI agent. Voice and chat, on your own server." beside voice mode and a chat. Shown with the app in search in place of the first screenshots.
 
 The words in both sit inside the "art safe area" of Apple's templates. Use Preview in App Store Connect before submitting: it shows each on iPhone and iPad, both ways up.
+
+## What's New in 2.8 (4000)
+Your day is easier to see at a glance, and more of what Redde does is a tap away.
+
+FOUR PLACES
+• The drawer opens on Today, Lists, Goals and Work. Today is just your day: what's due, your events, your briefings and your ideas in one line. Work holds Planned, Board and Made.
+• Due Today: bills to pay, returns, renewals and anything about to expire, and every list's items due today. Tick them off right there.
+• Waiting on you: every approval and question your agents are waiting on, from any chat, bot or device, in one list. An approval from any chat reaches your phone with buttons (GitHub #89).
+
+YOUR ROUTINES
+• Edit a briefing: long-press it on Today and choose Edit Job… to change when it runs and what it asks, or to pause or delete it.
+• Make it a routine: long-press a message you sent and choose Make This a Routine… to have it asked again when you like.
+• Notifications that matter: each kind comes with a sound, as a banner only, or in a summary at the times you pick. Settings → Notifications.
+
+MORE FOLLOW-THROUGH
+• A new sign-in asks "Was this you?", and mail that bounced comes back.
+• A haircut, the dentist or the vet comes round again when it's due, from your calendar.
+• A day out gets what helps you go, and the photos after.
+• Bills count in bank days, and a renewal in another time zone comes at its time here.
+• A film on your list that you play on Jellyfin is ticked off, and a film with a night goes on your calendar.
+
+LISTS AND GOALS YOUR WAY
+• Film lists as Ticket Stubs or a Shelf of posters. Long-press a film for TMDb, Wikipedia or where to watch it.
+• To-dos By When, Next Up, Agent Can Help, Week or Notepad, with dated items under their day. Edit any item.
+• Goals as a trail to their date, with what waits on you where you've got to. Or This Week, Who Does What, Check-in Log or List.
+
+ALSO NEW
+• Designs in the chat: a page or a drawing your agent makes in HTML or SVG is drawn right there. Flip it, save it to Photos or as a PDF, or print it. Zips you send are unpacked on the phone.
+• Home Screen widgets: Up Next counts down to leaving, Needs You answers a question, Lists ticks things off, and Your Day, Your Agents and Goals are new.
+• Default bot: Redde opens in that bot's chat, and Siri, the Action button and the car talk to it. Settings → General.
+• Search every setting from the top of Settings.
+• Code Blue, a new app icon. Sync Appearance lets each device keep its own look.
+
+FIXES
+• CarPlay: a press on a bot no longer holds up the phone, and the card isn't left on Thinking (GitHub #87). The stop sound in the car no longer crackles.
+• A Local Call no longer stays on Speaking (#92).
+• A chat opened again knows it's in Redde, not a terminal (#86).
+• A PDF Hermes can't page is sent as a file, so the message still goes.
+• iPad: Claude Code shows only its own chats.
+• On Hermes 0.23, a picture sent over the API shows once, and group chat notes work.
+
+What's new on your Hermes takes the Redde plugin 1.44 to 1.62: Settings → Redde Plugin offers the update.
+
+## Before submitting 2.8
+- The build is 2.8 (305), iPhone and iPad, archived from main once everything is committed and pushed (2026-12-08). The Mac stays on 2.7 (304), still in review.
+- In-app What's New 2.8: twelve items in 17 languages (four places, Due Today, waiting on you, Edit a briefing, Make it a routine, designs in the chat, lists your way, goals as a trail, widgets, notifications that matter, more follow-through, default bot and more).
+- Screenshots: the 2.7 set with 05-goals retaken (the Trail), and a new 02-today slot (Today with Due Today) on iPhone and iPad. The iPhone App Preview is the 2.8 cut (design/redde-28-app-preview-iphone.mp4, make_28_new.py store); the iPad keeps 2.7's proactive cut.
+- Plugin 1.62.0 must be on main, and its GitHub release published at release.
+- App Privacy stays "Data Not Collected": designs are drawn on the phone, zips are unpacked on the phone, a film's long press opens TMDb, Wikipedia or JustWatch in the browser, and the appointments the phone reads go only to the person's own Hermes.
+- Submit only on his word (2026-12-08: upload, then stop before Submit).
 
 ## What's New in 2.7 (4000)
 Redde is proactive now. Tell your agent what you're up to and it works out how to help. It keeps track of what you said you'd do, and speaks up only when something needs you.

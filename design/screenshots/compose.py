@@ -132,6 +132,7 @@ READER = ('ph-reader.png', (0, 189, 1320, 1690), 96)      # an email in the read
 COMINGUP = ('ph-comingup.png', (0, 189, 1320, 1600), 96)  # Agent Activity's Coming Up, today's part
 INBOX = ('ph-inbox.png', (0, 189, 1320, 1230), 96)        # the Inbox: the piles and two emails
 GOAL = ('ph-goal.png', (0, 189, 1320, 2868), 96)          # a goal's page: progress, last check-in, plan
+TODAY28 = ('ph-today28.png', (0, 189, 1320, 2868), 96)    # 2.8's Today: the counts, ideas, Up Next, Due Today
 MEMORY = ('ph-memory.png', (0, 189, 1320, 2600), 96)      # What Your Agent Remembers, in Paper White
 # 2.7 (2026-11-23): Plan For It and Follow-Through, from the video's demo scenes. The iPad's two
 # `-clear` raws are pad-plan and pad-follow with the conversation pane under the cards painted black.
@@ -219,6 +220,7 @@ def compose_car(shots, dst, headline, sub, bg, fg, subfg):
 BLUE = (30, 111, 217); NAVY = (16, 24, 56); PAPER = (239, 235, 226); INK = (27, 29, 58); CHAR = (29, 28, 27); BONE = (237, 232, 208)
 WHITE = (255, 255, 255); MIST = (200, 214, 240); SAND = (100, 96, 88); ASH = (170, 165, 158)
 PLUM = (44, 30, 78); LILAC = (206, 192, 246)
+GOLD = (232, 176, 75); UMBER = (78, 52, 14)   # 2.8's Today slot: Redde's gold, dark words
 os.makedirs(f'{OUT}/iphone-6.9', exist_ok=True); os.makedirs(f'{OUT}/ipad-13', exist_ok=True)
 CORAL = (206, 92, 58); PEACH = (255, 222, 204); TEAL = (12, 84, 92); MINT = (178, 228, 226)
 # 2.4 (2026-11-06): the panorama, then what 2.4 brings (goals, the inbox, Today with Coming Up,
@@ -227,15 +229,18 @@ CORAL = (206, 92, 58); PEACH = (255, 222, 204); TEAL = (12, 84, 92); MINT = (178
 # the backend (iPad). Renumbered: answers 05 → 07, bots 06 → 08, approvals 08 → 09.
 # A slot with a list of cards is drawn by compose_cards.
 phone = [
+  # 2.8 (2026-12-08): Today with Due Today after the panorama, and the goal page as its Trail
+  # (ph-today28, ph-goal from tmp/shots-2.8.sh, demo scene `drawer`).
+  ('ph-today28',  '02-today',    'Your day, at a glance.',       'What’s due, what’s next and your agent’s ideas, on Today. Tick a bill off right there.', GOLD, INK, UMBER),
   # 2.7's set (2026-11-24, his "make sure the screenshots all depict good proactive use cases"):
   # after the panorama (the plan typed, Lisbon said), 03 follow-through, 04 leave on time,
   # 05 goals, 06 lists, 07 watches, 08 the inbox, 09 approvals. Agents, Today, answers, bots
   # and privacy are out.
-  ('ph-follow',   '03-follow',   'It follows through.',          'Bills, renewals, trips, promises and meetings come back before they slip.', TEAL, WHITE, MINT,
+  ('ph-today28', '03-follow',   'It follows through.',          'Bills, renewals, trips, promises and meetings come back before they slip.', TEAL, WHITE, MINT,
    [(BILL, 0.64, (0.47, 0.378), -1.2), (PASSPORT, 0.64, (0.53, 0.531), 1.2), (LISBON, 0.64, (0.47, 0.684), -1.2), (MEETING, 0.64, (0.53, 0.837), 1.2)], 770),
   ('ph-day27',    '04-leave',    'Leave on time.',               'Your agent knows your day, and tells you when to go, traffic and all.', BLUE, WHITE, MIST,
    [(LEAVE, 0.90, (0.5, 0.085), -1.0)]),
-  ('ph-goal',     '05-goals',    'Goals, step by step.',         'Tick off your steps as you go. Your agent works on its own and checks in on yours.', CORAL, WHITE, PEACH),
+  ('ph-goal',     '05-goals',    'Goals, step by step.',         'Your plan as a trail to the day. Tick off your steps, and your agent works on its own.', CORAL, WHITE, PEACH),
   ('ph-clean-before', '06-lists', 'Lists that keep up.',         'Films with their posters, to-dos sorted by when, and a reminder on the day.', PLUM, WHITE, LILAC,
    [(BYWHEN, 0.64, (0.5, 0.755), 1.2)], 1790),
   ('ph-shipped27-calm', '07-watch', 'It keeps watch.',          '“Tell me when it ships.” Prices, parcels and replies: your agent checks, and speaks up when it changes.', (24, 32, 46), WHITE, MIST,
@@ -262,12 +267,16 @@ phone = [
    [(REVIEW, 0.76, (0.50, 0.32), -1.5)]),
 ]
 pad = [
+  # 2.8: the drawer's four places beside the chat, Today over it as a card. 03's ideas sit over
+  # 2.8's Today too (ph-today28, pad-today28), so the two read alike.
+  ('pad-drawer28',     '02-ipad-today',  'Your day, at a glance.',   'What’s due, what’s next and your agent’s ideas, on Today. Tick a bill off right there.', GOLD, INK, UMBER,
+   [(TODAY28, 0.40, (0.64, 0.58), -1.0)]),
   # 2.7's set, as the iPhone's (2026-11-24).
-  ('pad-follow-clear', '03-ipad-follow', 'It follows through.',      'Bills, renewals, trips, promises and meetings come back before they slip.', TEAL, WHITE, MINT,
+  ('pad-today28',      '03-ipad-follow', 'It follows through.',      'Bills, renewals, trips, promises and meetings come back before they slip.', TEAL, WHITE, MINT,
    [(BILL, 0.44, (0.64, 0.20), -1.2), (PASSPORT, 0.44, (0.69, 0.37), 1.2), (LISBON, 0.44, (0.64, 0.54), -1.2), (MEETING, 0.44, (0.69, 0.71), 1.2)]),
   ('pad-leave27',      '04-ipad-leave',  'Leave on time.',           'Your agent knows your day, and tells you when to go, traffic and all.', BLUE, WHITE, MIST),
-  ('pad-today',        '05-ipad-goals',  'Goals, step by step.',     'Tick off your steps as you go. Your agent works on its own and checks in on yours.', CORAL, WHITE, PEACH,
-   [(GOAL, 0.40, (0.64, 0.58), -1.0)]),
+  ('pad-today',        '05-ipad-goals',  'Goals, step by step.',     'Your plan as a trail to the day. Tick off your steps, and your agent works on its own.', CORAL, WHITE, PEACH,
+   [(GOAL, 0.40, (0.64, 0.55), -1.0)]),   # 2.8: up a little, over the empty chat's orb
   ('pad-clean-before', '06-ipad-lists',  'Lists that keep up.',      'Films with their posters, to-dos sorted by when, and a reminder on the day.', PLUM, WHITE, LILAC,
    [(BYWHEN, 0.36, (0.80, 0.72), 1.5)]),
   ('pad-shipped27',    '07-ipad-watch',  'It keeps watch.',          '“Tell me when it ships.” Prices, parcels and replies: your agent checks, and speaks up when it changes.', (24, 32, 46), WHITE, MIST,
