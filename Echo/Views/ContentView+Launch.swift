@@ -39,7 +39,9 @@ extension ContentView {
             // so release builds skipped it.)
             Task { await warmSpeechAssets() }
             TagRoster.shared.refreshIfStale(settings)   // who a tag can reach on the other servers
-            if Settings.shared.openToVoiceScreen, router.pendingVoice == nil, !showVoice { openVoice(fromOutside: true) }
+            // Settings → General → Default Bot: Redde opens in its chat, voice mode too when it opens on that.
+            if DefaultBot.profile(settings) != nil { Task { await openInDefaultBot() } }
+            else if Settings.shared.openToVoiceScreen, router.pendingVoice == nil, !showVoice { openVoice(fromOutside: true) }
             // "When Redde opens: Conversations": the iPhone's panel starts out, on its last tab. (On
             // iPad the list is always beside the chat.) A Siri or control request still wins.
             if settings.launchScreen == .conversations, sizeClass != .regular, router.pendingVoice == nil, !showVoice {
@@ -179,7 +181,7 @@ extension ContentView {
             guard AgentCalls.shared.current == nil else { return }
             #endif
             guard Settings.shared.listenOnOpen, router.pendingVoice == nil, !voiceSession.mightBeBusy else { return }
-            Task { await launchVoice(handsFree: showVoice ? voiceSession.continuous : settings.handsFreeByDefault, fromOutside: true) }
+            Task { await voiceFromOutside(handsFree: showVoice ? voiceSession.continuous : settings.handsFreeByDefault) }
         }
     }
 
@@ -193,6 +195,39 @@ extension ContentView {
         voiceSession.continuous = settings.handsFreeByDefault
         if fromOutside { startFreshForVoice() }
         showVoice = true
+    }
+
+    /// Voice mode from outside the chat (Siri, the Action button, a control, Redde coming to the
+    /// front with "Listen whenever Redde opens"): in the default bot's chat when there is one
+    /// (Settings → General → Default Bot), carried on as the Talk button carries a chat on; else as
+    /// before. Voice mode already up, or in its bar, stays where it is.
+    func voiceFromOutside(handsFree: Bool) async {
+        var inBot = false
+        if !showVoice, !voiceSession.inBar, DefaultBot.profile(settings) != nil {
+            inBot = await DefaultBot.shared.openForVoice(in: conversation)
+        }
+        await launchVoice(handsFree: handsFree, fromOutside: !inBot)
+    }
+
+    /// Redde opening with a default bot: its chat in place of the last conversation, and voice mode
+    /// over it when Redde opens on that (tried once then, so the voice screen isn't kept waiting).
+    /// Not over what something else asked for as Redde opened (a notification's chat, a widget,
+    /// Siri, an agent's call), nor once the person has moved on.
+    private func openInDefaultBot() async {
+        if settings.openToVoiceScreen {
+            guard router.pendingVoice == nil, !showVoice else { return }
+            var inBot = false
+            if !router.askedSinceLaunch { inBot = await DefaultBot.shared.openForVoice(in: conversation) }
+            if !showVoice { openVoice(fromOutside: !inBot) }
+            return
+        }
+        _ = await DefaultBot.shared.openAtStart(in: conversation) {
+            var call = false
+            #if os(iOS)
+            call = AgentCalls.shared.current != nil
+            #endif
+            return router.askedSinceLaunch || showVoice || voiceSession.inBar || call
+        }
     }
 
     /// Settings → Voice → "New conversation in voice mode": coming into voice mode from outside
@@ -455,7 +490,7 @@ extension ContentView {
         // so it waits for the app lock like the listening does. A name the phone doesn't know
         // changes nothing.
         guard let asked = request.profile else {
-            Task { await launchVoice(handsFree: request.handsFree, fromOutside: true) }
+            Task { await voiceFromOutside(handsFree: request.handsFree) }
             return
         }
         Task {

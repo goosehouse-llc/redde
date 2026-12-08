@@ -17,6 +17,7 @@ extension Settings {
         static let wakePhrases = "wakePhrases"
         static let openToVoiceScreen = "openToVoiceScreen"   // before launchScreen; read once to carry it over
         static let launchScreen = "launchScreen"
+        static let defaultBots = "defaultBots"
         static let handsFreeByDefault = "handsFreeByDefault"
         static let newConversationForVoice = "newConversationForVoice"
         static let talkOver = "talkOver"

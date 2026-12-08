@@ -1148,9 +1148,45 @@ struct GeneralSettings: View {
         } footer: {
             Text("Where Redde starts: your last conversation, the conversation list, or voice mode. “Listen whenever Redde opens” starts the mic as well, so “Hey Siri, open Redde” goes straight to listening.")
         }
+        if BotDirectory.available(settings) {
+            Section {
+                DefaultBotPicker()
+                    .settingRow(.defaultBot)
+            } footer: {
+                Text("Redde opens in this bot's chat, and voice from Siri, the Action button, a control or the car goes to it. New Chat still starts a chat with the main agent.")
+            }
+        }
         ICloudSettings()
         LockSettings()
         ResetSettings(closeSettings: closeSettings)
+    }
+}
+
+/// Settings → General → Default Bot (`DefaultBot`): None (where Redde was left), the main agent's
+/// own Bot Chat, or one of the server's other bots. The roster as last read, read now when there is none; a pick no longer in it (gone from
+/// the server, or not read yet) stays shown by its profile until another is picked.
+struct DefaultBotPicker: View {
+    @State private var settings = Settings.shared
+    private var directory: BotDirectory { .shared }
+
+    var body: some View {
+        let bots = DefaultBot.choices(directory.bots(for: settings.connectionKey))
+        let picked = settings.defaultBotHere
+        Picker("Default bot", selection: Binding(get: { picked ?? "" }, set: { settings.defaultBotHere = $0 })) {
+            Text("None").tag("")
+            ForEach(bots, id: \.name) { bot in
+                Text(bot.label(mainName: settings.headerTitle)).tag(bot.name)
+            }
+            if let picked, !bots.contains(where: { $0.name == picked }) {
+                Text(picked).tag(picked)
+            }
+        }
+        .pickerStyle(.menu)
+        .task(id: settings.connectionKey) {
+            guard directory.bots(for: settings.connectionKey).isEmpty else { return }
+            if BotDirectory.apiOnly(settings) { await directory.refreshAPI(settings: settings) }
+            else { _ = try? await directory.refresh(settings: settings) }
+        }
     }
 }
 

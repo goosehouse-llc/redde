@@ -37,6 +37,7 @@ import WidgetKit
 ///   it is written, and `-echo.groupVoice [bot]` the voice screen on the room (with that bot's reply being read; with
 ///   `-echo.demoDraft`, the sample reply read as it is written; with `-echo.demoRound`, a question
 ///   and the three bots answering it in turn).
+/// - `-echo.defaultBot NAME`: Settings → General → Default Bot set to that bot's profile (`none` clears it).
 /// - `-echo.demoAgents [profile]`: the agents video (`DemoAgents`): with `-echo.demoProjects -echo.demoBots
 ///   -displayName Sol`, each sample bot's chat opens from the Team row, answers are canned, and a hand-off to
 ///   Quill is played under Sol's reply. `-echo.spareAgent NAME`: Redde's demo agent saved as a server beside it.
@@ -259,6 +260,8 @@ enum DevHooks {
         }
         // The Projects section only shows on the Dashboard connection.
         if demoProjects { settings.transport = .hermesServe }
+        // Settings → General → Default Bot set to that bot's profile ("none" for the main agent).
+        if let name = value("-echo.defaultBot") { settings.defaultBotHere = name == "none" ? nil : name }
         if demoBots {
             if !DemoDay.on, !DemoAgents.on { conversation.seedBotDemo() }   // (the day's and agents' videos open their own)
             BotDirectory.shared.set(ConversationsList.demoBots, key: settings.connectionKey)

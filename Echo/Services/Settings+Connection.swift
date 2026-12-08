@@ -8,6 +8,12 @@ extension Settings {
         set { callers[activeServerID.uuidString] = newValue.isEmpty ? nil : newValue }
     }
 
+    /// `defaultBots` for the server in use: the default bot's profile, nil for the main agent.
+    var defaultBotHere: String? {
+        get { defaultBots[activeServerID.uuidString] }
+        set { defaultBots[activeServerID.uuidString] = newValue?.nilIfEmpty }
+    }
+
     /// `wakePhrases` for the server in use.
     var wakePhrasesHere: [String: WakePhrase] {
         get { wakePhrases[activeServerID.uuidString] ?? [:] }

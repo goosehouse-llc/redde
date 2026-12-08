@@ -83,8 +83,22 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             noteScreen(of: scene, interfaceController)
             #endif
             note("connected")
+            startInDefaultBot()
             // The car just connected: have llama-swap load the model before the first question.
             if let conversation { ModelWarmer.warm(conversation) }
+        }
+    }
+
+    /// Settings → General → Default Bot: the car starts in its chat, as Redde opening does, so Ask
+    /// and Talk (in the chat the phone has open) talk to it. Not over a reply coming or voice mode
+    /// at work, and not once a card or a chat is pressed meanwhile; New Chat is still the main agent's.
+    func startInDefaultBot() {
+        guard let conversation, let session, !session.mightBeBusy, DefaultBot.profile(settings) != nil else { return }
+        let settings = settings
+        Task { [weak self] in
+            _ = await DefaultBot.shared.openAtStart(in: conversation, settings: settings) {
+                self?.controller == nil || session.mightBeBusy || self?.chatOpening == true
+            }
         }
     }
 

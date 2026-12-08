@@ -25,7 +25,7 @@ enum SettingsRow: String, CaseIterable, Identifiable {
     case allCalendars, newEvents, eventColors
     case places, currentLocation, leaveBy
     // General.
-    case whenOpens, listenOnOpen, icloud, syncAppearance, appLock, lockAfter, erase
+    case whenOpens, listenOnOpen, defaultBot, icloud, syncAppearance, appLock, lockAfter, erase
     // Appearance.
     case theme, colors, font, chatTextSize, botFaces, cards, todayTiles, cardAppearance, botColors, appIcon
     // Chat List.
@@ -151,6 +151,7 @@ enum SettingsRow: String, CaseIterable, Identifiable {
 
         case .whenOpens: Entry(page: .general, title: String(localized: "When Redde opens"))
         case .listenOnOpen: Entry(page: .general, title: String(localized: "Listen whenever Redde opens"))
+        case .defaultBot: Entry(page: .general, title: String(localized: "Default bot"))
         case .icloud: Entry(page: .general, title: String(localized: "Sync with iCloud"),
                             words: String(localized: "sync, other devices, iPad, Mac", comment: "Settings search: other words for Settings › General › Sync with iCloud, comma-separated"))
         case .syncAppearance: Entry(page: .general, title: String(localized: "Sync Appearance"))
@@ -289,6 +290,7 @@ enum SettingsRow: String, CaseIterable, Identifiable {
         case .syncAppearance: return CloudSync.shared.phase == .on
         case .lockAfter: return settings.requireBiometrics
         case .showBots: return BotDirectory.reachable(settings)
+        case .defaultBot: return BotDirectory.available(settings)
         case .projects: return settings.transport == .hermesServe
         case .voiceForReplies: return settings.replyVoice != .hermes && settings.replyVoice != .elevenLabs
         case .voiceSpeed: return settings.replyVoice != .hermes

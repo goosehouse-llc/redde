@@ -14,10 +14,16 @@ final class LaunchRouter {
         var issuedAt: Date
     }
 
+    /// Something asked for a chat or for voice mode since Redde started (Siri, a control, a widget,
+    /// a notification, a wake phrase): Redde doesn't open in the default bot's chat over it
+    /// (`DefaultBot.openAtLaunch`). Never cleared.
+    @ObservationIgnored private(set) var askedSinceLaunch = false
+
     /// Set by an intent; consumed once by the UI.
     private(set) var pendingVoice: VoiceRequest?
 
     func requestVoice(handsFree: Bool, profile: String? = nil) {
+        askedSinceLaunch = true
         pendingVoice = VoiceRequest(handsFree: handsFree, profile: profile, issuedAt: .now)
     }
 
@@ -38,6 +44,7 @@ final class LaunchRouter {
     private(set) var pendingWake: WakeRequest?
 
     func requestWake(profile: String?, asking: String?) {
+        askedSinceLaunch = true
         pendingWake = WakeRequest(profile: profile, asking: asking, issuedAt: .now)
     }
 
@@ -49,7 +56,10 @@ final class LaunchRouter {
     /// Quick capture asked for from a control: listen for a note. Set once, consumed once.
     private(set) var pendingCapture: Date?
 
-    func requestCapture() { pendingCapture = .now }
+    func requestCapture() {
+        askedSinceLaunch = true
+        pendingCapture = .now
+    }
 
     func consumeCaptureRequest() -> Bool {
         defer { pendingCapture = nil }
@@ -71,6 +81,7 @@ final class LaunchRouter {
     private(set) var pendingDraft: DraftRequest?
 
     func requestDraft(text: String, attachments: [Attachment], newConversation: Bool = false, quote: String? = nil) {
+        askedSinceLaunch = true
         pendingDraft = DraftRequest(text: text, attachments: attachments, newConversation: newConversation, quote: quote, issuedAt: .now)
     }
 
@@ -89,6 +100,7 @@ final class LaunchRouter {
     private(set) var pendingSideChat: SideChatRequest?
 
     func requestSideChat(quote: String, speaker: String?) {
+        askedSinceLaunch = true
         pendingSideChat = SideChatRequest(quote: quote, speaker: speaker, issuedAt: .now)
     }
 
@@ -140,6 +152,7 @@ final class LaunchRouter {
     private(set) var pendingSessionViaAPI: Bool?
 
     func requestSession(_ id: String, profile: String? = nil, title: String? = nil, viaAPI: Bool? = nil) {
+        askedSinceLaunch = true
         pendingSessionProfile = profile == "default" ? nil : profile
         pendingSessionTitle = title
         pendingSessionViaAPI = viaAPI
@@ -170,7 +183,10 @@ final class LaunchRouter {
     /// voice screen comes up over it once Redde is in front (and unlocked).
     private(set) var pendingCallScreen = false
 
-    func requestCallScreen() { pendingCallScreen = true }
+    func requestCallScreen() {
+        askedSinceLaunch = true
+        pendingCallScreen = true
+    }
 
     func consumeCallScreen() -> Bool {
         defer { pendingCallScreen = false }
@@ -180,7 +196,10 @@ final class LaunchRouter {
     /// A bot's schedule's notification was tapped: open that bot's chat.
     private(set) var pendingBot: String?
 
-    func requestBot(_ profile: String) { pendingBot = profile }
+    func requestBot(_ profile: String) {
+        askedSinceLaunch = true
+        pendingBot = profile
+    }
 
     func consumeBot() -> String? {
         defer { pendingBot = nil }
@@ -191,6 +210,7 @@ final class LaunchRouter {
     private(set) var pendingGoalChat: GoalChatRequest?
 
     func requestGoalChat(profile: String, message: String) {
+        askedSinceLaunch = true
         pendingGoalChat = GoalChatRequest(profile: profile, message: message, issuedAt: .now)
     }
 
@@ -202,7 +222,10 @@ final class LaunchRouter {
     /// A group chat's notification was tapped: open that room.
     private(set) var pendingRoom: String?
 
-    func requestRoom(_ id: String) { pendingRoom = id }
+    func requestRoom(_ id: String) {
+        askedSinceLaunch = true
+        pendingRoom = id
+    }
 
     func consumeRoom() -> String? {
         defer { pendingRoom = nil }

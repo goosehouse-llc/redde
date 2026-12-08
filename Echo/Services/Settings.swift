@@ -175,6 +175,13 @@ final class Settings: ServeEndpoint {
     var launchScreen: LaunchScreen {
         didSet { store(launchScreen.rawValue, forKey: Keys.launchScreen) }
     }
+    /// Settings → General → Default Bot (asked 2026-12-06), per server (its id): the bot (its
+    /// profile) whose chat Redde opens in, and that voice from outside the app talks to
+    /// (`DefaultBot`). None for a server: Redde opens where it was left, as before. Each device keeps its own,
+    /// as it keeps where Redde opens.
+    var defaultBots: [String: String] {
+        didSet { store(defaultBots, forKey: Keys.defaultBots) }
+    }
     var replyVoice: ReplyVoice {
         didSet { store(replyVoice.rawValue, forKey: Keys.replyVoice) }
     }
@@ -647,6 +654,7 @@ final class Settings: ServeEndpoint {
         wakeListening = defaults.bool(forKey: Keys.wakeListening)
         launchScreen = defaults.string(forKey: Keys.launchScreen).flatMap(LaunchScreen.init(rawValue:))
             ?? (defaults.bool(forKey: Keys.openToVoiceScreen) ? .voice : .conversation)
+        defaultBots = defaults.dictionary(forKey: Keys.defaultBots) as? [String: String] ?? [:]
         handsFreeByDefault = defaults.bool(forKey: Keys.handsFreeByDefault)
         newConversationForVoice = defaults.bool(forKey: Keys.newConversationForVoice)
         talkOver = defaults.string(forKey: Keys.talkOver).flatMap(TalkOver.init(rawValue:)) ?? .headphones

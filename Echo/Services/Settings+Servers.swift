@@ -160,6 +160,7 @@ extension Settings {
         listenOnOpen = false
         wakeListening = false
         launchScreen = .conversation
+        defaultBots = [:]
         handsFreeByDefault = false
         newConversationForVoice = false
         talkOver = .headphones

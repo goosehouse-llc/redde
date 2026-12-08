@@ -154135,6 +154135,113 @@
         }
       }
     },
+    "Default bot" : {
+      "comment" : "Settings › General: the bot whose chat Redde opens in, and that voice from outside the app talks to",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardbot"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Bot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot par défaut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトのボット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 봇"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardbot"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaardbot"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domyślny bot"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bot padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бот по умолчанию"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förvald bot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan bot"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бот за замовчуванням"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认机器人"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設機器人"
+          }
+        }
+      }
+    },
     "default model" : {
       "comment" : "Under the chat's title: the server's own model",
       "localizations" : {
@@ -381231,6 +381338,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redde 需要你核准"
+          }
+        }
+      }
+    },
+    "Redde opens in this bot's chat, and voice from Siri, the Action button, a control or the car goes to it. New Chat still starts a chat with the main agent." : {
+      "comment" : "Settings › General › Default bot: footer",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde åbner i denne bots chat, og stemme fra Siri, Handlingsknappen, et betjeningselement eller bilen går til den. Ny chat starter stadig en chat med hovedagenten."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde öffnet sich im Chat dieses Bots, und Sprache über Siri, die Aktionstaste, ein Steuerelement oder das Auto geht an ihn. „Neuer Chat“ startet weiterhin einen Chat mit dem Hauptagenten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde se abre en el chat de este bot, y la voz desde Siri, el botón de acción, un control o el coche va a él. Nuevo chat sigue iniciando un chat con el agente principal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde s’ouvre dans la discussion de ce bot, et la voix depuis Siri, le bouton Action, une commande ou la voiture va vers lui. Nouvelle discussion démarre toujours une discussion avec l’agent principal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde si apre nella chat di questo bot, e la voce da Siri, dal tasto Azione, da un controllo o dall'auto va a lui. Nuova chat avvia comunque una chat con l'agente principale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddeはこのボットのチャットで開き、Siri、アクションボタン、コントロール、車からの音声もこのボットに届きます。「新規チャット」では引き続きメインエージェントとのチャットが始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde가 이 봇의 채팅에서 열리고, Siri, 동작 버튼, 제어 항목 또는 차량에서 시작한 음성도 이 봇에게 갑니다. 새로운 채팅은 여전히 주 에이전트와의 채팅을 시작합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde åpner i denne botens chat, og stemme fra Siri, Handlingsknappen, en kontroll eller bilen går til den. Ny chat starter fortsatt en chat med hovedagenten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde opent in de chat van deze bot, en spraak via Siri, de Actieknop, een regelaar of de auto gaat naar deze bot. Nieuwe chat start nog steeds een chat met de hoofdagent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde otwiera się w czacie tego bota, a głos z Siri, przycisku czynności, sterownika lub samochodu trafia do niego. Nowy czat nadal rozpoczyna czat z głównym agentem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Redde abre no chat deste bot, e a voz pela Siri, pelo botão de Ação, por um controle ou pelo carro vai para ele. Nova Conversa continua iniciando um chat com o agente principal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde открывается в чате этого бота, и голос из Siri, кнопки действия, элемента управления или автомобиля идёт к нему. «Новый чат» по-прежнему начинает чат с главным агентом."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde öppnas i den här botens chatt, och röst från Siri, Åtgärdsknappen, ett reglage eller bilen går till den. Ny chatt startar fortfarande en chatt med huvudagenten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde bu botun sohbetinde açılır ve Siri, Eylem düğmesi, bir denetim ya da araçtan gelen ses ona gider. Yeni Sohbet yine ana ajanla bir sohbet başlatır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde відкривається в чаті цього бота, а голос із Siri, кнопки дії, елемента керування чи автомобіля йде до нього. «Новий чат» і далі починає чат із головним агентом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde会在此机器人的聊天中打开，来自Siri、操作按钮、控制或车辆的语音也会发给它。“新聊天”仍会与主智能体开始聊天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redde 會在此機器人的聊天中開啟，來自 Siri、動作按鈕、控制項目或車輛的語音也會傳給它。「新聊天」仍會與主要代理開始聊天。"
           }
         }
       }
