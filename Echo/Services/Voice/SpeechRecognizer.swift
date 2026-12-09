@@ -108,14 +108,33 @@ final class SpeechRecognizer {
     /// `chosen` is read once by the caller, so a language picked meanwhile can't mix into this one.
     static func prepareAssets(for chosen: Locale = Settings.shared.speechLocale,
                               with kind: Transcriber.Kind = .onThisDevice) async throws {
-        let kind = await kind.serving(chosen)
+        _ = try await preparedTranscriber(for: chosen, with: kind)
+    }
+
+    @MainActor private static var failedSpeechLocales: Set<String> = []
+    @MainActor private static var failedDictationLocales: Set<String> = []
+
+    /// Resolve the chosen locale to the on-device model that can actually take audio.
+    static func preparedTranscriber(for chosen: Locale, with requested: Transcriber.Kind = .onThisDevice) async throws -> Transcriber {
+        let kind = await requested.serving(chosen)
+        do {
+            return try await prepare(chosen, with: kind)
+        } catch let failure as Failure where kind == .speech {
+            guard case .modelNotInstalled = failure,
+                  await Transcriber.Kind.dictation.supportedLocale(equivalentTo: chosen) != nil else { throw failure }
+            try Task.checkCancellation()
+            return try await prepare(chosen, with: .dictation)
+        }
+    }
+
+    private static func prepare(_ chosen: Locale, with kind: Transcriber.Kind) async throws -> Transcriber {
         let locale = try await Self.locale(for: chosen, kind)
         let probe = try await Self.makeTranscriber(for: chosen, with: kind)
         // Ready is a model that gives an audio format. Neither of iOS's own answers says so: the
         // installed list named Swedish and Norwegian on an iPhone whose model wasn't there (issue
         // 83, so the download was never asked for), and the module's status reads "supported"
         // even for a language that listens. Without a format, the download is always asked for.
-        guard await !isReady(probe) else { return }
+        guard await !isReady(probe) else { try Task.checkCancellation(); return probe }
         do {
             // The module must stay attached to an analyzer while AssetInventory is asked about it;
             // referencing `analyzer` after the awaits keeps it alive through them.
@@ -138,11 +157,29 @@ final class SpeechRecognizer {
             Self.log.error("speech assets for \(locale.identifier) installed, but no audio format")
             throw Failure.modelNotInstalled(language: languageName(locale))
         }
+        try Task.checkCancellation()
+        return probe
     }
 
     /// The model listens: it can say what audio it takes.
     private static func isReady(_ transcriber: Transcriber) async -> Bool {
         await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module]) != nil
+    }
+
+    /// Only the Speech framework's missing-model code permits a start-time fallback.
+    static func isMissingModel(_ error: any Error) -> Bool {
+        let ns = error as NSError
+        return ns.domain == SFSpeechErrorDomain && ns.code == SFSpeechError.Code.noModel.rawValue
+    }
+
+    @MainActor static func modelStartFailed(for locale: Locale, with kind: Transcriber.Kind) {
+        if kind == .speech { failedSpeechLocales.insert(locale.identifier(.bcp47)) }
+        else { failedDictationLocales.insert(locale.identifier(.bcp47)) }
+    }
+
+    @MainActor static func modelStartSucceeded(for locale: Locale, with kind: Transcriber.Kind) {
+        if kind == .speech { failedSpeechLocales.remove(locale.identifier(.bcp47)) }
+        else { failedDictationLocales.remove(locale.identifier(.bcp47)) }
     }
 
     /// "Swedish", in the device's own language.
@@ -151,14 +188,28 @@ final class SpeechRecognizer {
             ?? locale.identifier
     }
 
-    /// The languages whose model is on this device and listens, for the "Downloaded" mark in
-    /// Settings: of those iOS lists as installed, the ones that give an audio format (issue 83).
+    /// Only show Downloaded when at least one on-device module can take audio for this locale.
+    /// iOS may list an unstartable model as installed, or omit a usable dictation locale there.
     static var readyLocales: [Locale] {
         get async {
             var ready: [Locale] = []
-            for locale in await installedLocales {
+            var candidates = await supportedLocales
+            let listed = Set(candidates.map { $0.identifier(.bcp47) })
+            candidates += await installedLocales.filter { !listed.contains($0.identifier(.bcp47)) }
+            for locale in candidates {
                 let kind = await Transcriber.Kind.onThisDevice.serving(locale)
-                if await isReady(Transcriber(kind, locale: locale)) { ready.append(locale) }
+                let id = locale.identifier(.bcp47)
+                let speechFailed = failedSpeechLocales.contains(id)
+                let dictationFailed = failedDictationLocales.contains(id)
+                if !(kind == .speech ? speechFailed : dictationFailed),
+                   let supported = await kind.supportedLocale(equivalentTo: locale),
+                   await isReady(Transcriber(kind, locale: supported)) {
+                    ready.append(locale)
+                } else if kind == .speech, !dictationFailed,
+                          let dictation = await Transcriber.Kind.dictation.supportedLocale(equivalentTo: locale),
+                          await isReady(Transcriber(.dictation, locale: dictation)) {
+                    ready.append(locale)
+                }
             }
             return ready
         }
@@ -299,7 +350,7 @@ final class SpeechRecognizer {
         // it to unwind, or this one installs a second tap (an ObjC exception) or gets torn down
         // by the old one's cleanup.
         if let pending = setupTask { _ = try? await pending.value }
-        let task = Task { [self] in try await begin(held: held, onEnd: onEnd) }
+        let task = Task { [self] in try await begin(held: held, onEnd: onEnd, for: Settings.shared.speechLocale) }
         setupTask = task
         defer { if setupTask == task { setupTask = nil } }
         try await task.value
@@ -369,8 +420,10 @@ final class SpeechRecognizer {
         onVoice?()
     }
 
-    private func begin(held: Bool, onEnd: @escaping (String) -> Void) async throws {
+    private func begin(held: Bool, onEnd: @escaping (String) -> Void,
+                       using requested: Transcriber.Kind? = nil, for chosen: Locale) async throws {
         guard state == .idle else { throw Failure.busy }
+        let requested = requested ?? kind
         state = .preparing
         generation += 1
         let gen = generation
@@ -388,18 +441,11 @@ final class SpeechRecognizer {
         }
 
         let transcriber: Transcriber
-        do { transcriber = try await Self.makeTranscriber(with: kind) } catch { abandon(); throw error }
+        do { transcriber = try await Self.preparedTranscriber(for: chosen, with: requested) }
+        catch { abandon(); throw error }
         try stillPreparing()
-        var format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
-        if format == nil {
-            // Its model isn't there (a language picked on another device, or removed by iOS since):
-            // fetched now, once, rather than an error that sends the person to Settings to do it.
-            do { try await Self.prepareAssets(with: kind) } catch { abandon(); throw error }
-            try stillPreparing()
-            format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
-        }
-        guard let analyzerFormat = format else {
-            abandon(); throw Failure.assetsUnavailable
+        guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module]) else {
+            abandon(); throw Failure.modelNotInstalled(language: Self.languageName(chosen))
         }
         try stillPreparing()
         let analyzer = SpeechAnalyzer(modules: [transcriber.module])
@@ -441,11 +487,15 @@ final class SpeechRecognizer {
         input.removeTap(onBus: 0)
         guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else {
             Self.log.error("no microphone on the route; not listening")
+            continuation.finish()
+            inputContinuation = nil; self.analyzer = nil; self.transcriber = nil
             abandon(); throw Failure.noMicrophone
         }
         guard let converter = AVAudioConverter(from: micFormat, to: analyzerFormat),
               let tap = TapProcessor(converter: converter, targetFormat: analyzerFormat, continuation: continuation,
                                      heldSeconds: heldAudio, onVoice: TapProcessor.report(to: self)) else {
+            continuation.finish()
+            inputContinuation = nil; self.analyzer = nil; self.transcriber = nil
             abandon(); throw Failure.audioFormat
         }
         self.tap = tap
@@ -472,6 +522,33 @@ final class SpeechRecognizer {
 
         do {
             try await analyzer.start(inputSequence: inputSequence)
+        } catch {
+            input.removeTap(onBus: 0)
+            continuation.finish()
+            let reading = resultsTask
+            reading?.cancel(); resultsTask = nil
+            await analyzer.cancelAndFinishNow()
+            await reading?.value
+            inputContinuation = nil
+            self.tap = nil; self.analyzer = nil; self.transcriber = nil
+            let missingModel = Self.isMissingModel(error) && gen == generation && state == .preparing
+            if missingModel {
+                if case .speech = transcriber { Self.modelStartFailed(for: chosen, with: .speech) }
+                else { Self.modelStartFailed(for: chosen, with: .dictation) }
+            }
+            let retrySpeech: Bool
+            if case .speech = transcriber { retrySpeech = missingModel && requested == .speech }
+            else { retrySpeech = false }
+            if retrySpeech,
+               await Transcriber.Kind.dictation.supportedLocale(equivalentTo: chosen) != nil {
+                try stillPreparing()
+                state = .idle
+                return try await begin(held: held, onEnd: onEnd, using: .dictation, for: chosen)
+            }
+            abandon()
+            throw error
+        }
+        do {
             try stillPreparing()
             engine.prepare()
             try engine.start()
@@ -479,13 +556,19 @@ final class SpeechRecognizer {
             // The tap is on the bus and the results task is running: undo it all, or every later
             // start() is `.busy` until relaunch and the next installTap raises.
             input.removeTap(onBus: 0)
+            engine.stop()
             continuation.finish()
-            resultsTask?.cancel(); resultsTask = nil
+            let reading = resultsTask
+            reading?.cancel(); resultsTask = nil
+            await analyzer.cancelAndFinishNow()
+            await reading?.value
             inputContinuation = nil
             self.tap = nil; self.analyzer = nil; self.transcriber = nil
             abandon()
             throw error
         }
+        if case .speech = transcriber { Self.modelStartSucceeded(for: chosen, with: .speech) }
+        else { Self.modelStartSucceeded(for: chosen, with: .dictation) }
         self.onEnd = onEnd
         log.info("\(held ? "holding" : "listening") (mic \(micFormat.sampleRate)Hz → analyzer \(analyzerFormat.sampleRate)Hz \(analyzerFormat.commonFormat == .pcmFormatInt16 ? "int16" : "float"))")
         if held {
