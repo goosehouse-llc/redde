@@ -146,7 +146,7 @@ async def waiting(dash, text):
     came = await asked(dash, runtime, 30)
     await asyncio.sleep(0.5)
     during = await status(dash, stored)
-    await dash.call("session.interrupt", {"session_id": runtime})
+    await dash.interrupt(runtime, stored)
     while not dash.requests.empty():
         dash.requests.get_nowait()
     return came, during

@@ -80,6 +80,10 @@ def live_provider(model, saved, pairs):
 class Dashboard:
     def __init__(self, ws):
         self.ws, self.events, self.pending = ws, asyncio.Queue(), {}
+        # gateway.ready's `session_authority` (HermesServeClient.sessionAuthority): on Hermes 1.0,
+        # `hermes serve` relays its socket to the gateway's canonical session owner by default
+        # (dashboard.sessions: gateway), which refuses config.set model (use_session_mutation_model).
+        self.authority = False
         self.reader = asyncio.create_task(self._read())
 
     @classmethod
@@ -109,6 +113,8 @@ class Dashboard:
             async for raw in self.ws:
                 msg = json.loads(raw)
                 if msg.get("method") == "event":
+                    if (msg["params"] or {}).get("type") == "gateway.ready":
+                        self.authority = ((msg["params"].get("payload") or {}).get("session_authority") is True)
                     await self.events.put(msg["params"])
                 elif msg.get("id") in self.pending:
                     self.pending.pop(msg["id"]).set_result(msg)
@@ -123,6 +129,15 @@ class Dashboard:
         if "error" in msg:
             raise RuntimeError(f"{method}: {msg['error'].get('message')}")
         return msg.get("result") or {}
+
+    async def interrupt(self, runtime, stored=None):
+        """HermesServeClient.interrupt: on the canonical owner (Hermes 1.0's Dashboard relays there by
+        default) a stop names the run it stops (`execution_generation`, read from a resume)."""
+        if not self.authority:
+            return await self.call("session.interrupt", {"session_id": runtime})
+        snap = await self.call("session.resume", {"session_id": stored or runtime, "omit_messages": True})
+        return await self.call("session.interrupt", {"session_id": runtime,
+                                                     "execution_generation": snap.get("execution_generation") or 0})
 
     async def turn(self, sid):
         """One prompt, read the way HermesServeTransport does: ends on message.complete or error."""
@@ -160,9 +175,20 @@ async def check_dashboard():
             sid = (await dash.call("session.create", {**create, "model": model, "provider": provider}))["session_id"]
             got = await dash.turn(sid)
             report(got == want, f"new conversation: {label}", got)
-            sid = (await dash.call("session.create", create))["session_id"]
+            created = await dash.call("session.create", create)
+            sid = created["session_id"]
+            stored = created.get("stored_session_id") or sid
             await dash.turn(sid)
-            await dash.call("config.set", {"session_id": sid, "key": "model", "value": f"{model} --provider {provider}"})
+            if dash.authority:
+                # HermesServeClient.setSessionModel on the canonical owner: mutate(stored:"model").
+                snap = await dash.call("session.resume", {"session_id": stored, "omit_messages": True})
+                await dash.call("session.mutate", {
+                    "session_id": stored, "request_id": f"lab-{time.time()}", "operation": "model",
+                    "expected_revision": snap.get("revision") or 0,
+                    "expected_generation": snap.get("execution_generation") or 0,
+                    "payload": {"model": model, "provider": provider}})
+            else:
+                await dash.call("config.set", {"session_id": sid, "key": "model", "value": f"{model} --provider {provider}"})
             got = await dash.turn(sid)
             report(got == want, f"live switch:      {label}", got)
         except Exception as error:

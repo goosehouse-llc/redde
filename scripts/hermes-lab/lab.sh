@@ -1053,7 +1053,7 @@ surface() {
   for tag in $tags; do
     dir="$LAB_HOME/hermes-$tag"
     echo "===== Hermes $tag / approval (surface)"
-    if [[ "$tag" == v0.2[3-9]* ]]; then export LAB_WEBAPP=1; else unset LAB_WEBAPP 2>/dev/null || true; fi
+    if [[ "$tag" == v0.2[3-9]* || "$tag" == v[1-9]* ]]; then export LAB_WEBAPP=1; else unset LAB_WEBAPP 2>/dev/null || true; fi
     if ! up "$tag" approval; then failed+=("$tag (lab)"); continue; fi
     "$dir/.venv/bin/python" "$HERE/surface_check.py" || failed+=("$tag")
   done
@@ -1079,7 +1079,7 @@ fixtures() {
       skipped+=("$tag (not installed here, or no websockets)"); continue
     fi
     echo "===== Hermes $tag / approval (fixtures)"
-    if [[ "$tag" == v0.2[3-9]* ]]; then export LAB_WEBAPP=1; else unset LAB_WEBAPP 2>/dev/null || true; fi
+    if [[ "$tag" == v0.2[3-9]* || "$tag" == v[1-9]* ]]; then export LAB_WEBAPP=1; else unset LAB_WEBAPP 2>/dev/null || true; fi
     # A gateway before it can still hold the API's port a while (a busy Mac): once more after it.
     if ! up "$tag" approval && ! { down; sleep 5; up "$tag" approval; }; then failed+=("$tag (lab)"); continue; fi
     "$dir/.venv/bin/python" "$HERE/record_fixtures.py" "$REPO/EchoTests/Fixtures/Hermes/$tag" || failed+=("$tag")

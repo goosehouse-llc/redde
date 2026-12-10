@@ -131,6 +131,48 @@ struct HermesLabCanonicalTests {
         try? await client.deleteSession(stored: stored)
     }
 
+    /// GitHub issue 94: the host lets go of the chat while the socket stays up (here the chat's
+    /// subscription is detached by hand, as the reporter's Hermes 1.0 did by itself). The next
+    /// message was refused "permission_denied" for good, since the app thought the chat still
+    /// open and never resumed it. Now it resumes and sends again, and the message is answered once.
+    @Test func aChatTheHostLetGoOfStillTakesTheNextMessage() async throws {
+        guard let client = await HermesLabApprovalTests.client(at: Self.webapp), client.sessionAuthority else { return }
+        defer { client.disconnect() }
+
+        let chat = conversation(client)
+        _ = chat.send("Hello, lab.")
+        try await settle(chat, replies: 1)
+        let stored = try #require(chat.serverSessionID)
+        let runtime = try #require(client.runtimeIDs[stored])
+        let attached = try await client.call("session.resume", params: .object(["session_id": .string(stored), "omit_messages": .bool(true)]))
+        let subscription = attached["subscription_id"]?.string ?? ""
+        let detached = try await client.call("session.detach", params: .object([
+            "session_id": .string(runtime), "subscription_id": .string(subscription)]))
+        Self.report(detached["detached"]?.bool == true && client.runtimeIDs[stored] != nil,
+                    "Webapp: the chat's subscription is let go of while the app still has it open", "detach: \(detached)")
+        // Hermes tags this refusal ("resume required") from 1.0. Before, it is a bare
+        // permission_denied, like a refusal no resume would help, and the app leaves it as it was.
+        let release = await client.hermesRelease() ?? ""
+        guard !release.hasPrefix("0.") else {
+            print("  info  Hermes \(release) doesn't tag the refusal, so the app doesn't resume and retry there")
+            try? await client.deleteSession(stored: stored)
+            return
+        }
+
+        _ = chat.send("After the host let go.")
+        try await settle(chat, replies: 2)
+        let answered = chat.messages.filter { $0.role == .assistant && $0.text.contains("[A:alpha]") }.count
+        let sentOnce = chat.messages.filter { $0.role == .user }.count == 2
+        Self.report(answered == 2 && sentOnce && chat.lastError == nil,
+                    "Webapp: the next message is answered once, after the chat is resumed (issue 94)",
+                    "transcript: \(transcript(chat)), error: \(String(describing: chat.lastError))")
+        let again = conversation(client)
+        try await again.open(serverSession: stored)
+        Self.report(again.messages.filter { $0.role == .user }.count == 2,
+                    "Webapp: the host kept that message once", "transcript: \(transcript(again))")
+        try? await client.deleteSession(stored: stored)
+    }
+
     @Test func aTurnIsStoppedAndOneIsSteered() async throws {
         guard let client = await HermesLabApprovalTests.client(at: Self.webapp), client.sessionAuthority else { return }
         defer { client.disconnect() }

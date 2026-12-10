@@ -40,12 +40,17 @@ def hits():
     return [r for r in rows if r["stream"]] or rows
 
 
-async def turn(dash, runtime, text):
-    """One prompt; the reply's text, or what went wrong."""
+async def turn(dash, runtime, text, profile=None):
+    """One prompt; the reply's text, or what went wrong. On the canonical session owner (Hermes 1.0's
+    Dashboard) a bot's chat is its profile's: a submit that names none is refused "resume required"
+    (HermesServeClient.withProfile, issue 94)."""
     while not dash.events.empty():
         dash.events.get_nowait()
     check.clear_hits()
-    await dash.call("prompt.submit", {"session_id": runtime, "text": text})
+    params = {"session_id": runtime, "text": text}
+    if profile and dash.authority:
+        params["profile"] = profile
+    await dash.call("prompt.submit", params)
     deadline = time.time() + 90
     while time.time() < deadline:
         try:
@@ -80,7 +85,7 @@ async def comes_back(dash):
         made = await dash.call("session.create", {"profile": BOT, "title": "Bot Chat", "hidden": True, "follow_profile_config": True,
                                                   "source": "desktop", "close_on_disconnect": False})
         await dash.call("session.title", {"session_id": made.get("session_id"), "title": "Bot Chat"})
-        await turn(dash, made.get("session_id"), "hello again")
+        await turn(dash, made.get("session_id"), "hello again", BOT)
         stored = made.get("stored_session_id") or made.get("session_id")
         with sqlite3.connect(db) as conn:
             conn.execute("UPDATE sessions SET end_reason = 'superseded_by_resume', ended_at = ? WHERE id = ?", (time.time(), stored))
@@ -252,7 +257,7 @@ async def main():
     report(found is not None and found.get("id") == stored, "the eager title makes the Bot Chat findable before a turn",
            f"found {json.dumps(found)[:200]}, stored {stored}")
 
-    reply = await turn(dash, runtime, "hello scout")
+    reply = await turn(dash, runtime, "hello scout", BOT)
     report(reply.startswith("["), "a turn in the bot's chat is answered", reply)
     first = hits()[:1]
     report(bool(first) and not first[0].get("message_agent"), "no message_agent while no profile is a bot", json.dumps(first))

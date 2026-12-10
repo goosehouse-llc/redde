@@ -442,14 +442,24 @@ final class HermesServeClient {
     nonisolated struct RPCError: LocalizedError, Sendable {
         var code: Int
         var message: String
+        /// The error's `data`: what the host adds about why (`reason`, `field`, `detail`).
+        var data: JSONValue?
         var errorDescription: String? { "\(message) (\(code))" }
 
-        init(code: Int, message: String) { self.code = code; self.message = message }
+        init(code: Int, message: String, data: JSONValue? = nil) { self.code = code; self.message = message; self.data = data }
 
         /// From a reply's `error` object, as the socket hands it over.
         init(_ error: JSONValue) {
-            self.init(code: error["code"]?.int ?? 0, message: error["message"]?.string ?? "rpc error")
+            let data = error["data"]
+            self.init(code: error["code"]?.int ?? 0, message: error["message"]?.string ?? "rpc error",
+                      data: data?.isNull == false ? data : nil)
         }
+
+        /// The session isn't attached to this connection any more, though the socket stayed up:
+        /// Hermes 1.0 refuses its verbs (`prompt.submit`, `file.attach`, `approval.respond`…) with
+        /// `permission_denied`, tagged so a client knows to resume and send again (GitHub issue 94).
+        /// Older hosts say a bare `permission_denied`, which stays an error.
+        var wantsResume: Bool { message == "permission_denied" && data?["field"]?.string == "subscription" }
     }
 
     /// Whether `gateway.ready` says the host's sessions are the canonical owner's (`sessionAuthority`).
@@ -474,10 +484,21 @@ final class HermesServeClient {
     /// The profile Redde is on (nil: the main one), for a REST body that names it itself.
     var selectedProfile: String? { settings.profileName }
 
+    /// Calls about one live session that the canonical session owner (`sessionAuthority`) routes
+    /// by their `profile`: one that names none goes to the Dashboard's own profile, where a chat
+    /// resumed on another profile has no subscription, and is refused "resume required" (issue
+    /// 94). So there they name the session's profile too. Every one of them takes the key on
+    /// Hermes 0.23 and 1.0 (`SessionParams`, or the owner's `_PROFILE_IMPLICIT` verbs).
+    private static let canonicalSessionMethods: Set<String> = [
+        "prompt.submit", "session.interrupt", "session.steer", "session.events.since", "session.mutate",
+        "session.detach", "approval.respond", "clarify.respond", "file.attach", "image.attach_bytes", "pdf.attach",
+    ]
+
     /// Adds the selected profile to a profile-scoped call; the default profile sends nothing. A
     /// call about a bot's chat names the bot's profile instead (`sessionProfiles`).
     func withProfile(_ params: JSONValue, for method: String) -> JSONValue {
-        guard Self.profileScopedMethods.contains(method), case .object(var fields) = params, fields["profile"] == nil,
+        guard Self.profileScopedMethods.contains(method) || (sessionAuthority && Self.canonicalSessionMethods.contains(method)),
+              case .object(var fields) = params, fields["profile"] == nil,
               let profile = sessionProfile(in: fields) ?? settings.profileName else { return params }
         fields["profile"] = .string(profile)
         return .object(fields)
@@ -512,10 +533,44 @@ final class HermesServeClient {
 
     @discardableResult
     func call(_ method: String, params: JSONValue, timeout: TimeInterval = 60) async throws -> JSONValue {
-        do { return try await callNow(method, params: params, timeout: timeout) } catch {
+        do {
+            do { return try await callNow(method, params: params, timeout: timeout) } catch let refused as RPCError where refused.wantsResume {
+                return try await reattachAndRetry(method, params: params, timeout: timeout, refused: refused)
+            }
+        } catch {
             FailureLog.shared.record(via: "dashboard", what: method, error: error)   // for a bug report (Diagnostics.swift)
             throw error
         }
+    }
+
+    /// GitHub issue 94: the host let go of a session this connection had open while the socket
+    /// stayed up, and refused a request about it ("resume required"). `runtimeIDs` still said it
+    /// was open, so every later turn skipped the resume and was refused too. The session is
+    /// resumed, the cache set from it, and the same request sent once more, under the id the
+    /// resume gave. A message can't go twice: its `submission_id` names it, and one the host had
+    /// taken after all answers `admission_conflict`.
+    private func reattachAndRetry(_ method: String, params: JSONValue, timeout: TimeInterval, refused: RPCError) async throws -> JSONValue {
+        guard method != "session.resume", let fields = params.object, let sent = fields["session_id"]?.string else { throw refused }
+        let stored = runtimeIDs.first { $0.value == sent }?.key ?? sent
+        log.notice("\(method, privacy: .public) refused: the session isn't attached here any more; resuming it and sending again")
+        runtimeIDs[stored] = nil
+        pinnedEfforts[sent] = nil   // a fresh attach re-reads the session's settings: the next turn pins its level again
+        let (result, resumed) = try await Self.retryAfterReattach(method, fields: fields, stored: stored) { method, fields in
+            try await self.callNow(method, params: .object(fields), timeout: method == "session.resume" ? 60 : timeout)
+        }
+        runtimeIDs[stored] = resumed["session_id"]?.string ?? stored
+        if let info = resumed["info"] { ChatControlStore.shared.note(info, for: stored) }
+        return result
+    }
+
+    /// The resume and the second try (`reattachAndRetry`), on their own for the tests. Returns the
+    /// request's answer and the resume's.
+    nonisolated static func retryAfterReattach(_ method: String, fields: [String: JSONValue], stored: String,
+                                               send: (String, [String: JSONValue]) async throws -> JSONValue) async throws -> (result: JSONValue, resumed: JSONValue) {
+        let resumed = try await send("session.resume", ["session_id": .string(stored), "omit_messages": .bool(true)])
+        var fields = fields
+        fields["session_id"] = .string(resumed["session_id"]?.string ?? stored)
+        return (try await send(method, fields), resumed)
     }
 
     private func callNow(_ method: String, params: JSONValue, timeout: TimeInterval) async throws -> JSONValue {

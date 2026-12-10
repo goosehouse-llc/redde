@@ -108,6 +108,8 @@ nonisolated struct HermesServeTransport: HermesTransport {
                     // The canonical session owner names the message once and for all (issue 81).
                     params = CanonicalRequests.submit(params, key: request.turnKey, canonical: client.sessionAuthority)
                     let submit = try await client.call("prompt.submit", params: .object(params))
+                    // Resumed and sent again (issue 94): the reply comes under the id the resume gave.
+                    if let resumed = client.runtimeIDs[stored] { turn.runtime = resumed }
                     if CanonicalRequests.waitsBehindATurn(submit, canonical: client.sessionAuthority) { continuation.yield(.status(String(localized: "queued behind a running turn…", comment: "Status under a reply"))) }
 
                     for await outcome in finished.stream {
@@ -545,6 +547,14 @@ nonisolated struct HermesServeTransport: HermesTransport {
             #endif
         }
         let parts = body.split(separator: " ", maxSplits: 1).map(String.init)
+        // Hermes's canonical session owner (the Dashboard's by default from 1.0) runs no /compress
+        // as a command (`unsupported_command`): it condenses a chat as an edit of the session,
+        // with what was typed after it as the focus, as Hermes's own clients send it.
+        if client.sessionAuthority, parts.first?.lowercased() == "compress" {
+            let stored = client.runtimeIDs.first { $0.value == runtime }?.key ?? runtime
+            let result = try await client.mutate(stored: stored, "compress", parts.count > 1 ? ["focus": .string(parts[1])] : [:])
+            return .shown([.textDelta(compressed(result))])
+        }
         let result: JSONValue
         do {
             result = try await client.call("slash.exec", params: .object(["session_id": .string(runtime), "command": .string(body)]))
@@ -553,6 +563,14 @@ nonisolated struct HermesServeTransport: HermesTransport {
                 "session_id": .string(runtime), "name": .string(parts.first ?? body), "arg": .string(parts.count > 1 ? parts[1] : "")]))
         }
         return outcome(of: result)
+    }
+
+    /// What a `session.mutate compress` came to, in Hermes's words ("Compressed: 12 → 4 messages",
+    /// and its note), as its own clients print it.
+    nonisolated static func compressed(_ result: JSONValue) -> String {
+        let summary = result["summary"] ?? result
+        let said = [summary["headline"]?.string, summary["note"]?.string].compactMap { $0?.nilIfEmpty }.joined(separator: "\n")
+        return said.isEmpty ? String(localized: "(done)", comment: "Shown when a slash command finished and said nothing") : said
     }
 
     /// A `slash.exec` or `command.dispatch` answer (GitHub #64). Hermes's own client sends a

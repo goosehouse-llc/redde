@@ -96,6 +96,29 @@ struct ProfileTests {
         #expect(plain.withProfile(params, for: "session.create")["profile"] == nil)
     }
 
+    /// Hermes's canonical session owner routes a session's calls by `profile`; one that names
+    /// none goes to the Dashboard's own profile, where a bot's chat has no subscription and every
+    /// message is refused "resume required" (issue 94, found on Hermes 1.0 in the lab).
+    @Test func theCanonicalOwnerIsToldWhoseSessionAMessageIsFor() {
+        let client = HermesServeClient(settings: settings(), password: { "pw" }, protocolClasses: [ServeStub.self])
+        client.noteProfile("scout", forStored: "bot-chat")
+        let submit = JSONValue.object(["session_id": .string("bot-chat"), "text": .string("hi")])
+        #expect(client.withProfile(submit, for: "prompt.submit")["profile"] == nil, "the older serve takes no profile here")
+        client.sessionAuthority = true
+        for method in ["prompt.submit", "file.attach", "approval.respond", "session.interrupt"] {
+            #expect(client.withProfile(submit, for: method)["profile"]?.string == "scout", "\(method)")
+        }
+        // A chat of the main profile names none, and a method outside the list is left as it was.
+        let own = JSONValue.object(["session_id": .string("main-chat"), "text": .string("hi")])
+        #expect(client.withProfile(own, for: "prompt.submit")["profile"] == nil)
+        #expect(client.withProfile(submit, for: "complete.slash")["profile"] == nil)
+
+        // Redde set to a profile: its chats name it too, as their resume did.
+        let work = HermesServeClient(settings: settings(profile: "work"), password: { "pw" }, protocolClasses: [ServeStub.self])
+        work.sessionAuthority = true
+        #expect(work.withProfile(own, for: "prompt.submit")["profile"]?.string == "work")
+    }
+
     @Test func namedProfileUsesItsOwnAPIKey() {
         let name = "t\(UUID().uuidString.prefix(8).lowercased())"
         defer { Keychain.delete(account: Keychain.profileAccount(name)) }

@@ -19,6 +19,7 @@ import asyncio
 import base64
 import io
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -117,7 +118,11 @@ async def main():
     opener = rest_opener()
     path, rows, heic = await dashboard(opener)
     kept = next((r for r in rows if ASK in r), "")
-    report(bool(path) and f"@image:{path}" in kept, "Dashboard: the session names the picture on the server",
+    # Hermes 1.0 keeps the line but names its own copy (cache/documents/native-inputs/<hash>/…),
+    # not the path image.attach_bytes answered: what matters is that the file reader gives that back.
+    named = re.search(r"@image:(\S+)", kept)
+    report(bool(path) and named is not None and (named.group(1) == path or readable(opener, named.group(1))),
+           "Dashboard: the session names the picture on the server (a path the file reader gives back)",
            f"attached at {path!r}, kept {kept!r}")
     report(bool(path) and readable(opener, path), "Dashboard: the file reader gives it back", path)
     report(heic.startswith("refused"), "Dashboard: a .heic name is refused (Redde names its JPEGs .jpg)", heic)

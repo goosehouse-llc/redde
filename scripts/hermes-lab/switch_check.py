@@ -70,7 +70,7 @@ async def dashboard(interrupt):
     await dash.call("prompt.submit", {"session_id": a_runtime, "text": SLOW})
     await asyncio.sleep(1.5)
     if interrupt:
-        await dash.call("session.interrupt", {"session_id": a_runtime})
+        await dash.interrupt(a_runtime, a_stored)
     # Leaving: what the app does when another conversation is opened, and a question asked there.
     resumed = await dash.call("session.resume", {"session_id": b_stored, "omit_messages": False})
     await dash.call("prompt.submit", {"session_id": resumed["session_id"], "text": "hi again"})

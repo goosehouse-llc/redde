@@ -146,6 +146,54 @@ struct HermesServeClientTests {
         #expect(sent == ["session.delete"])
     }
 
+    // GitHub issue 94: Hermes 1.0 let go of the chat with the socket still up and refused the message.
+
+    /// The refusal keeps what the host said about it, and only the tagged one asks for a resume.
+    @Test func aRefusalForALostSubscriptionAsksForAResume() throws {
+        let tagged = try JSONValue.parse(Data(#"{"code": 4003, "message": "permission_denied", "data": {"reason": "permission_denied", "field": "subscription", "detail": "resume required"}}"#.utf8))
+        let error = HermesServeClient.RPCError(tagged)
+        #expect(error.data?["detail"]?.string == "resume required")
+        #expect(error.wantsResume)
+
+        // An older host's bare refusal, and a refusal about something else, stay errors.
+        let bare = try JSONValue.parse(Data(#"{"code": 4003, "message": "permission_denied"}"#.utf8))
+        #expect(HermesServeClient.RPCError(bare).data == nil)
+        #expect(!HermesServeClient.RPCError(bare).wantsResume)
+        let owner = try JSONValue.parse(Data(#"{"code": 4003, "message": "permission_denied", "data": {"reason": "permission_denied"}}"#.utf8))
+        #expect(!HermesServeClient.RPCError(owner).wantsResume)
+        let nulled = try JSONValue.parse(Data(#"{"code": 1, "message": "x", "data": null}"#.utf8))
+        #expect(HermesServeClient.RPCError(nulled).data == nil)
+    }
+
+    /// The session is resumed by its stored id, then the same request goes again, unchanged but
+    /// for the id the resume gave.
+    @Test func aRefusedRequestIsSentAgainAfterAResume() async throws {
+        nonisolated(unsafe) var sent: [(String, [String: JSONValue])] = []
+        let message: [String: JSONValue] = ["session_id": .string("rt-old"), "text": .string("hi"), "submission_id": .string("sub-1")]
+        let (result, resumed) = try await HermesServeClient.retryAfterReattach("prompt.submit", fields: message, stored: "chat") { method, fields in
+            sent.append((method, fields))
+            return method == "session.resume" ? .object(["session_id": .string("rt-new")]) : .object(["status": .string("streaming")])
+        }
+        #expect(sent.map(\.0) == ["session.resume", "prompt.submit"])
+        #expect(sent[0].1["session_id"]?.string == "chat")
+        #expect(sent[0].1["omit_messages"] == .bool(true))
+        #expect(sent[1].1["session_id"]?.string == "rt-new")
+        #expect(sent[1].1["submission_id"]?.string == "sub-1")   // the same message: the host can tell a repeat
+        #expect(sent[1].1["text"]?.string == "hi")
+        #expect(result["status"]?.string == "streaming")
+        #expect(resumed["session_id"]?.string == "rt-new")
+
+        // A resume that fails sends nothing more.
+        sent = []
+        await #expect(throws: HermesServeClient.RPCError.self) {
+            try await HermesServeClient.retryAfterReattach("approval.respond", fields: message, stored: "chat") { method, fields in
+                sent.append((method, fields))
+                throw HermesServeClient.RPCError(code: 4007, message: "session not found")
+            }
+        }
+        #expect(sent.map(\.0) == ["session.resume"])
+    }
+
     @Test func aSessionThatIsNotRunningEndsOnlyATurnThatStarted() async {
         let idle: JSONValue = .object(["running": .bool(false)])
         // Hermes 0.21.3 and 0.21.5 say once more where the session stands a moment after a
