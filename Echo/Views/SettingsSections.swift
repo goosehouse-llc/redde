@@ -1427,8 +1427,12 @@ struct AboutSettings: View {
         }
 
         Section {
+            // Tips are App Store purchases: the Mac copy downloaded from GitHub (built with the
+            // DIRECT_DOWNLOAD compilation condition) has no App Store to buy them through.
+            #if !DIRECT_DOWNLOAD
             NavigationLink { TipJarView() } label: { Label("Support Redde", systemImage: "heart") }
                 .settingRow(.supportRedde)
+            #endif
             Link(destination: URL(string: "https://apps.apple.com/app/id6810900557?action=write-review")!) {
                 Label("Rate Redde on the App Store", systemImage: "star")
             }

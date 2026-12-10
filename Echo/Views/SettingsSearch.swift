@@ -269,6 +269,13 @@ enum SettingsRow: String, CaseIterable, Identifiable {
         case .server: return settings.transport != .chatCompletions
         case .profile, .modelsProviders: return settings.transport.isHermes
         case .whatsNew: return WhatsNew.highlights(of: WhatsNew.currentVersion) != nil
+        case .supportRedde:
+            // Not in the GitHub download (no App Store for tips): see SettingsSections.
+            #if DIRECT_DOWNLOAD
+            return false
+            #else
+            return true
+            #endif
         case .terminal, .agentCalls, .workingCard, .places:
             #if os(iOS)
             return true
