@@ -41,6 +41,9 @@ log = logging.getLogger("redde-push")
 TOOL = "redde_work"
 TOOLSET = "redde_work"
 TITLE_PREFIX = "Work: "
+#: What a chat in Redde over the Dashboard says it is: "gui" to the canonical session owner
+#: (Hermes 1.0, the 0.23 Webapp), "desktop" to `hermes serve` (a chat made there before).
+DASHBOARD_SURFACES = ("gui", "desktop")
 #: Running at once, per profile: more wait their turn as "busy" for the agent to start later.
 AT_ONCE = 3
 #: How long the agent's report line and a workstream's last words are kept, in characters.
@@ -377,7 +380,15 @@ def engine_for(platform: str, chat: str = "") -> str | None:
     its platform to this copy of the plugin: its session's source does. The gateway first: some
     Hermes builds load the Dashboard's session methods in the gateway too."""
     if work_runs.available():
-        return "api" if (platform or source_of(chat)) in ("api_server", "cli") else None
+        source = platform or source_of(chat)
+        if source in ("api_server", "cli"):
+            return "api"
+        # Hermes 1.0: the Dashboard's chats are the gateway's too (its canonical session owner, the
+        # Dashboard surface "gui"), and the API's runs go through the same owner, so a workstream
+        # one of them starts is a run of the API's as well, and its chat opens in Redde as any other.
+        if source in DASHBOARD_SURFACES and work_runs.owner_runs_chats():
+            return "api"
+        return None
     if server() is not None:
         return "serve"
     return None

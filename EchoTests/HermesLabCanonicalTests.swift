@@ -73,6 +73,24 @@ struct HermesLabCanonicalTests {
         Self.report(deleted && !rows.contains { $0.id == stored }, "Webapp: the chat is deleted, and isn't listed", problem)
     }
 
+    /// A workstream's chat is an API run (plugin 1.64.0 on Hermes 1.0), and its row says so
+    /// (`viaAPI`), but the gateway's owner keeps that chat too: it opens over the Dashboard, with no
+    /// API connection in the app.
+    @Test func aChatTheAPIRunsOpensOverTheDashboard() async throws {
+        guard let client = await HermesLabApprovalTests.client(at: Self.webapp), client.sessionAuthority else { return }
+        defer { client.disconnect() }
+        let chat = conversation(client)
+        _ = chat.send("Hello, lab.")
+        try await settle(chat, replies: 1)
+        let stored = try #require(chat.serverSessionID)
+        let again = conversation(client)
+        var problem = ""
+        do { try await again.open(serverSession: stored, viaAPI: true) } catch { problem = error.localizedDescription }
+        Self.report(problem.isEmpty && again.messages.contains { $0.role == .assistant && $0.text.contains("[A:alpha]") },
+                    "Webapp: a chat said to be the API's opens over the Dashboard", "\(problem) transcript: \(transcript(again))")
+        try? await client.deleteSession(stored: stored)
+    }
+
     /// The edits that are `session.mutate` there: a model picked, a move to a folder, a branch,
     /// the last message taken back (Regenerate, Edit), and renaming and archiving, which go by
     /// the Dashboard's REST routes on either owner.
@@ -218,5 +236,80 @@ struct HermesLabCanonicalTests {
         Self.report(taken, "Webapp: a steer sent while the reply streams is taken")
         try await settle(drip, replies: 1)
         try? await client.deleteSession(stored: dripStored)
+    }
+}
+
+/// A workstream waiting on an approval, answered in its own chat as the person would: the chat
+/// opened from the Work sheet (or its notification) over the Dashboard, and its approval card
+/// answered there. On Hermes 1.0 the plugin runs workstreams as the Hermes API's runs (plugin
+/// 1.64.0), so the card is answered in a run the Dashboard's login didn't start. Skips when that
+/// lab isn't up (`LAB_OWN_HOME=1 scripts/hermes-lab/lab.sh up v1.0.0 push`).
+@MainActor
+@Suite(.serialized)
+struct HermesLabWorkTests {
+    private static func report(_ ok: Bool, _ what: String, _ detail: String = "") { HermesLabApprovalTests.report(ok, what, detail) }
+
+    private func conversation(_ client: HermesServeClient) -> Conversation {
+        let settings = Settings(defaults: UserDefaults(suiteName: "lab-work-\(UUID().uuidString)")!)
+        settings.transport = .hermesServe
+        settings.serveURL = HermesLabApprovalTests.dashboard.absoluteString
+        settings.serveUsername = "lab"
+        return Conversation(settings: settings,
+                            store: ConversationStore(directory: FileManager.default.temporaryDirectory.appending(path: "lab-work-\(UUID().uuidString)")),
+                            transportOverride: HermesServeTransport(client: client), dashboard: client)
+    }
+
+    private func work(_ client: HermesServeClient) async -> [Workstream] {
+        guard let output = try? await PushService.command(over: client)("work list default") else { return [] }
+        return Workstream.parse(output)?.work ?? []
+    }
+
+    /// Until a workstream is in one of `statuses` (or `seconds` pass): it as it last was.
+    private func until(_ client: HermesServeClient, _ statuses: Set<Workstream.Status>, seconds: Int = 90,
+                       where match: (Workstream) -> Bool = { _ in true }) async throws -> Workstream? {
+        var last: Workstream?
+        for _ in 0 ..< seconds {
+            last = await work(client).last(where: match)
+            if let last, statuses.contains(last.status) { return last }
+            try await Task.sleep(for: .seconds(1))
+        }
+        return last
+    }
+
+    @Test func aWorkstreamsApprovalIsAnsweredInItsOwnChat() async throws {
+        guard let client = await HermesLabApprovalTests.client(), client.sessionAuthority else {
+            print("LAB SKIP: no Hermes 1.0 lab with the plugin (LAB_OWN_HOME=1 scripts/hermes-lab/lab.sh up v1.0.0 push)")
+            return
+        }
+        defer { client.disconnect() }
+        let before = Set(await work(client).map(\.id))
+
+        let chat = conversation(client)
+        _ = chat.send("lab:work-risky hand this off")
+        let waiting = try await until(client, [.needsYou, .done, .failed]) { !before.contains($0.id) }
+        Self.report(waiting?.status == .needsYou && waiting?.asked.contains("rm -rf") == true,
+                    "a workstream waits on an approval", "\(String(describing: waiting))")
+        guard let waiting, waiting.status == .needsYou else { return }
+
+        // Opened as the Work sheet opens it (`viaAPI` from its row), then the card answered.
+        let opened = conversation(client)
+        var problem = ""
+        do { try await opened.open(serverSession: waiting.session, profile: "default", title: "\(waiting.id) · \(waiting.title)", viaAPI: waiting.viaAPI) }
+        catch { problem = error.localizedDescription }
+        Self.report(problem.isEmpty, "its chat opens over the Dashboard", problem)
+        var card: ApprovalRequest?
+        for _ in 0 ..< 100 {
+            if case let .approval(request)? = opened.pendingInterrupt?.interrupt { card = request; break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        Self.report(card?.command.contains("rm -rf") == true, "its chat shows the approval card for the command",
+                    "pending: \(String(describing: opened.pendingInterrupt)), error: \(String(describing: opened.lastError))")
+        guard card != nil else { return }
+
+        opened.respond(approval: "once")
+        let after = try await until(client, [.done, .failed, .stopped]) { $0.id == waiting.id }
+        Self.report(after?.status == .done && opened.lastError == nil,
+                    "answered on the card, the workstream goes on and is done",
+                    "\(String(describing: after)), error: \(String(describing: opened.lastError))")
     }
 }

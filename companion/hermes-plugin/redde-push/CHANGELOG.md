@@ -3,6 +3,16 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.64.0 (2026-12-10)
+
+- Hermes 1.0: a chat in Redde over the Dashboard can hand work off to a workstream again. Hermes
+  1.0's Dashboard chats belong to the gateway, which runs the Hermes API's runs too, so the plugin
+  now starts a workstream there as an API run (as it does for a chat over the API). That needs the
+  Hermes API on, with a key for the profile (`API_SERVER_KEY` in its `.env`; a bot made over the
+  Dashboard may need one added); without one the agent is told what to set. Its approvals are
+  answered from Redde's Work sheet. When it ends, the chat that started it hears how it went with
+  your next message there: Hermes 1.0 lets no one else start a turn in a Dashboard chat.
+
 ## 1.63.0 (2026-12-10)
 
 - Hermes 1.0: Follow-Through, Keep in Mind, Ideas, Coming Up, what's waiting in the Drawer, Leave-By

@@ -271,6 +271,32 @@ class GatewayTests(unittest.TestCase):
     def test_a_bots_chat_at_its_own_address_counts_as_the_api(self):
         self.assertIn("started", self.start(platform="cli"))
 
+    def owner(self, active):
+        sys.modules["gateway.session_authorities"] = types.SimpleNamespace(
+            active_authority=lambda runner: object() if active else None)
+        self.addCleanup(sys.modules.pop, "gateway.session_authorities", None)
+
+    def test_a_dashboard_chat_on_hermes_1_starts_one_through_the_api(self):
+        # Hermes 1.0: the gateway's session owner keeps the Dashboard's chats ("gui") and the API's runs.
+        self.owner(active=True)
+        for platform in ("gui", "desktop"):
+            with self.subTest(platform=platform):
+                self.assertIn("started", self.start(platform=platform, chat=f"{platform}_chat"))
+        self.assertEqual(work.Store(self.home).get("W1")["engine"], "api")
+
+    def test_a_dashboard_chat_without_the_gateways_owner_is_told_it_cant(self):
+        # (A 0.23 gateway whose Dashboard runs its own sessions: those aren't the API's to run.)
+        self.owner(active=False)
+        self.assertIn("error", self.start(platform="gui"))
+        self.assertEqual(self.asked, [])
+
+    def test_a_bot_with_no_key_of_its_own_is_told_what_to_set(self):
+        work.work_runs.ask = self._ask
+        self.owner(active=True)
+        said = self.start(platform="gui")
+        row = work.Store(self.home).get("W1")
+        self.assertIn("API_SERVER_KEY", str(said.get("error") or (row or {}).get("last")))
+
     def test_a_chat_elsewhere_in_the_gateway_is_told_it_cant(self):
         said = self.start(platform="telegram")
         self.assertIn("this chat runs elsewhere", said["error"])

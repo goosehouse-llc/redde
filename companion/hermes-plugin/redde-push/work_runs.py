@@ -86,7 +86,10 @@ def ask(method: str, path: str, profile: str, body: dict | None = None, wait: fl
         raise RunsError("this isn't a gateway serving the Hermes API")
     key = _key(api, profile)
     if not key:
-        raise RunsError(f"the {profile} profile has no API key of its own (API_SERVER_KEY in its .env)")
+        # (Hermes 1.0 runs a Dashboard chat's workstreams this way too, and a bot made over the
+        # Dashboard often has no key: said so the agent can tell the person what to set.)
+        raise RunsError(f"the {profile} profile has no API key of its own: a workstream there runs through the "
+                        f"Hermes API, which needs one (API_SERVER_KEY in that profile's .env)")
     request = urllib.request.Request(
         _base(api, profile) + path, method=method,
         data=None if body is None else json.dumps(body).encode(),
@@ -112,6 +115,23 @@ def ask(method: str, path: str, profile: str, body: dict | None = None, wait: fl
 
 def available() -> bool:
     return adapter() is not None
+
+
+def owner_runs_chats() -> bool:
+    """Whether this gateway's own session owner keeps the profile's chats (the canonical session
+    authority Hermes 1.0's Dashboard hands every chat to): then a chat in Redde over the Dashboard
+    is the gateway's, and the API's runs go through the same owner."""
+    run = sys.modules.get("gateway.run")
+    ref = getattr(run, "_gateway_runner_ref", None)
+    try:
+        runner = ref() if callable(ref) else None
+        if runner is None:
+            return False
+        from gateway.session_authorities import active_authority
+        return active_authority(runner) is not None
+    except Exception:
+        log.debug("redde-push: no session owner to ask", exc_info=True)
+        return False
 
 
 def running(session: str) -> bool:

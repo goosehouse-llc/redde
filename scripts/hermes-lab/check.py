@@ -132,15 +132,41 @@ class Dashboard:
             raise RuntimeError(f"{method}: {msg['error'].get('message')}")
         return msg.get("result") or {}
 
+    async def known(self):
+        """Waits for gateway.ready, as the app does (HermesServeClient.connect): a check may ask at once."""
+        try:
+            await asyncio.wait_for(self.ready.wait(), 5)
+        except asyncio.TimeoutError:
+            pass
+
+    async def create(self, params):
+        """session.create as the app makes a chat (CanonicalRequests.create): on the canonical owner
+        (Hermes 1.0's Dashboard) the surface is "gui", and there is no close_on_disconnect."""
+        await self.known()
+        if self.authority:
+            params = {k: v for k, v in params.items() if k != "close_on_disconnect"}
+            if params.get("source") == "desktop":
+                params["source"] = "gui"
+        return await self.call("session.create", params)
+
+    async def submit(self, session_id, text, profile=None):
+        """prompt.submit as the app sends it: on the canonical owner named once (`submission_id`), and
+        in its chat's profile (HermesServeClient.withProfile)."""
+        await self.known()
+        params = {"session_id": session_id, "text": text}
+        if self.authority:
+            import uuid
+            params["submission_id"] = str(uuid.uuid4())
+            if profile:
+                params["profile"] = profile
+        return await self.call("prompt.submit", params)
+
     async def redde(self, arg, profile=None):
         """`/redde-push <arg>` as the app sends it (PushService.command), the answer as command.dispatch
         gives it: on the canonical owner (Hermes 1.0's Dashboard), which runs a plugin's command only in
         a session, the plugin's own socket method (plugin 1.63.0); else, or for an older plugin, the command."""
         extra = {"profile": profile} if profile else {}
-        try:   # as the app does, after gateway.ready (HermesServeClient.connect): a check may ask at once
-            await asyncio.wait_for(self.ready.wait(), 5)
-        except asyncio.TimeoutError:
-            pass
+        await self.known()
         if self.authority:
             try:
                 return await self.call("plugin.redde-push.command", {"command": arg, **extra})

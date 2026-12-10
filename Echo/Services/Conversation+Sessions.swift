@@ -513,6 +513,14 @@ extension Conversation {
         guard settings.transport != .chatCompletions else {
             throw TransportError.malformed(String(localized: "that conversation is on a Hermes connection"))
         }
+        var viaAPI = viaAPI
+        // Hermes 1.0: the gateway's session owner keeps the API's runs as well as the Dashboard's
+        // chats, so a workstream's chat (an API run) opens over the Dashboard, which needs no API
+        // key in the app.
+        if viaAPI == true, settings.transport == .hermesServe, (try? await dashboard.ensureConnected()) != nil,
+           dashboard.sessionAuthority {
+            viaAPI = false
+        }
         if settings.transport == .acp {
             try await loadAcpSession(summary)
         } else if viaAPI ?? (settings.transport == .hermesSessions) {

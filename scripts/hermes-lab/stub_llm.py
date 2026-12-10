@@ -338,6 +338,9 @@ class Handler(BaseHTTPRequestHandler):
                                 "mention": "[@mentions resolved from the Bot Mode roster" in last_user,
                                 # Cards (lab.sh cards): the plugin's word on a turn asking the time or the weather.
                                 "redde_note": "[Redde: asked about" in last_user,
+                                # Workstreams (lab.sh work): the plugin's word on how a chat's workstreams stand.
+                                "work_digest": (last_user + system)[(last_user + system).find("[Redde: your workstreams"):][:400]
+                                if "[Redde: your workstreams" in last_user + system else "",
                                 # Plan For It (lab.sh plan): the plugin's word on "we're driving to … Friday", and on its answer.
                                 "plan_note": "[Redde: they told you what they're about to do" in last_user,
                                 "plan_answer": "[Redde: they picked from the plan" in last_user,
