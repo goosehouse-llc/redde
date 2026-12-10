@@ -31,7 +31,7 @@ BOT = "scout"
 
 
 async def plugin(dash, words):
-    reply = await dash.call("command.dispatch", {"name": "redde-push", "arg": words})
+    reply = await dash.redde(words)
     return str(reply.get("output") or "")
 
 

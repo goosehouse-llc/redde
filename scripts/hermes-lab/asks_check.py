@@ -75,7 +75,7 @@ async def delivered(dash, seconds):
 
 
 async def say(dash, words):
-    return (await dash.call("command.dispatch", {"name": "redde-push", "arg": words})).get("output", "")
+    return (await dash.redde(words)).get("output", "")
 
 
 async def main():

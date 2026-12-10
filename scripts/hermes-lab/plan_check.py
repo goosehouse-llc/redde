@@ -20,7 +20,7 @@ from push_check import Phone, pair
 
 
 async def say(dash, arg):
-    return (await dash.call("command.dispatch", {"name": "redde-push", "arg": arg})).get("output", "")
+    return (await dash.redde(arg)).get("output", "")
 
 
 def hits():

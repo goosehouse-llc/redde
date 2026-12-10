@@ -68,7 +68,7 @@ async def main():
     print(f"  info  as listed: profile {listed.get('profile')}, deliver {listed.get('deliver')}, next {listed.get('next_run_at')}")
 
     # The app's word to the plugin as it reads its list: the plugin, loaded, reads the schedules.
-    await dash.call("command.dispatch", {"name": "redde-push", "arg": f"rooms {phone.id}"})
+    await dash.redde(f"rooms {phone.id}")
     await asyncio.sleep(5)
     before = await bot_chat_messages(dash, stored)
     started = time.time()

@@ -27,9 +27,9 @@ def wakes(*listed):
 
 async def pair_directly(dash, name):
     phone = Phone()
-    offer = (await dash.call("command.dispatch", {"name": "redde-push", "arg": "offer"})).get("output", "")
+    offer = (await dash.redde("offer")).get("output", "")
     phone.answer_directly(offer.split()[2], name=name)
-    accepted = (await dash.call("command.dispatch", {"name": "redde-push", "arg": f"accept {offer.split()[2]} {phone.pub} {phone.box}"})).get("output", "")
+    accepted = (await dash.redde(f"accept {offer.split()[2]} {phone.pub} {phone.box}")).get("output", "")
     report(accepted.startswith("redde-push paired "), f"{name} pairs in one step", accepted)
     return phone
 
@@ -53,7 +53,7 @@ async def main():
     phone, other = await pair_directly(dash, "Lab phone"), await pair_directly(dash, "Lab iPad")
 
     async def say(arg):
-        return (await dash.call("command.dispatch", {"name": "redde-push", "arg": arg})).get("output", "")
+        return (await dash.redde(arg)).get("output", "")
 
     dentist, lunch, gym = "a1b2c3d4e5f60718", "0f1e2d3c4b5a6978", "1122334455667788"
     now = time.time()

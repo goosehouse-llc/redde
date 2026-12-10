@@ -26,8 +26,7 @@ from push_check import Phone, pair
 
 
 async def say(dash, arg, profile=None):
-    params = {"name": "redde-push", "arg": arg, **({"profile": profile} if profile else {})}
-    return (await dash.call("command.dispatch", params)).get("output", "")
+    return (await dash.redde(arg, profile)).get("output", "")
 
 
 def parsed(output):

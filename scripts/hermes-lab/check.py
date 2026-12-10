@@ -84,6 +84,7 @@ class Dashboard:
         # `hermes serve` relays its socket to the gateway's canonical session owner by default
         # (dashboard.sessions: gateway), which refuses config.set model (use_session_mutation_model).
         self.authority = False
+        self.ready = asyncio.Event()   # gateway.ready heard: `authority` is known
         self.reader = asyncio.create_task(self._read())
 
     @classmethod
@@ -115,6 +116,7 @@ class Dashboard:
                 if msg.get("method") == "event":
                     if (msg["params"] or {}).get("type") == "gateway.ready":
                         self.authority = ((msg["params"].get("payload") or {}).get("session_authority") is True)
+                        self.ready.set()
                     await self.events.put(msg["params"])
                 elif msg.get("id") in self.pending:
                     self.pending.pop(msg["id"]).set_result(msg)
@@ -129,6 +131,23 @@ class Dashboard:
         if "error" in msg:
             raise RuntimeError(f"{method}: {msg['error'].get('message')}")
         return msg.get("result") or {}
+
+    async def redde(self, arg, profile=None):
+        """`/redde-push <arg>` as the app sends it (PushService.command), the answer as command.dispatch
+        gives it: on the canonical owner (Hermes 1.0's Dashboard), which runs a plugin's command only in
+        a session, the plugin's own socket method (plugin 1.63.0); else, or for an older plugin, the command."""
+        extra = {"profile": profile} if profile else {}
+        try:   # as the app does, after gateway.ready (HermesServeClient.connect): a check may ask at once
+            await asyncio.wait_for(self.ready.wait(), 5)
+        except asyncio.TimeoutError:
+            pass
+        if self.authority:
+            try:
+                return await self.call("plugin.redde-push.command", {"command": arg, **extra})
+            except RuntimeError as error:
+                if "unknown method" not in str(error):
+                    raise
+        return await self.call("command.dispatch", {"name": "redde-push", "arg": arg, **extra})
 
     async def interrupt(self, runtime, stored=None):
         """HermesServeClient.interrupt: on the canonical owner (Hermes 1.0's Dashboard relays there by

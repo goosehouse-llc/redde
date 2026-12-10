@@ -57,7 +57,7 @@ def seconds(text):
 
 
 async def say(dash, arg):
-    return (await dash.call("command.dispatch", {"name": "redde-push", "arg": arg})).get("output", "")
+    return (await dash.redde(arg)).get("output", "")
 
 
 async def main():

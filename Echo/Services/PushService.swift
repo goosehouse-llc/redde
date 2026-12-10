@@ -364,11 +364,27 @@ final class PushService {
     /// Runs `/redde-push <arguments>` on a Hermes and returns what the plugin says.
     typealias PluginCommand = (String) async throws -> String
 
+    /// The plugin's commands as a method on the Dashboard's socket (plugin 1.63.0, `register_rpc`).
+    static let socketMethod = "plugin.redde-push.command"
+
     /// The plugin's command over a Dashboard connection. It needs no session of its own.
+    ///
+    /// Hermes's canonical session owner (the Dashboard's by default from 1.0) runs a plugin's
+    /// command only in a session, and refuses one with none "not_found". Plugin 1.63.0 answers
+    /// the same commands as a method of its own there (`plugin.redde-push.command`); an older
+    /// plugin has none (-32601), and gets `command.dispatch` as before.
     static func command(over client: HermesServeClient) -> PluginCommand {
         { arguments in
             do {
                 try await client.ensureConnected()
+                if client.sessionAuthority {
+                    do {
+                        let reply = try await client.call(socketMethod, params: .object(["command": .string(arguments)]), timeout: 30)
+                        return reply["output"]?.string ?? ""
+                    } catch let error as HermesServeClient.RPCError where error.code == -32601 {
+                        // A plugin before 1.63.0: the command, which a Hermes before 1.0 may still run.
+                    }
+                }
                 let reply = try await client.call("command.dispatch", params: .object(["name": .string("redde-push"), "arg": .string(arguments)]), timeout: 30)
                 return reply["output"]?.string ?? ""
             } catch let error as HermesServeClient.RPCError where error.code == 4018 {

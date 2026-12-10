@@ -783,6 +783,13 @@ def _relay() -> str:
     return os.environ.get("REDDE_PUSH_RELAY") or core.DEFAULT_RELAY
 
 
+def _rpc_command(params, *, session_id=None, **_kwargs) -> dict:
+    """`plugin.redde-push.command {"command": "<arguments>"}`: what `/redde-push <arguments>` says,
+    as `command.dispatch` answered it (`output`)."""
+    command = (params or {}).get("command") if isinstance(params, dict) else None
+    return {"output": _slash(command if isinstance(command, str) else "")}
+
+
 def _slash(raw_args: str = "") -> str:
     """What the app says to the plugin. Every reply starts with "redde-push " and a word the app
     reads: watching, status, offer, paired, refused."""
@@ -1254,6 +1261,15 @@ def register(ctx) -> None:
         register_middleware("llm_execution", planonly.PlanOnly().turn)
     ctx.register_command("redde-push", _slash, description="Used by the Redde app to follow a conversation",
                          args_hint="watch <session> <device> | rooms <device> <room,...>")
+    # The same commands as a method on the Dashboard's socket (1.63.0): Hermes 1.0 hands that socket
+    # to its canonical session owner, which runs a plugin's slash command only in a session, and
+    # most of the app's commands are about none. Served as `plugin.redde-push.command`.
+    register_rpc = getattr(ctx, "register_rpc", None)
+    if callable(register_rpc):
+        try:
+            register_rpc("command", _rpc_command)
+        except Exception:
+            log.debug("redde-push: no socket method", exc_info=True)
     # Phone tools (device.py): offered to the agent only for what the phone has turned on.
     phone_tools.register(ctx, lambda: phone_tools.Phone(_home()), to_widget=_to_widget)
     # Calls (calls.py): the agent rings the phone, if the phone takes calls from it.

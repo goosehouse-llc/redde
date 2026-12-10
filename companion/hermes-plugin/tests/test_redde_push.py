@@ -655,6 +655,28 @@ class HookTests(unittest.TestCase):
         plugin._pusher.drain()
         return [self.phone.read(p["payload"]) for p in self.relay.pushes]
 
+    def test_the_commands_are_a_socket_method_too_for_hermes_1(self):
+        # Hermes 1.0's session owner runs a plugin's slash command only in a session: the same
+        # commands as `plugin.redde-push.command`, answered as command.dispatch was.
+        self.assertEqual(plugin._rpc_command({"command": "status"}), {"output": "redde-push status 1"})
+        self.assertEqual(plugin._rpc_command({"command": "status"}, session_id="20261006_1"), {"output": "redde-push status 1"})
+        self.assertEqual(plugin._rpc_command({}), {"output": plugin._slash("")})
+        registered = {}
+
+        class Ctx:
+            def __getattr__(self, name):
+                return lambda *args, **kwargs: None
+
+            def register_rpc(self, name, handler):
+                registered[name] = handler
+        with unittest.mock.patch.object(plugin, "_follow_group_chats_if_any"), unittest.mock.patch.object(plugin, "_watch_schedules"):
+            saved = plugin._plugin_ctx
+            try:
+                plugin.register(Ctx())
+            finally:
+                plugin._plugin_ctx = saved
+        self.assertIs(registered.get("command"), plugin._rpc_command)
+
     def test_the_app_follows_a_dashboard_conversation_and_hears_its_reply_and_approval(self):
         self.assertEqual(plugin._slash("status"), "redde-push status 1")
         # A conversation the app starts over the Dashboard runs on the platform "desktop".

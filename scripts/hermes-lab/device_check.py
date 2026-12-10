@@ -84,7 +84,7 @@ async def main():
         pass
 
     async def say(arg):
-        return (await dash.call("command.dispatch", {"name": "redde-push", "arg": arg})).get("output", "")
+        return (await dash.redde(arg)).get("output", "")
 
     async def pending():
         reply = await say("device next")

@@ -257,14 +257,14 @@ async def dashboard(phone):
     # Pairing with no code, as an app signed in to this Dashboard does it: the plugin's offer and
     # the phone's answer cross on this connection, and no session is needed for it.
     tapped = Phone()
-    offer = (await dash.call("command.dispatch", {"name": "redde-push", "arg": "offer"})).get("output", "")
+    offer = (await dash.redde("offer")).get("output", "")
     words = offer.split()
     report(words[:2] == ["redde-push", "offer"] and words[3:] == [RELAY], "Dashboard: the plugin makes an app its offer, and says which relay it uses", offer)
     tapped.answer_directly(words[2])
-    accepted = (await dash.call("command.dispatch", {"name": "redde-push", "arg": f"accept {words[2]} {tapped.pub} {tapped.box}"})).get("output", "")
+    accepted = (await dash.redde(f"accept {words[2]} {tapped.pub} {tapped.box}")).get("output", "")
     made = await asyncio.to_thread(tapped.wait_for, "paired", None, 15)
     report(accepted.startswith("redde-push paired ") and bool(made), "Dashboard: an app pairs in one step, and its first note arrives", f"{accepted!r} {made}")
-    again = (await dash.call("command.dispatch", {"name": "redde-push", "arg": f"accept {words[2]} {tapped.pub} {tapped.box}"})).get("output", "")
+    again = (await dash.redde(f"accept {words[2]} {tapped.pub} {tapped.box}")).get("output", "")
     report(again.startswith("redde-push refused"), "Dashboard: an offer is answered once", again)
 
     # Notifications in sync on two devices (1.33): one note, one id on both; cleared on one, the
@@ -275,7 +275,7 @@ async def dashboard(phone):
     note_id = (on_phone or {}).get("m")
     report(bool(note_id) and core.NOTE_ID.match(note_id) and note_id == (on_tapped or {}).get("m"),
            "two devices: a note has one id on both", f"{on_phone} {on_tapped}")
-    cleared = (await dash.call("command.dispatch", {"name": "redde-push", "arg": f"cleared {phone.id} {note_id}"})).get("output", "")
+    cleared = (await dash.redde(f"cleared {phone.id} {note_id}")).get("output", "")
     told = await asyncio.to_thread(tapped.wait_for, "clear", None, 15)
     silent = [json.loads(line) for line in open(APNS)]
     silent = [r for r in silent if r["token"] == tapped.token and r["type"] == "background"]
@@ -283,7 +283,7 @@ async def dashboard(phone):
            and bool(silent) and silent[-1]["body"]["aps"] == {"content-available": 1} and silent[-1]["collapse"] is None,
            "two devices: cleared on one, the other gets a silent push naming it", f"{cleared!r} {told} {silent[-1:] or ''}")
     report(phone.wait_for("clear", None, 2) is None, "two devices: the one it was cleared on isn't told")
-    since = (await dash.call("command.dispatch", {"name": "redde-push", "arg": "cleared since 0"})).get("output", "")
+    since = (await dash.redde("cleared since 0")).get("output", "")
     report(since.split()[:2] == ["redde-push", "cleared-since"] and since.split()[-1] == note_id,
            "two devices: a device back later asks what was cleared, and is told", since)
     await dash.ws.close()

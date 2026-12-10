@@ -3,6 +3,14 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.63.0 (2026-12-10)
+
+- Hermes 1.0: Follow-Through, Keep in Mind, Ideas, Coming Up, what's waiting in the Drawer, Leave-By
+  and pairing work over the Dashboard again. Hermes 1.0 hands the Dashboard to its gateway's
+  session owner, which runs a plugin's command only inside a chat, and Redde asks most of these
+  outside one, so each was refused as "not found". The plugin now also answers them as its own
+  method on the Dashboard's socket (`plugin.redde-push.command`), which Redde uses on Hermes 1.0.
+
 ## 1.62.0 (2026-12-06)
 
 - Bills, returns, renewals and expiries on Today: Redde's Today page lists what Follow-Through

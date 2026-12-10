@@ -479,6 +479,7 @@ final class HermesServeClient {
         "projects.tree", "projects.project_sessions", "projects.create", "projects.update", "projects.delete",
         "model.options", "config.set",
         "slash.exec", "command.dispatch", "session.workspace.move", "plugins.manage",
+        PushService.socketMethod,   // the plugin's commands, in the profile command.dispatch named
     ]
 
     /// The profile Redde is on (nil: the main one), for a REST body that names it itself.

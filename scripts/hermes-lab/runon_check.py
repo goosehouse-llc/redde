@@ -93,7 +93,7 @@ async def main():
     report(bool(models) and set(models) == {"beta"}, "and its run is on it", json.dumps(models))
 
     # ---- back to the main model at once, over the Dashboard
-    said = (await dash.call("command.dispatch", {"name": "redde-push", "arg": f"job-model default {job_id} - -"})).get("output", "")
+    said = (await dash.redde(f"job-model default {job_id} - -")).get("output", "")
     stored = job(opener, job_id)
     report(said == f"redde-push job-model set {job_id} -" and not stored.get("model"),
            "/redde-push job-model puts it back on the main model", f"{said} / {stored.get('model')!r}")
