@@ -44,6 +44,10 @@ TITLE_PREFIX = "Work: "
 #: What a chat in Redde over the Dashboard says it is: "gui" to the canonical session owner
 #: (Hermes 1.0, the 0.23 Webapp), "desktop" to `hermes serve` (a chat made there before).
 DASHBOARD_SURFACES = ("gui", "desktop")
+#: To the agent, when this Hermes needs its API set up before a Dashboard chat's workstreams can run.
+SETUP_NEEDED = ("Workstreams aren't set up on this Hermes yet: they run through its Hermes API, which isn't on for "
+                "you. Tell the user Redde can turn them on (Turn On, over this chat in Redde), and do the job here "
+                "yourself for now.")
 #: Running at once, per profile: more wait their turn as "busy" for the agent to start later.
 AT_ONCE = 3
 #: How long the agent's report line and a workstream's last words are kept, in characters.
@@ -96,6 +100,27 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 #: Added after 1.22.0: where it runs, and (over the Hermes API) the run its turn is.
 _LATER = {"engine": "TEXT NOT NULL DEFAULT 'serve'", "run": "TEXT"}
+
+
+def wanted(home: Path, chat: str = "") -> list[str]:
+    """The chats whose agent wanted to start a workstream in the last day and couldn't, for want of
+    the Hermes API's setup (SETUP_NEEDED): Redde offers Turn On over those. With `chat`, it is
+    added first."""
+    path = Path(home) / "redde-push" / "work-wanted.json"
+    try:
+        kept = {k: float(v) for k, v in json.loads(path.read_text()).items()}
+    except (OSError, ValueError, AttributeError, TypeError):
+        kept = {}
+    now = time.time()
+    kept = {k: v for k, v in kept.items() if v > now - 86_400}
+    if chat:
+        kept[chat] = now
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(kept))
+        except OSError:
+            log.debug("redde-push: couldn't keep the chat that wanted a workstream", exc_info=True)
+    return sorted(kept, key=kept.get)
 
 
 class Store:
@@ -389,6 +414,8 @@ def engine_for(platform: str, chat: str = "") -> str | None:
         if source in DASHBOARD_SURFACES and work_runs.owner_runs_chats():
             return "api"
         return None
+    if work_runs.owner_runs_chats():
+        return None   # (Hermes 1.0 with its API off: Redde's Turn On Workstreams, `work_runs.setup`)
     if server() is not None:
         return "serve"
     return None
@@ -410,6 +437,10 @@ def start(home: Path, profile: str, chat: str, title: str, brief: str, platform:
     if not title or not brief:
         return {"error": "start needs a title and a brief"}
     engine = engine_for(platform, chat)
+    if (engine == "api" and not work_runs.has_key(profile, home)) or (
+            engine is None and work_runs.owner_runs_chats() and (platform or source_of(chat)) in DASHBOARD_SURFACES):
+        wanted(home, chat)
+        return {"error": SETUP_NEEDED}
     if engine is None:
         return {"error": "Workstreams run for chats in Redde (over the Dashboard or the Hermes API); this chat runs "
                          "elsewhere, so do the job here yourself."}
@@ -630,8 +661,11 @@ def slash(root: Path, words: list[str]) -> str:
         home = home_of_profile(root, profile)
         if words[0] == "list" and len(words) <= 3:
             rows = Store(home).rows(chat=words[2] if len(words) == 3 else None, limit=50)
-            here = "api" if work_runs.available() else "serve" if server() else "none"
-            return wire.reply("work", {"profile": profile, "engine": here, "work": [
+            here = ("api" if work_runs.available() else "none" if work_runs.owner_runs_chats()
+                    else "serve" if server() else "none")
+            setup = work_runs.setup(root, profile)
+            return wire.reply("work", {"profile": profile, "engine": here, "setup": setup,
+                                       "wanted": wanted(home) if setup else [], "work": [
                 {"id": r["ref"], "title": r["title"], "status": r["status"], "session": r.get("session") or "",
                  "engine": r.get("engine") or "serve",
                  "chat": r.get("chat") or "", "last": _clip(r.get("last") or "", 600), "asked": r.get("asked") or "",

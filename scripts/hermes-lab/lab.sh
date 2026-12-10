@@ -106,7 +106,13 @@ up() {
   export HERMES_HOME="$run/.hermes"
   # (@LAB@ in a scenario is this folder: a voice that runs one of the lab's scripts.)
   sed "s#@LAB@#$HERE#g" "$HERE/scenarios/$scenario.yaml" > "$HERMES_HOME/config.yaml"
-  print -l "API_SERVER_ENABLED=true" "API_SERVER_KEY=labkey-labkey-labkey" "API_SERVER_PORT=18642" "API_SERVER_HOST=127.0.0.1" > "$HERMES_HOME/.env"
+  # LAB_NO_API=1: a Hermes whose API was never set up (a Dashboard-only install): no key, so the
+  # gateway serves no API until one is given (Redde's Turn On Workstreams, lab.sh worksetup).
+  if [[ -n "${LAB_NO_API:-}" ]]; then
+    print -l "API_SERVER_PORT=18642" "API_SERVER_HOST=127.0.0.1" > "$HERMES_HOME/.env"
+  else
+    print -l "API_SERVER_ENABLED=true" "API_SERVER_KEY=labkey-labkey-labkey" "API_SERVER_PORT=18642" "API_SERVER_HOST=127.0.0.1" > "$HERMES_HOME/.env"
+  fi
   # LAB_WEBAPP=1 (0.23 and later): the gateway serves the Dashboard itself, on :19120, and its
   # WebSocket goes to Hermes's canonical session owner (`gateway.ready` says `session_authority`),
   # which takes other request shapes than `hermes serve` on :19119 (GitHub issue 81).
@@ -193,6 +199,8 @@ up() {
     serve=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:19119/api/status 2>/dev/null || true)
     api=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18642/health 2>/dev/null || true)
     [[ "$serve" == 200 && "$api" == 200 ]] && return 0
+    # (No API to ask: the gateway says it's running in its log.)
+    [[ -n "${LAB_NO_API:-}" && "$serve" == 200 ]] && grep -q "Gateway housekeeping started" "$HERMES_HOME/logs/agent.log" 2>/dev/null && return 0
     sleep 1
   done
   echo "lab did not come up (serve=$serve api=$api); logs in $run"
@@ -852,6 +860,21 @@ work() {
   echo "\nAll checks passed."
 }
 
+# Turn On Workstreams (plugin 1.65.0): a Hermes 1.0 whose API was never set up, and the app's own
+# Workstreams turning it on over the Dashboard from the chat that wanted one (HermesLabWorkSetupTests).
+worksetup() {
+  local tags=("${@:-v1.0.0}") failed=()
+  app_prepare HermesLabWorkSetupTests || exit 1
+  for tag in $tags; do
+    echo "===== Hermes $tag / worksetup"
+    if ! LAB_NO_API=1 LAB_OWN_HOME=1 up "$tag" push; then failed+=("$tag (lab)"); continue; fi
+    app_check || failed+=("$tag (app)")
+  done
+  down
+  if (( ${#failed} )); then echo "\nFAILED: $failed"; exit 1; fi
+  echo "\nAll checks passed."
+}
+
 # Workstreams over the Hermes API (work_api_check.py): the same, run by the gateway, with a bot
 # answering over its own key (LAB_API_BOT=ranger).
 workapi() {
@@ -1126,6 +1149,7 @@ case "${1:-}" in
   plan) shift; plan "$@" ;;
   planonly) shift; planonly "$@" ;;
   work) shift; work "$@" ;;
+  worksetup) shift; worksetup "$@" ;;
   workapi) shift; workapi "$@" ;;
   runon) shift; runon "$@" ;;
   models) shift; models "$@" ;;

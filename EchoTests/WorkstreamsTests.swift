@@ -40,6 +40,70 @@ struct WorkstreamsTests {
         #expect(store.of("scout", chat: "c1").isEmpty)
     }
 
+    /// Hermes 1.0 runs a Dashboard chat's workstreams through its API (plugin 1.65.0): the list
+    /// says what's missing and which chat wanted one; Turn On saves it over the Dashboard.
+    @Test func turnsWorkstreamsOnWhereTheAPIIsOff() async throws {
+        let store = Workstreams()
+        store.connection = { "lab" }
+        store.reachable = { true }
+        store.canTurnOn = { true }
+        store.settle = .zero
+        var needs = #"["api", "main_key", "key"]"#
+        store.plugin = { _ in #"redde-push work {"profile": "scout", "engine": "none", "setup": \#(needs), "wanted": ["c1"], "work": []}"# }
+        var saved: [JSONValue] = []
+        store.saveAPISettings = { body in
+            saved.append(body)
+            needs = "[]"
+            return .object(["ok": .bool(true), "hot_served": .bool(true), "live": .object(["applied": .bool(true), "state": .string("connected")])])
+        }
+        await store.refresh("scout")
+        #expect(store.offersTurnOn("scout", chat: "c1") && !store.offersTurnOn("scout", chat: "c2"), "over the chat that wanted one only")
+        #expect(await store.turnOn("scout") == nil)
+        // The main profile's API on with a key of its own, then the bot's key: never the same key.
+        #expect(saved.count == 2)
+        #expect(saved.first?["enabled"]?.bool == true && saved.first?["profile"] == nil)
+        let main = try #require(saved.first?["env"]?["API_SERVER_KEY"]?.string)
+        let bot = try #require(saved.last?["env"]?["API_SERVER_KEY"]?.string)
+        #expect(saved.last?["profile"]?.string == "scout" && saved.last?["enabled"] == nil, "a bot's API is the main listener's: only its key")
+        #expect(main.count == 64 && bot.count == 64 && main != bot)
+        #expect(!store.offersTurnOn("scout", chat: "c1"), "on: nothing more to offer")
+    }
+
+    @Test func turningOnNeverReplacesAKeyThatsThere() async {
+        let store = Workstreams()
+        store.connection = { "lab" }
+        store.reachable = { true }
+        store.canTurnOn = { true }
+        store.settle = .zero
+        var needs = #"["api"]"#
+        store.plugin = { _ in #"redde-push work {"profile": "default", "engine": "none", "setup": \#(needs), "wanted": [], "work": []}"# }
+        var saved: [JSONValue] = []
+        store.saveAPISettings = { body in saved.append(body); needs = "[]"; return .object(["ok": .bool(true)]) }
+        await store.refresh("default")
+        #expect(await store.turnOn("default") == nil)
+        #expect(saved == [.object(["enabled": .bool(true)])], "the API on, its key left as it is")
+    }
+
+    @Test func turningOnSaysWhyNotAndWhenARestartIsLeft() async {
+        let store = Workstreams()
+        store.connection = { "lab" }
+        store.reachable = { true }
+        store.canTurnOn = { true }
+        store.settle = .zero
+        store.plugin = { _ in #"redde-push work {"profile": "default", "setup": ["api"], "wanted": ["c1"], "work": []}"# }
+        await store.refresh("default")
+        #expect(store.offersTurnOn("default", chat: "c1"))
+        // Hermes refused (a 409 with its reason, or an adapter it couldn't build).
+        store.saveAPISettings = { _ in .object(["ok": .bool(true), "live": .object(["applied": .bool(false), "state": .string("unavailable"), "detail": .string("port 8642 is taken")])]) }
+        #expect(await store.turnOn("default")?.contains("port 8642 is taken") == true)
+        // Saved, but the plugin still sees no API: a restart is left to the person.
+        store.saveAPISettings = { _ in .object(["ok": .bool(true), "hot_served": .bool(false)]) }
+        #expect(await store.turnOn("default")?.contains("Restart Hermes") == true)
+        // Not over the Dashboard: nothing offered.
+        store.canTurnOn = { false }
+        #expect(!store.offersTurnOn("default", chat: "c1"))
+    }
+
     @Test func stopsOneAndSaysWhyNot() async {
         let store = Workstreams()
         store.reachable = { true }

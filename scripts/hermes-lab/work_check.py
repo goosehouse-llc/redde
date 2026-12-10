@@ -185,8 +185,15 @@ async def main():
         # which a bot made over the Dashboard has only once the person sets one.
         env = Path(os.environ["HERMES_HOME"]) / "profiles" / "scout" / ".env"
         env.write_text((env.read_text() if env.exists() else "") + "\nAPI_SERVER_KEY=lab-scout-key-lab-scout\n")
-    chat = await dash.create({"profile": "scout", "title": "Bot Chat", "hidden": True,
-                                              "follow_profile_config": True, "close_on_disconnect": False})
+    for attempt in range(10):
+        try:   # (Hermes 1.0 may not serve a profile made a moment ago yet: "profile_mismatch")
+            chat = await dash.create({"profile": "scout", "title": "Bot Chat", "hidden": True,
+                                      "follow_profile_config": True, "close_on_disconnect": False})
+            break
+        except RuntimeError as error:
+            if "profile_mismatch" not in str(error) or attempt == 9:
+                raise
+            await asyncio.sleep(1)
     await dash.submit(chat["session_id"], "lab:work hand it off", profile="scout")
     bot, deadline = None, time.time() + 150
     while time.time() < deadline:

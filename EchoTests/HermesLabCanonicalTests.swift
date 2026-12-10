@@ -313,3 +313,68 @@ struct HermesLabWorkTests {
                     "\(String(describing: after)), error: \(String(describing: opened.lastError))")
     }
 }
+
+/// Turn On Workstreams (plugin 1.65.0) on a Hermes 1.0 whose API was never set up: the agent's
+/// hand-off refused, Redde offering Turn On over that chat, the API switched on over the Dashboard
+/// with no restart, and the same ask then running as a workstream. Skips unless that lab is up
+/// (`scripts/hermes-lab/lab.sh worksetup v1.0.0`, or `LAB_NO_API=1 LAB_OWN_HOME=1 … up v1.0.0 push`).
+@MainActor
+@Suite(.serialized)
+struct HermesLabWorkSetupTests {
+    private static func report(_ ok: Bool, _ what: String, _ detail: String = "") { HermesLabApprovalTests.report(ok, what, detail) }
+
+    @Test func workstreamsAreTurnedOnFromTheChatThatWantedOne() async throws {
+        guard let client = await HermesLabApprovalTests.client(), client.sessionAuthority else {
+            print("LAB SKIP: no Hermes 1.0 lab (scripts/hermes-lab/lab.sh worksetup v1.0.0)")
+            return
+        }
+        defer { client.disconnect() }
+        let store = Workstreams()
+        store.connection = { "lab-setup" }
+        store.reachable = { true }
+        store.canTurnOn = { true }
+        store.plugin = PushService.command(over: client)
+        store.saveAPISettings = { body in try await client.restJSON("PUT", "api/messaging/platforms/api_server", body: body) }
+        await store.refresh("default")
+        guard store.setup[store.key("default")]?.contains(.api) == true else {
+            print("LAB SKIP: this lab's Hermes API is on already (LAB_NO_API=1)")
+            return
+        }
+
+        let settings = Settings(defaults: UserDefaults(suiteName: "lab-work-setup-\(UUID().uuidString)")!)
+        settings.transport = .hermesServe
+        settings.serveURL = HermesLabApprovalTests.dashboard.absoluteString
+        settings.serveUsername = "lab"
+        let chat = Conversation(settings: settings,
+                                store: ConversationStore(directory: FileManager.default.temporaryDirectory.appending(path: "lab-work-setup-\(UUID().uuidString)")),
+                                transportOverride: HermesServeTransport(client: client), dashboard: client)
+        func ask() async throws {
+            let before = chat.messages.count
+            _ = chat.send("lab:work hand it off")
+            for _ in 0 ..< 600 {
+                try await Task.sleep(for: .milliseconds(50))
+                if !chat.isStreaming, chat.outbox.isEmpty, chat.messages.count >= before + 2 { break }
+            }
+        }
+        try await ask()
+        await store.refresh("default")
+        let stored = chat.serverSessionID
+        Self.report(store.offersTurnOn("default", chat: stored) && store.of("default", chat: stored).isEmpty,
+                    "the agent's hand-off is refused, and Redde offers Turn On over that chat",
+                    "setup: \(String(describing: store.setup)), wanted: \(String(describing: store.wanted)), chat: \(String(describing: stored))")
+
+        let problem = await store.turnOn("default")
+        Self.report(problem == nil && store.setup[store.key("default")] == nil && !store.offersTurnOn("default", chat: stored),
+                    "Turn On switches the API on over the Dashboard, with no restart", problem ?? "setup: \(String(describing: store.setup))")
+
+        try await ask()
+        var done: Workstream?
+        for _ in 0 ..< 90 {
+            await store.refresh("default")
+            done = store.of("default", chat: stored).first
+            if done?.status == .done { break }
+            try await Task.sleep(for: .seconds(1))
+        }
+        Self.report(done?.status == .done, "asked again, the job runs as a workstream and is done", "\(String(describing: done))")
+    }
+}

@@ -12730,6 +12730,113 @@
         }
       }
     },
+    "%@ needs a key of its own for the Hermes API to run them. Turn On makes one. It stays on the server for the Redde plugin, so you won't need it." : {
+      "comment" : "The Work sheet: what Turn On Workstreams does when only this bot lacks a key",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ skal have sin egen nøgle til Hermes API for at køre dem. »Slå arbejdsspor til« laver en. Den bliver på serveren til Redde-plugin'et, så du får ikke brug for den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht einen eigenen Schlüssel für die Hermes API, um sie auszuführen. „Arbeitsstränge einschalten“ erstellt einen. Er bleibt für das Redde-Plug-in auf dem Server, du brauchst ihn also nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita una clave propia de la Hermes API para ejecutarlas. «Activar líneas de trabajo» crea una. Se queda en el servidor para el plugin de Redde, así que no la necesitarás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin de sa propre clé pour la Hermes API afin de les exécuter. « Activer les chantiers » en crée une. Elle reste sur le serveur pour le plug-in Redde : vous n’en aurez pas besoin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha bisogno di una chiave propria per la Hermes API per eseguirli. «Attiva filoni di lavoro» ne crea una. Resta sul server per il plug-in di Redde, quindi non ti servirà."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@がワークストリームを実行するには、Hermes API用の専用キーが必要です。「ワークストリームをオンにする」で作成します。キーはReddeプラグイン用にサーバ上に保存されるため、ご自身で使う必要はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 작업 흐름을 실행하려면 Hermes API용 자체 키가 필요합니다. ‘작업 흐름 켜기’를 누르면 키를 만듭니다. 키는 Redde 플러그인을 위해 서버에 보관되므로 직접 사용할 필요가 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ trenger en egen nøkkel til Hermes API for å kjøre dem. «Slå på arbeidsspor» lager en. Den blir på serveren for Redde-tillegget, så du trenger den ikke."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft een eigen sleutel voor de Hermes API nodig om ze uit te voeren. ‘Zet werkstromen aan’ maakt er een. Die blijft op de server voor de Redde-plug-in, dus je hebt hem niet nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ potrzebuje własnego klucza do Hermes API, aby je uruchamiać. „Włącz wątki pracy” go tworzy. Zostaje na serwerze dla wtyczki Redde, więc nie będzie ci potrzebny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa de uma chave própria da Hermes API para executá-las. “Ativar frentes de trabalho” cria uma. Ela fica no servidor para o plugin do Redde, então você não vai precisar dela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ нужен собственный ключ Hermes API, чтобы запускать их. «Включить рабочие потоки» создаёт его. Он хранится на сервере для плагина Redde, так что вам он не понадобится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behöver en egen nyckel till Hermes API för att köra dem. ”Slå på arbetsspår” skapar en. Den stannar på servern för Redde-pluginet, så du behöver den inte."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, bunları çalıştırmak için kendine ait bir Hermes API anahtarına ihtiyaç duyar. “İş akışlarını aç” bir tane oluşturur. Anahtar Redde eklentisi için sunucuda kalır, yani ona ihtiyacın olmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ потрібен власний ключ Hermes API, щоб запускати їх. «Увімкнути робочі потоки» створює його. Він зберігається на сервері для плагіна Redde, тож вам він не знадобиться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要自己的 Hermes API 密钥才能运行工作流。“打开工作流”会创建一个。密钥保存在服务器上供 Redde 插件使用，你无需使用它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要自己的 Hermes API 金鑰才能執行工作流。「開啟工作流」會建立一個。金鑰保存在伺服器上供 Redde 外掛使用，你不需要使用它。"
+          }
+        }
+      }
+    },
     "%@ needs your %@ key, in Settings → Voice → Voice mode." : {
       "localizations" : {
         "da" : {
@@ -27274,16 +27381,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld point sur un objectif"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld points sur des objectifs"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point sur un objectif"
                 }
               },
               "other" : {
@@ -27298,16 +27405,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld verifica di un obiettivo"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld verifiche di obiettivi"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld verifica di un obiettivo"
                 }
               },
               "other" : {
@@ -27382,12 +27489,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld podsumowanie celu"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27398,6 +27499,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld podsumowań celów"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld podsumowanie celu"
                 }
               },
               "other" : {
@@ -27412,16 +27519,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld acompanhamento de meta"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld acompanhamentos de metas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld acompanhamento de meta"
                 }
               },
               "other" : {
@@ -27436,12 +27543,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld проверка цели"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27452,6 +27553,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld проверок целей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld проверка цели"
                 }
               },
               "other" : {
@@ -27502,12 +27609,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld перевірка мети"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27518,6 +27619,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld перевірок цілей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld перевірка мети"
                 }
               },
               "other" : {
@@ -27614,16 +27721,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld message de discussion de groupe"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld messages de discussions de groupe"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld message de discussion de groupe"
                 }
               },
               "other" : {
@@ -27638,16 +27745,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld messaggio di chat di gruppo"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld messaggi di chat di gruppo"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld messaggio di chat di gruppo"
                 }
               },
               "other" : {
@@ -27722,12 +27829,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld wiadomość z czatu grupowego"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27738,6 +27839,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld wiadomości z czatów grupowych"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiadomość z czatu grupowego"
                 }
               },
               "other" : {
@@ -27752,16 +27859,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mensagem de conversa em grupo"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld mensagens de conversas em grupo"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mensagem de conversa em grupo"
                 }
               },
               "other" : {
@@ -27776,12 +27883,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld сообщение в групповом чате"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27792,6 +27893,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld сообщений в групповых чатах"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld сообщение в групповом чате"
                 }
               },
               "other" : {
@@ -27842,12 +27949,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld повідомлення в груповому чаті"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -27858,6 +27959,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld повідомлень у групових чатах"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повідомлення в груповому чаті"
                 }
               },
               "other" : {
@@ -27955,16 +28062,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld avait déjà changé ou disparu."
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld avaient déjà changé ou disparu."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld avait déjà changé ou disparu."
                 }
               },
               "other" : {
@@ -27979,16 +28086,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld era già cambiato o sparito."
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld erano già cambiati o spariti."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld era già cambiato o sparito."
                 }
               },
               "other" : {
@@ -28063,12 +28170,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld już się zmienił lub zniknął."
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -28079,6 +28180,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld już się zmieniło lub zniknęło."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld już się zmienił lub zniknął."
                 }
               },
               "other" : {
@@ -28093,16 +28200,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld já tinha mudado ou sumido."
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld já tinham mudado ou sumido."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld já tinha mudado ou sumido."
                 }
               },
               "other" : {
@@ -28117,12 +28224,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld уже изменилось или исчезло."
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -28133,6 +28234,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld уже изменились или исчезли."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld уже изменилось или исчезло."
                 }
               },
               "other" : {
@@ -28183,12 +28290,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld вже змінився або зник."
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -28199,6 +28300,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld вже змінилися або зникли."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld вже змінився або зник."
                 }
               },
               "other" : {
@@ -30160,16 +30267,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld e-mail repéré"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld e-mails repérés"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld e-mail repéré"
                 }
               },
               "other" : {
@@ -30184,16 +30291,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld email segnalata"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld email segnalate"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld email segnalata"
                 }
               },
               "other" : {
@@ -30268,12 +30375,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld trafienie w poczcie"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -30284,6 +30385,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld trafień w poczcie"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trafienie w poczcie"
                 }
               },
               "other" : {
@@ -30298,16 +30405,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld e-mail encontrado"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld e-mails encontrados"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld e-mail encontrado"
                 }
               },
               "other" : {
@@ -30322,12 +30429,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld письмо по правилу"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -30338,6 +30439,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld писем по правилам"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld письмо по правилу"
                 }
               },
               "other" : {
@@ -30388,12 +30495,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld лист за правилом"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -30404,6 +30505,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld листів за правилами"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld лист за правилом"
                 }
               },
               "other" : {
@@ -37252,16 +37359,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld réponse"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld réponses"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld réponse"
                 }
               },
               "other" : {
@@ -37276,16 +37383,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld risposta"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld risposte"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld risposta"
                 }
               },
               "other" : {
@@ -37360,12 +37467,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld odpowiedź"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -37376,6 +37477,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld odpowiedzi"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld odpowiedź"
                 }
               },
               "other" : {
@@ -37390,16 +37497,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld resposta"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld respostas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resposta"
                 }
               },
               "other" : {
@@ -37414,12 +37521,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ответ"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -37430,6 +37531,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ответов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ответ"
                 }
               },
               "other" : {
@@ -37480,12 +37587,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld відповідь"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -37496,6 +37597,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld відповідей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld відповідь"
                 }
               },
               "other" : {
@@ -39326,16 +39433,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld discussion à part"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld discussions à part"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld discussion à part"
                 }
               },
               "other" : {
@@ -39350,13 +39457,13 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
+              "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld chat a parte"
                 }
               },
-              "many" : {
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld chat a parte"
@@ -39434,12 +39541,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld czat poboczny"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -39450,6 +39551,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld czatów pobocznych"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld czat poboczny"
                 }
               },
               "other" : {
@@ -39464,16 +39571,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld chat paralelo"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld chats paralelos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chat paralelo"
                 }
               },
               "other" : {
@@ -39488,12 +39595,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld побочный чат"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -39504,6 +39605,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld побочных чатов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld побочный чат"
                 }
               },
               "other" : {
@@ -39554,12 +39661,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld побічний чат"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -39570,6 +39671,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld побічних чатів"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld побічний чат"
                 }
               },
               "other" : {
@@ -40417,24 +40524,6 @@
     "%lld tickets left" : {
       "comment" : "Ticket Stubs: under a watch list's name, how many films aren't watched yet",
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ticket left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tickets left"
-                }
-              }
-            }
-          }
-        },
         "da" : {
           "variations" : {
             "plural" : {
@@ -40466,6 +40555,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld Tickets übrig"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ticket left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tickets left"
                 }
               }
             }
@@ -40588,12 +40695,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Został %lld bilet"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -40604,6 +40705,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Zostało %lld biletów"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Został %lld bilet"
                 }
               },
               "other" : {
@@ -40636,12 +40743,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Остался %lld билет"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -40652,6 +40753,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Осталось %lld билетов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Остался %lld билет"
                 }
               },
               "other" : {
@@ -40702,12 +40809,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Залишився %lld квиток"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -40718,6 +40819,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Залишилося %lld квитків"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Залишився %lld квиток"
                 }
               },
               "other" : {
@@ -44797,16 +44904,16 @@
         "fr" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld nouvelle d’un chantier"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld nouvelles de chantiers"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nouvelle d’un chantier"
                 }
               },
               "other" : {
@@ -44821,16 +44928,16 @@
         "it" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aggiornamento di un filone di lavoro"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld aggiornamenti di filoni di lavoro"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aggiornamento di un filone di lavoro"
                 }
               },
               "other" : {
@@ -44905,12 +45012,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld aktualizacja wątku pracy"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -44921,6 +45022,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld aktualizacji wątków pracy"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aktualizacja wątku pracy"
                 }
               },
               "other" : {
@@ -44935,16 +45042,16 @@
         "pt-BR" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld atualização de frente de trabalho"
-                }
-              },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld atualizações de frentes de trabalho"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld atualização de frente de trabalho"
                 }
               },
               "other" : {
@@ -44959,12 +45066,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld обновление рабочего потока"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -44975,6 +45076,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld обновлений рабочих потоков"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld обновление рабочего потока"
                 }
               },
               "other" : {
@@ -45025,12 +45132,6 @@
         "uk" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld оновлення робочого потоку"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -45041,6 +45142,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld оновлень робочих потоків"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld оновлення робочого потоку"
                 }
               },
               "other" : {
@@ -154885,7 +154992,6 @@
       }
     },
     "Default bot" : {
-      "comment" : "Settings › General: the bot whose chat Redde opens in, and that voice from outside the app talks to",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -170713,7 +170819,7 @@
       }
     },
     "Due Today" : {
-      "comment" : "The Today page: the heading over the dated items on every list that are due today or overdue",
+      "comment" : "What's New 2.8: Today's list of what's due, ticked off there",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -223892,6 +223998,113 @@
         }
       }
     },
+    "Hermes didn't turn them on: %@" : {
+      "comment" : "Turn On Workstreams failed: the server's reason follows",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes slog dem ikke til: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes hat sie nicht eingeschaltet: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes no las activó: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes ne les a pas activés : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes non li ha attivati: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermesでワークストリームをオンにできませんでした：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes에서 작업 흐름을 켜지 못했습니다: %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes slo dem ikke på: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes heeft ze niet aangezet: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes ich nie włączył: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Hermes não as ativou: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes не включил их: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes slog inte på dem: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes bunları açamadı: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes не увімкнув їх: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 未能打开工作流：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 無法開啟工作流：%@"
+          }
+        }
+      }
+    },
     "Hermes doesn't hand this one out: it holds credentials." : {
       "localizations" : {
         "da" : {
@@ -226992,6 +227205,220 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hermes 會在過程中重新啟動，暫時不會回應任何內容。這可能需要幾分鐘。"
+          }
+        }
+      }
+    },
+    "Hermes runs them through its API, which is off. Turn On switches it on and makes the keys it needs. They stay on the server for the Redde plugin, so you won't need them. By default the API answers only on the server itself." : {
+      "comment" : "The Work sheet: what Turn On Workstreams does when the server's Hermes API is off",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes kører dem via sit API, som er slået fra. »Slå arbejdsspor til« slår det til og laver de nøgler, der skal bruges. De bliver på serveren til Redde-plugin'et, så du får ikke brug for dem. Som standard svarer API'et kun på selve serveren."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes führt sie über seine API aus, die aus ist. „Arbeitsstränge einschalten“ schaltet sie ein und erstellt die nötigen Schlüssel. Sie bleiben für das Redde-Plug-in auf dem Server, du brauchst sie also nicht. Standardmäßig antwortet die API nur auf dem Server selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes las ejecuta a través de su API, que está desactivada. «Activar líneas de trabajo» la activa y crea las claves que necesita. Se quedan en el servidor para el plugin de Redde, así que no las necesitarás. De forma predeterminada, la API solo responde en el propio servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes les exécute via son API, qui est désactivée. « Activer les chantiers » l’active et crée les clés nécessaires. Elles restent sur le serveur pour le plug-in Redde : vous n’en aurez pas besoin. Par défaut, l’API ne répond que sur le serveur lui-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes li esegue tramite la sua API, che è disattivata. «Attiva filoni di lavoro» la attiva e crea le chiavi necessarie. Restano sul server per il plug-in di Redde, quindi non ti serviranno. Per impostazione predefinita l’API risponde solo sul server stesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HermesはワークストリームをAPI経由で実行しますが、APIはオフになっています。「ワークストリームをオンにする」でAPIをオンにし、必要なキーを作成します。キーはReddeプラグイン用にサーバ上に保存されるため、ご自身で使う必要はありません。デフォルトでは、APIはサーバ自身でのみ応答します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes는 API를 통해 작업 흐름을 실행하지만 API가 꺼져 있습니다. ‘작업 흐름 켜기’를 누르면 API를 켜고 필요한 키를 만듭니다. 키는 Redde 플러그인을 위해 서버에 보관되므로 직접 사용할 필요가 없습니다. 기본적으로 API는 서버 자체에서만 응답합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes kjører dem via API-et sitt, som er slått av. «Slå på arbeidsspor» slår det på og lager nøklene som trengs. De blir på serveren for Redde-tillegget, så du trenger dem ikke. Som standard svarer API-et bare på selve serveren."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes voert ze uit via zijn API, die uit staat. ‘Zet werkstromen aan’ zet die aan en maakt de sleutels die nodig zijn. Ze blijven op de server voor de Redde-plug-in, dus je hebt ze niet nodig. Standaard antwoordt de API alleen op de server zelf."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes uruchamia je przez swoje API, które jest wyłączone. „Włącz wątki pracy” włącza je i tworzy potrzebne klucze. Zostają na serwerze dla wtyczki Redde, więc nie będą ci potrzebne. Domyślnie API odpowiada tylko na samym serwerze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Hermes as executa pela API dele, que está desativada. “Ativar frentes de trabalho” a ativa e cria as chaves necessárias. Elas ficam no servidor para o plugin do Redde, então você não vai precisar delas. Por padrão, a API só responde no próprio servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes запускает их через свой API, который выключен. «Включить рабочие потоки» включает его и создаёт нужные ключи. Они хранятся на сервере для плагина Redde, так что вам они не понадобятся. По умолчанию API отвечает только на самом сервере."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes kör dem via sitt API, som är avstängt. ”Slå på arbetsspår” slår på det och skapar nycklarna som behövs. De stannar på servern för Redde-pluginet, så du behöver dem inte. Som standard svarar API:t bara på själva servern."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes bunları API'si üzerinden çalıştırır, ancak API kapalı. “İş akışlarını aç” onu açar ve gereken anahtarları oluşturur. Anahtarlar Redde eklentisi için sunucuda kalır, yani onlara ihtiyacın olmaz. Varsayılan olarak API yalnızca sunucunun kendisinde yanıt verir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes запускає їх через свій API, який вимкнено. «Увімкнути робочі потоки» вмикає його і створює потрібні ключі. Вони зберігаються на сервері для плагіна Redde, тож вам вони не знадобляться. Типово API відповідає лише на самому сервері."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 通过其 API 运行工作流，但 API 已关闭。“打开工作流”会打开 API 并创建所需的密钥。密钥保存在服务器上供 Redde 插件使用，你无需使用它们。默认情况下，API 只在服务器本机上响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 透過其 API 執行工作流，但 API 已關閉。「開啟工作流」會開啟 API 並建立所需的金鑰。金鑰保存在伺服器上供 Redde 外掛使用，你不需要使用它們。預設情況下，API 只會在伺服器本機上回應。"
+          }
+        }
+      }
+    },
+    "Hermes saved it, but its API hasn't started. Restart Hermes to finish." : {
+      "comment" : "Turn On Workstreams: the settings were saved but the server needs a restart",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes gemte det, men dets API er ikke startet. Genstart Hermes for at gøre det færdigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes hat es gespeichert, aber seine API ist nicht gestartet. Starte Hermes neu, um es abzuschließen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes lo guardó, pero su API no se ha iniciado. Reinicia Hermes para terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes l’a enregistré, mais son API n’a pas démarré. Redémarrez Hermes pour terminer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes l’ha salvato, ma la sua API non è partita. Riavvia Hermes per completare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermesに保存されましたが、APIが起動していません。完了するにはHermesを再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes에 저장되었지만 API가 시작되지 않았습니다. 완료하려면 Hermes를 재시작하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes lagret det, men API-et har ikke startet. Start Hermes på nytt for å fullføre."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes heeft het bewaard, maar de API is niet gestart. Start Hermes opnieuw op om het af te ronden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes to zapisał, ale jego API się nie uruchomiło. Uruchom ponownie Hermes, aby dokończyć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Hermes salvou, mas a API dele não iniciou. Reinicie o Hermes para concluir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes сохранил настройки, но его API не запустился. Перезапустите Hermes, чтобы завершить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes sparade det, men dess API har inte startat. Starta om Hermes för att slutföra."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes kaydetti ancak API'si başlamadı. Tamamlamak için Hermes'i yeniden başlat."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes зберіг налаштування, але його API не запустився. Перезапустіть Hermes, щоб завершити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 已保存，但其 API 尚未启动。请重新启动 Hermes 以完成设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 已儲存，但其 API 尚未啟動。請重新啟動 Hermes 以完成設定。"
           }
         }
       }
@@ -383697,7 +384124,6 @@
       }
     },
     "Redde opens in this bot's chat, and voice from Siri, the Action button, a control or the car goes to it. New Chat still starts a chat with the main agent." : {
-      "comment" : "Settings › General › Default bot: footer",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -433227,6 +433653,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示此對話使用了多少模型上下文"
+          }
+        }
+      }
+    },
+    "Shows how to turn workstreams on" : {
+      "comment" : "Over a chat: what tapping the Workstreams are off strip does",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser, hvordan du slår arbejdsspor til"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie du Arbeitsstränge einschaltest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cómo activar las líneas de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre comment activer les chantiers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra come attivare i filoni di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークストリームをオンにする方法を表示します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 흐름을 켜는 방법을 보여 줍니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser hvordan du slår på arbeidsspor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat zien hoe je werkstromen aanzet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, jak włączyć wątki pracy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra como ativar as frentes de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, как включить рабочие потоки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar hur du slår på arbetsspår"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş akışlarının nasıl açılacağını gösterir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, як увімкнути робочі потоки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示如何打开工作流"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示如何開啟工作流"
           }
         }
       }
@@ -520077,6 +520610,113 @@
         }
       }
     },
+    "Turn On Workstreams" : {
+      "comment" : "The Work sheet: sets the server up so the agent can hand jobs to chats of their own",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå arbejdsspor til"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsstränge einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar líneas de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer les chantiers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva filoni di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークストリームをオンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 흐름 켜기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på arbeidsspor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet werkstromen aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz wątki pracy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar frentes de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить рабочие потоки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på arbetsspår"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş akışlarını aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути робочі потоки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开工作流"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟工作流"
+          }
+        }
+      }
+    },
     "Turn the Plugin On" : {
       "localizations" : {
         "da" : {
@@ -539485,7 +540125,7 @@
       }
     },
     "Waiting on you" : {
-      "comment" : "A goal's Who Does What: a step that can't go on without the person",
+      "comment" : "What's New 2.8: every approval and question an agent waits on, in one list",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -561951,6 +562591,220 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作流"
+          }
+        }
+      }
+    },
+    "Workstreams are off on this Hermes" : {
+      "comment" : "Over a chat: the agent wanted to hand a job to a chat of its own, but the server isn't set up for it",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbejdsspor er slået fra på denne Hermes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsstränge sind auf diesem Hermes aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas de trabajo están desactivadas en este Hermes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chantiers sont désactivés sur ce Hermes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I filoni di lavoro sono disattivati su questo Hermes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このHermesではワークストリームがオフです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Hermes에서 작업 흐름이 꺼져 있습니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeidsspor er slått av på denne Hermes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstromen staan uit op deze Hermes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wątki pracy są wyłączone na tym serwerze Hermes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As frentes de trabalho estão desativadas neste Hermes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие потоки выключены на этом Hermes"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbetsspår är avstängda på den här Hermes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Hermes'te iş akışları kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Робочі потоки вимкнено на цьому Hermes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Hermes 上的工作流已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Hermes 上的工作流已關閉"
+          }
+        }
+      }
+    },
+    "Workstreams are on. Ask %@ again." : {
+      "comment" : "The Work sheet: Turn On worked; the person asks the agent again",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbejdsspor er slået til. Spørg %@ igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitsstränge sind an. Frag %@ noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas de trabajo están activadas. Vuelve a pedírselo a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chantiers sont activés. Redemandez à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I filoni di lavoro sono attivi. Chiedi di nuovo a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークストリームがオンになりました。%@にもう一度頼んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 흐름이 켜졌습니다. %@에게 다시 요청하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeidsspor er slått på. Spør %@ igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstromen staan aan. Vraag het %@ opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wątki pracy są włączone. Poproś %@ jeszcze raz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As frentes de trabalho estão ativadas. Peça de novo a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие потоки включены. Попросите %@ ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbetsspår är påslagna. Fråga %@ igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş akışları açık. %@ ile yeniden dene."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Робочі потоки увімкнено. Попросіть %@ ще раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作流已打开。请再问一次%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作流已開啟。請再問一次%@。"
           }
         }
       }

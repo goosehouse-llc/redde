@@ -35,7 +35,7 @@ nonisolated struct Workstream: Equatable, Identifiable, Sendable {
 
     /// The plugin's `work list` answer ("redde-push work {…}"); nil for anything else (a plugin
     /// older than 1.22 answers with its usage).
-    static func parse(_ output: String) -> (profile: String, work: [Workstream])? {
+    static func parse(_ output: String) -> (profile: String, work: [Workstream], setup: Set<Setup>, wanted: [String])? {
         guard let json = PluginReply.json(output, "work"), let rows = json["work"]?.array else { return nil }
         let work = rows.compactMap { row -> Workstream? in
             guard let id = row["id"]?.string, !id.isEmpty, let session = row["session"]?.string, !session.isEmpty else { return nil }
@@ -45,7 +45,19 @@ nonisolated struct Workstream: Equatable, Identifiable, Sendable {
                               asked: row["asked"]?.string ?? "", created: date("created") ?? .now, updated: date("updated") ?? .now,
                               ended: date("ended"), viaAPI: row["engine"]?.string == "api")
         }
-        return (json["profile"]?.string ?? "", work)
+        let setup = Set((json["setup"]?.array ?? []).compactMap { $0.string.flatMap(Setup.init(rawValue:)) })
+        return (json["profile"]?.string ?? "", work, setup, (json["wanted"]?.array ?? []).compactMap(\.string))
+    }
+
+    /// What a Hermes that keeps the Dashboard's chats in its gateway (1.0) lacks before an agent's
+    /// workstreams can run there, through its Hermes API (plugin 1.65.0, `work_runs.setup`).
+    enum Setup: String, Sendable {
+        /// The API is off: turned on, on the main profile, whose listener serves every profile.
+        case api
+        /// The main profile has no key for the API.
+        case mainKey = "main_key"
+        /// This bot has no key of its own.
+        case key
     }
 
     /// The plugin's report of one that ended, as the chat that started it got it (a hidden turn,
@@ -92,6 +104,10 @@ final class Workstreams {
     private(set) var lists: [String: [Workstream]] = [:]
     /// The plugin answered for workstreams on this server (1.22 or later).
     private(set) var available: Set<String> = []
+    /// What an agent's workstreams still need on its Hermes (1.0), by the same key as `lists`.
+    private(set) var setup: [String: Set<Workstream.Setup>] = [:]
+    /// The chats whose agent wanted to start one lately and couldn't for want of that setup.
+    private(set) var wanted: [String: [String]] = [:]
 
     @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: Settings.shared)
     @ObservationIgnored var reachable: () async -> Bool = { @MainActor in
@@ -99,6 +115,15 @@ final class Workstreams {
         return Settings.shared.gatewayEndpoint(profile: "default") != nil
     }
     @ObservationIgnored var connection: () -> String = { Settings.shared.connectionKey }
+    /// Saves the Hermes API's settings for a profile over the Dashboard, as its own Messaging page
+    /// does (Hermes 1.0, `PUT /api/messaging/platforms/api_server`): the running gateway starts it.
+    @ObservationIgnored var saveAPISettings: (JSONValue) async throws -> JSONValue = { body in
+        try await HermesServeClient.shared.restJSON("PUT", "api/messaging/platforms/api_server", body: body)
+    }
+    /// Whether this app can set the API up: it saves over the Dashboard.
+    @ObservationIgnored var canTurnOn: () -> Bool = { Settings.shared.transport == .hermesServe }
+    /// How long Turn On waits for the plugin to see the API running.
+    @ObservationIgnored var settle: Duration = .seconds(1)
     /// How often an agent with a running workstream is read again.
     @ObservationIgnored var interval: Duration = .seconds(5)
     @ObservationIgnored private var followers: [String: Int] = [:]
@@ -121,6 +146,67 @@ final class Workstreams {
         guard let parsed = Workstream.parse(output) else { available.remove(key); lists[key] = nil; return }
         available.insert(key)
         if lists[key] != parsed.work { lists[key] = parsed.work }
+        if setup[key] ?? [] != parsed.setup { setup[key] = parsed.setup.isEmpty ? nil : parsed.setup }
+        if wanted[key] ?? [] != parsed.wanted { wanted[key] = parsed.wanted.isEmpty ? nil : parsed.wanted }
+    }
+
+    /// Whether Redde should offer Turn On over a chat: its agent wanted a workstream there and
+    /// couldn't, and Redde can set the API up (over the Dashboard).
+    func offersTurnOn(_ profile: String, chat: String?) -> Bool {
+        guard canTurnOn(), let chat, setup[key(profile)]?.isEmpty == false else { return false }
+        return wanted[key(profile)]?.contains(chat) == true
+    }
+
+    /// Turns workstreams on for an agent, as the plugin said it needs (`setup`): the Hermes API
+    /// switched on, and a key made for the main profile and for the bot where either has none. A
+    /// key is made here and written to the server's .env; Redde doesn't keep it (the plugin uses it
+    /// there). Never replaces a key that's there. What went wrong, else nil.
+    func turnOn(_ profile: String) async -> String? {
+        let need = setup[key(profile)] ?? []
+        guard !need.isEmpty else { return nil }
+        do {
+            if need.contains(.api) || need.contains(.mainKey) {
+                var body: [String: JSONValue] = [:]
+                if need.contains(.api) { body["enabled"] = .bool(true) }
+                if need.contains(.mainKey) { body["env"] = .object(["API_SERVER_KEY": .string(Self.newKey())]) }
+                try Self.check(await saveAPISettings(.object(body)))
+            }
+            if need.contains(.key), profile != "default" {
+                try Self.check(await saveAPISettings(.object(["profile": .string(profile),
+                                                              "env": .object(["API_SERVER_KEY": .string(Self.newKey())])])))
+            }
+        } catch {
+            return String(localized: "Hermes didn't turn them on: \(error.localizedDescription)",
+                          comment: "Turn On Workstreams failed: the server's reason follows")
+        }
+        // The gateway starts the API as it saves; the plugin sees it a moment later.
+        for _ in 0 ..< 5 {
+            await refresh(profile)
+            if setup[key(profile)] == nil { return nil }
+            try? await Task.sleep(for: settle)
+        }
+        return String(localized: "Hermes saved it, but its API hasn't started. Restart Hermes to finish.",
+                      comment: "Turn On Workstreams: the settings were saved but the server needs a restart")
+    }
+
+    /// A Hermes API key: 32 random bytes, as hex.
+    nonisolated static func newKey() -> String {
+        var generator = SystemRandomNumberGenerator()
+        return (0 ..< 32).map { _ in String(format: "%02x", UInt8.random(in: 0 ... 255, using: &generator)) }.joined()
+    }
+
+    /// The Dashboard's answer to a save: an error where it says it couldn't start the API.
+    nonisolated static func check(_ answer: JSONValue) throws {
+        guard answer["ok"]?.bool != false else { throw Refused(reason: answer["detail"]?.string ?? "") }
+        if let live = answer["live"], live["state"]?.string == "unavailable" || live["state"]?.string == "not_configured" {
+            throw Refused(reason: live["detail"]?.string ?? live["state"]?.string ?? "")
+        }
+    }
+
+    /// Hermes's own words for why it didn't.
+    nonisolated struct Refused: LocalizedError {
+        var reason: String
+        var errorDescription: String? { reason }
     }
 
     /// Stops one mid-turn. What the plugin said when it couldn't, else nil.

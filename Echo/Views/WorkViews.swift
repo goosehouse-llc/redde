@@ -26,6 +26,11 @@ struct WorkStrip: View {
                 Button { showing = true } label: { strip(working: open.count - waiting, waiting: waiting, done: work.count - open.count) }
                     .buttonStyle(.plain)
                     .transition(.move(edge: .top).combined(with: .opacity))
+            } else if let profile, store.offersTurnOn(profile, chat: conversation.serverSessionID) {
+                // The agent wanted to hand a job off here, and this Hermes (1.0) needs its API set up first.
+                Button { showing = true } label: { turnOnStrip }
+                    .buttonStyle(.plain)
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.easeOut(duration: 0.2), value: open.map(\.status.rawValue))
@@ -45,6 +50,25 @@ struct WorkStrip: View {
 
     private var agentName: String {
         conversation.bot?.name ?? Settings.shared.headerTitle
+    }
+
+    private var turnOnStrip: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "square.stack.3d.up").foregroundStyle(theme.accent)
+            Text("Workstreams are off on this Hermes", comment: "Over a chat: the agent wanted to hand a job to a chat of its own, but the server isn't set up for it")
+                .fontWeight(.semibold)
+            Spacer(minLength: 4)
+            Text("Turn On", comment: "Over a chat: opens the Work sheet, to turn workstreams on").foregroundStyle(theme.accent)
+            Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .chatFont(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 12).padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("Shows how to turn workstreams on", comment: "Over a chat: what tapping the Workstreams are off strip does"))
     }
 
     private func strip(working: Int, waiting: Int, done: Int) -> some View {
@@ -95,12 +119,15 @@ struct WorkSheet: View {
     @State private var store = Workstreams.shared
     @State private var stopping: String?
     @State private var problem: String?
+    @State private var turningOn = false
+    @State private var turnedOn = false
 
     var body: some View {
         let work = store.of(profile, chat: chat)
+        let need = store.canTurnOn() ? store.setup[store.key(profile)] ?? [] : []
         NavigationStack {
             Group {
-                if work.isEmpty {
+                if work.isEmpty, need.isEmpty, !turnedOn {
                     ContentUnavailableView {
                         Label { Text("No workstreams", comment: "The Work sheet, empty") } icon: { Image(systemName: "square.stack.3d.up") }
                     } description: {
@@ -108,6 +135,12 @@ struct WorkSheet: View {
                     }
                 } else {
                     List {
+                        if !need.isEmpty { turnOn(need) }
+                        if turnedOn, need.isEmpty {
+                            Label { Text("Workstreams are on. Ask \(agent) again.", comment: "The Work sheet: Turn On worked; the person asks the agent again") }
+                                icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+                                .font(.subheadline)
+                        }
                         if let problem {
                             Text(problem).font(.footnote).foregroundStyle(.red)
                         }
@@ -129,6 +162,38 @@ struct WorkSheet: View {
         }
         .presentationDetents([.medium, .large])
         .task { await store.refresh(profile) }
+    }
+
+    /// Hermes 1.0 runs a Dashboard chat's workstreams through its API: switched on, with keys, here.
+    private func turnOn(_ need: Set<Workstream.Setup>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Workstreams are off on this Hermes", comment: "The Work sheet: the server isn't set up for workstreams yet")
+                .font(.subheadline.weight(.semibold))
+            Group {
+                if need.contains(.api) {
+                    Text("Hermes runs them through its API, which is off. Turn On switches it on and makes the keys it needs. They stay on the server for the Redde plugin, so you won't need them. By default the API answers only on the server itself.",
+                         comment: "The Work sheet: what Turn On Workstreams does when the server's Hermes API is off")
+                } else {
+                    Text("\(agent) needs a key of its own for the Hermes API to run them. Turn On makes one. It stays on the server for the Redde plugin, so you won't need it.",
+                         comment: "The Work sheet: what Turn On Workstreams does when only this bot lacks a key")
+                }
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+            Button {
+                turningOn = true
+                problem = nil
+                Task {
+                    problem = await store.turnOn(profile)
+                    turnedOn = problem == nil
+                    turningOn = false
+                }
+            } label: {
+                if turningOn { ProgressView().controlSize(.small) } else { Text("Turn On Workstreams", comment: "The Work sheet: sets the server up so the agent can hand jobs to chats of their own") }
+            }
+            .prominentButton().controlSize(.small)
+            .disabled(turningOn)
+        }
+        .padding(.vertical, 4)
     }
 
     private func card(_ item: Workstream) -> some View {

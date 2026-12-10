@@ -22,6 +22,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 log = logging.getLogger("redde-push")
 
@@ -132,6 +133,42 @@ def owner_runs_chats() -> bool:
     except Exception:
         log.debug("redde-push: no session owner to ask", exc_info=True)
         return False
+
+
+def has_key(profile: str, home: Path) -> bool:
+    """Whether a profile has an API key of its own: as the running API checks it, or with no API
+    running, in the profile's .env (`home`, its folder)."""
+    api = adapter()
+    if api is not None:
+        return bool(_key(api, profile))
+    try:
+        lines = (Path(home) / ".env").read_text().splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        name, _, value = line.partition("=")
+        if name.strip().removeprefix("export ").strip() == "API_SERVER_KEY" and value.strip().strip("'\""):
+            return True
+    return False
+
+
+def setup(root: Path, profile: str) -> list[str]:
+    """What a gateway that keeps the Dashboard's chats (Hermes 1.0) lacks before a Dashboard chat
+    of this profile can start workstreams, which run through its Hermes API: "api", the API is off
+    (turned on on the main profile, whose listener serves every profile); "main_key", the main
+    profile has no key for it; "key", this bot has none of its own. Redde's Turn On Workstreams
+    gives them over the Dashboard (`PUT /api/messaging/platforms/api_server`), never replacing a
+    key that's there. Empty where nothing is missing, or the Dashboard's chats aren't the gateway's."""
+    if not owner_runs_chats():
+        return []
+    need = []
+    if adapter() is None:
+        need.append("api")
+        if not has_key("default", root):
+            need.append("main_key")
+    if profile not in ("", "default") and not has_key(profile, Path(root) / "profiles" / profile):
+        need.append("key")
+    return need
 
 
 def running(session: str) -> bool:

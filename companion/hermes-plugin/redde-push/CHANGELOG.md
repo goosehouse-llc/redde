@@ -3,6 +3,14 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.65.0 (2026-12-10)
+
+- Hermes 1.0: Redde can turn workstreams on for you. Where a Dashboard chat's workstreams can't run
+  yet (the Hermes API is off, or a bot has no key of its own for it), the agent says so and Redde
+  shows Turn On over that chat. It switches the API on and gives each profile that needs one a key,
+  through the Dashboard's own setting for it: no restart, and a key that's already there is never
+  replaced. The keys stay on the server, for the plugin; you never need them.
+
 ## 1.64.0 (2026-12-10)
 
 - Hermes 1.0: a chat in Redde over the Dashboard can hand work off to a workstream again. Hermes

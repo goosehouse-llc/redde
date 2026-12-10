@@ -233,9 +233,12 @@ class GatewayTests(unittest.TestCase):
         self.asked, self.runs = [], {}
         self._ask = work.work_runs.ask
         work.work_runs.ask = self.fake_ask
+        self._has_key, self.keys = work.work_runs.has_key, {"default", "coder"}
+        work.work_runs.has_key = lambda profile, home: profile in self.keys
 
     def tearDown(self):
         work.work_runs.ask = self._ask
+        work.work_runs.has_key = self._has_key
         sys.modules.pop("gateway.run", None)
         sys.modules.pop("tui_gateway.server", None)
         self.dir.cleanup()
@@ -290,12 +293,48 @@ class GatewayTests(unittest.TestCase):
         self.assertIn("error", self.start(platform="gui"))
         self.assertEqual(self.asked, [])
 
-    def test_a_bot_with_no_key_of_its_own_is_told_what_to_set(self):
-        work.work_runs.ask = self._ask
+    def test_a_bot_with_no_key_of_its_own_is_told_how_to_turn_them_on(self):
         self.owner(active=True)
-        said = self.start(platform="gui")
-        row = work.Store(self.home).get("W1")
-        self.assertIn("API_SERVER_KEY", str(said.get("error") or (row or {}).get("last")))
+        self.keys.discard("coder")
+        self.assertEqual(self.start(platform="gui"), {"error": work.SETUP_NEEDED})
+        self.assertIsNone(work.Store(self.home).get("W1"), "nothing kept that never started")
+        self.assertEqual(self.asked, [])
+        # The app's list says so, and which chat wanted one: Redde offers Turn On over it.
+        listed = json.loads(work.slash(Path(self.dir.name), ["list", "coder"])[len("redde-push work "):])
+        self.assertEqual((listed["setup"], listed["wanted"]), (["key"], ["api_chat"]))
+        self.keys.add("coder")
+        listed = json.loads(work.slash(Path(self.dir.name), ["list", "coder"])[len("redde-push work "):])
+        self.assertEqual((listed["setup"], listed["wanted"]), ([], []), "turned on: nothing more to offer")
+
+    def test_with_its_api_off_a_dashboard_chat_is_told_how_to_turn_them_on(self):
+        # Hermes 1.0 with no API: the gateway keeps the Dashboard's chats, and has no API server.
+        self.owner(active=True)
+        sys.modules["gateway.run"] = types.SimpleNamespace(_gateway_runner_ref=lambda: types.SimpleNamespace(adapters={}))
+        sys.modules["tui_gateway.server"] = FakeServer()   # (loaded in the gateway too: not used there)
+        self.assertEqual(self.start(platform="gui"), {"error": work.SETUP_NEEDED})
+        # A chat elsewhere still hears it can't, as before.
+        self.assertIn("runs elsewhere", self.start(platform="telegram")["error"])
+
+    def test_the_work_list_says_what_turning_them_on_needs(self):
+        root = Path(self.dir.name)
+        work.work_runs.has_key = self._has_key   # (the real one: the API's key, else the profile's .env)
+        def setup(profile):
+            return json.loads(work.slash(root, ["list", profile])[len("redde-push work "):])["setup"]
+        # Not a gateway that keeps the Dashboard's chats (Hermes 0.23 and earlier): nothing to set up.
+        self.owner(active=False)
+        self.assertEqual(setup("coder"), [])
+        self.owner(active=True)
+        # The API on: a bot with no key of its own needs one; the main agent, nothing.
+        self.assertEqual(setup("default"), [])
+        self.assertEqual(setup("coder"), ["key"])
+        # The API off: turned on, with a key for the main profile where it has none.
+        sys.modules["gateway.run"] = types.SimpleNamespace(_gateway_runner_ref=lambda: types.SimpleNamespace(adapters={}))
+        self.assertEqual(setup("default"), ["api", "main_key"])
+        self.assertEqual(setup("coder"), ["api", "main_key", "key"])
+        # A key that's there is never asked for again (nor replaced).
+        (root / ".env").write_text("API_SERVER_ENABLED=false\nexport API_SERVER_KEY='kept-kept-kept-kept'\n")
+        (self.home / ".env").write_text("API_SERVER_KEY=coder-coder-coder-coder\n")
+        self.assertEqual(setup("coder"), ["api"])
 
     def test_a_chat_elsewhere_in_the_gateway_is_told_it_cant(self):
         said = self.start(platform="telegram")
