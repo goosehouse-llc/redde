@@ -71,7 +71,10 @@ async def main():
     goals = redde.goals
 
     # ---- a goal
-    made = goals.set_up(HOME, "default", "Lab goal", "2027-01-01", ["Lab step one", "Lab step two"])
+    # (Since plugin 1.35 a step is someone's: the person's a checklist item, the agent's a card that
+    # starts at once, the plan having been agreed in the chat.)
+    made = goals.set_up(HOME, "default", "Lab goal", "2027-01-01",
+                        [{"title": "Lab step one", "who": "you"}, {"title": "Lab step two", "who": "agent"}])
     print(f"  info  set: {json.dumps(made)}")
     goal = made.get("set")
     kept = next((g for g in goals.load(HOME) if g.get("id") == goal), {})
@@ -80,8 +83,9 @@ async def main():
     print(f"  info  check-ins: {json.dumps(check_in.get('schedule'))}, next {check_in.get('next_run_at')}")
     cards = [s.get("card") for s in kept.get("steps") or []]
     statuses = goals._card_statuses(goal)
-    report(all(cards) and [statuses.get(c) for c in cards] == ["triage", "triage"],
-           "its steps are Kanban cards in triage under the goal's tenant", f"{cards} {statuses}")
+    report(len(cards) == 2 and cards[0] is None and bool(cards[1]) and statuses.get(cards[1]) not in (None, "triage", "archived"),
+           "the agent's step is a Kanban card under the goal's tenant, let go at once; the person's has none",
+           f"{cards} {statuses}")
     await asyncio.sleep(35)   # (the reader has seen the job once: a run from now on is news)
     rest(opener, "POST", f"/api/cron/jobs/{check_in.get('id')}/trigger?profile=default")
     deadline, note = time.time() + 150, None
@@ -97,10 +101,9 @@ async def main():
         if listed.startswith("redde-push goals ") else {}
     report((found.get("progress") or {}).get("done") == 1 and len(found.get("steps") or []) == 2,
            "/redde-push goals list gives it back with its progress", listed[:300])
-    # Approved in Redde: a card in triage moved to Ready (it has an assignee) or To do, as the app
-    # does (PATCH, then POST …/dispatch): does the goal's agent take it up?
-    for card, target in zip(cards, ("ready", "todo")):
-        rest(opener, "PATCH", f"/api/plugins/kanban/tasks/{card}", {"status": target})
+    # The agent's card, Ready from the start: does the goal's agent take it up (POST …/dispatch, as
+    # the board's own tick would)?
+    cards = [c for c in cards if c]
     try:
         rest(opener, "POST", "/api/plugins/kanban/dispatch")
     except Exception as error:
@@ -111,11 +114,9 @@ async def main():
         if all(now_status.get(c) not in ("ready", "todo", "triage") for c in cards):
             break
         await asyncio.sleep(5)
-    print(f"  info  approved cards now: {now_status}")
-    report(now_status.get(cards[0]) not in ("ready", "todo", "triage", None),
-           "a card approved to Ready is taken up by the goal's agent", json.dumps(now_status))
-    report(now_status.get(cards[1]) not in ("ready", "todo", "triage", None),
-           "and one approved to To do is promoted and taken up too", json.dumps(now_status))
+    print(f"  info  the agent's card now: {now_status}")
+    report(bool(cards) and all(now_status.get(c) not in ("ready", "todo", "triage", None) for c in cards),
+           "the agent's card is taken up by the goal's agent", json.dumps(now_status))
     for card in cards:   # (done: their workers, on the stub, would keep the lab busy)
         try:
             rest(opener, "PATCH", f"/api/plugins/kanban/tasks/{card}", {"status": "done", "summary": "lab"})
