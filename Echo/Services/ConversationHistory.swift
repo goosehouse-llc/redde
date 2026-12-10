@@ -35,6 +35,10 @@ extension Conversation {
         var out: [Message] = []
         /// Tool rows that came before the reply they belong to.
         var waiting: [ToolActivity] = []
+        /// The calls an assistant row asked for, by id: the canonical session owner (Hermes 1.0's
+        /// Dashboard, the 0.23 Webapp) keeps rows as stored, the call on the assistant row and only
+        /// its id and result on the tool row (`toolCalls`).
+        var calls: [String: (name: String, args: JSONValue?)] = [:]
         var nextAssistantBeginsTurn = false
         for row in rows {
             let role = row["role"]?.string
@@ -64,6 +68,7 @@ extension Conversation {
                     nextAssistantBeginsTurn = true
                 }
             case "assistant":
+                calls.merge(Self.toolCalls(of: row)) { _, new in new }
                 var m = Message(role: .assistant, text: text, createdAt: when)
                 m.reasoning = row["reasoning"]?.string ?? ""
                 guard !m.text.isEmpty || !m.reasoning.isEmpty else { continue }
@@ -73,9 +78,11 @@ extension Conversation {
                 waiting = []
                 out.append(m)
             case "tool":
-                guard let name = row["name"]?.string else { continue }
-                // The row carries the call; its result only for the edit tools.
-                let call = ToolActivity.unwrapped(name: name, args: row["args"])
+                let asked = row["tool_call_id"]?.string.flatMap { calls[$0] }
+                guard let name = row["name"]?.string ?? asked?.name ?? row["tool_name"]?.string else { continue }
+                // The row carries the call; its result only for the edit tools. A stored row, only
+                // the result: the call is the assistant row's.
+                let call = ToolActivity.unwrapped(name: name, args: row["args"] ?? asked?.args)
                 let tool = ToolActivity(name: call.name, preview: row["context"]?.string?.nilIfEmpty, status: .completed,
                                         args: ToolActivity.args(call.name, call.args), output: ToolActivity.output(call.name, row["content"]))
                 if let last = out.indices.last, out[last].role == .assistant {
@@ -89,6 +96,18 @@ extension Conversation {
             }
         }
         return Self.foldingContinuations(out)
+    }
+
+    /// An assistant row's tool calls as stored (`tool_calls: [{id, function: {name, arguments}}]`,
+    /// the arguments JSON as text), by call id.
+    nonisolated static func toolCalls(of row: JSONValue) -> [String: (name: String, args: JSONValue?)] {
+        var out: [String: (name: String, args: JSONValue?)] = [:]
+        for call in row["tool_calls"]?.array ?? [] {
+            guard let id = (call["id"] ?? call["call_id"])?.string, let name = call["function"]?["name"]?.string else { continue }
+            let stored = call["function"]?["arguments"]
+            out[id] = (name, stored?.string.flatMap { try? JSONValue.parse(Data($0.utf8)) } ?? stored)
+        }
+        return out
     }
 
     /// Hermes's word to the model to go on in the same turn ("[System: Continue now. …]", from its

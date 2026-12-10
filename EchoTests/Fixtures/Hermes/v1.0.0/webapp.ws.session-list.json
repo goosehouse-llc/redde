@@ -1,0 +1,42 @@
+{
+  "kind": "ws",
+  "method": "session.list",
+  "params": {
+    "limit": 50
+  },
+  "result": {
+    "scope": "live",
+    "sessions": [
+      {
+        "id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34",
+        "message_count": 2,
+        "model": "alpha",
+        "running": false,
+        "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34",
+        "source": "local",
+        "started_at": 1796919785.717538,
+        "title": "Replay rename on the Webapp"
+      },
+      {
+        "id": "local-c801dd074a271b08ec6684d375ac7b5d027d038d41f2ff85163322e4a305e331",
+        "message_count": 2,
+        "model": "alpha",
+        "running": false,
+        "session_id": "local-c801dd074a271b08ec6684d375ac7b5d027d038d41f2ff85163322e4a305e331",
+        "source": "local",
+        "started_at": 1796919769.719286,
+        "title": "[slow done]"
+      },
+      {
+        "id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "message_count": 6,
+        "model": "alpha",
+        "running": false,
+        "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "source": "local",
+        "started_at": 1796919758.416179,
+        "title": "Replay rename"
+      }
+    ]
+  }
+}

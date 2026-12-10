@@ -1,0 +1,20 @@
+{
+  "kind": "ws",
+  "method": "prompt.submit",
+  "params": {
+    "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+    "text": "Hello from the replay recorder"
+  },
+  "result": {
+    "admission_id": "da63429329b04b00a49548a5c082be1a",
+    "authority_epoch": 1,
+    "execution_generation": null,
+    "outcome": null,
+    "ref": {
+      "profile_id": "<run>/.hermes",
+      "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4"
+    },
+    "sequence": 1,
+    "status": "queued"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "body": {
+    "deleted": true,
+    "id": "api_1796919781_49456d36",
+    "object": "hermes.session.deleted"
+  },
+  "kind": "api",
+  "request": "DELETE /api/sessions/api_1796919781_49456d36",
+  "status": 200
+}

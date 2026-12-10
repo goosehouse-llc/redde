@@ -1,0 +1,14 @@
+{
+  "error": {
+    "code": -32601,
+    "data": {
+      "reason": "unknown_method"
+    },
+    "message": "unknown method: session.delete — not available on this Hermes backend"
+  },
+  "kind": "ws",
+  "method": "session.delete",
+  "params": {
+    "session_id": "local-c801dd074a271b08ec6684d375ac7b5d027d038d41f2ff85163322e4a305e331"
+  }
+}

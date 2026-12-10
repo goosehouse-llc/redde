@@ -1,0 +1,11 @@
+{
+  "body": {
+    "admission_id": "b3638f21294c462d97f90be37bae36aa",
+    "run_id": "run_b8248128cc1846fbbccb2633281a22ba",
+    "status": "stopping"
+  },
+  "kind": "api",
+  "request": "POST /v1/runs/run_b8248128cc1846fbbccb2633281a22ba/stop",
+  "sent": {},
+  "status": 200
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "ws",
+  "method": "session.active_list",
+  "params": {},
+  "result": {
+    "sessions": [
+      {
+        "current": false,
+        "id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "last_active": 1796919758.416179,
+        "message_count": 6,
+        "model": "alpha",
+        "preview": "",
+        "session_key": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "source": "local",
+        "started_at": 1796919758.416179,
+        "status": "idle",
+        "title": "Replay rename"
+      },
+      {
+        "current": false,
+        "id": "local-c801dd074a271b08ec6684d375ac7b5d027d038d41f2ff85163322e4a305e331",
+        "last_active": 1796919769.719286,
+        "message_count": 1,
+        "model": "alpha",
+        "preview": "",
+        "session_key": "local-c801dd074a271b08ec6684d375ac7b5d027d038d41f2ff85163322e4a305e331",
+        "source": "gui",
+        "started_at": 1796919769.719286,
+        "status": "working",
+        "title": "lab:slow, please"
+      }
+    ]
+  }
+}

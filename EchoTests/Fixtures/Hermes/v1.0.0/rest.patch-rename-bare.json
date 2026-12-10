@@ -1,0 +1,11 @@
+{
+  "body": {
+    "detail": "client_upgrade_required: this app is out of sync (different versions) with the Hermes backend; update the app to edit sessions"
+  },
+  "kind": "rest",
+  "request": "PATCH /api/sessions/local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+  "sent": {
+    "title": "Replay rename, bare"
+  },
+  "status": 409
+}

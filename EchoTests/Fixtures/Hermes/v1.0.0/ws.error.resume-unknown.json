@@ -1,0 +1,15 @@
+{
+  "error": {
+    "code": 4001,
+    "data": {
+      "reason": "not_found"
+    },
+    "message": "not_found"
+  },
+  "kind": "ws",
+  "method": "session.resume",
+  "params": {
+    "omit_messages": true,
+    "session_id": "20260101_000000_nosuch"
+  }
+}

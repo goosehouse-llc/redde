@@ -1,0 +1,14 @@
+{
+  "body": {
+    "replayed": false,
+    "run_id": "run_f5b8fbdcb5964570837b96dbd33619af",
+    "status": "started"
+  },
+  "kind": "api",
+  "request": "POST /v1/runs",
+  "sent": {
+    "input": "Hello from the replay recorder",
+    "session_id": "api_1796919779_d6966f6f"
+  },
+  "status": 202
+}

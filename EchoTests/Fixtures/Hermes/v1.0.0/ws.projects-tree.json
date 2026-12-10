@@ -1,0 +1,81 @@
+{
+  "kind": "ws",
+  "method": "projects.tree",
+  "params": {
+    "preview_limit": 0
+  },
+  "result": {
+    "active_id": null,
+    "projects": [
+      {
+        "color": null,
+        "icon": null,
+        "id": "__no_project__",
+        "isAuto": false,
+        "isNoProject": true,
+        "label": "Home",
+        "lastActive": 1796919761.950421,
+        "path": null,
+        "previewSessions": [
+          {
+            "_branched_from": null,
+            "_lineage_ids": null,
+            "_lineage_root_id": null,
+            "_reset_from": null,
+            "actual_cost_usd": null,
+            "archived": false,
+            "cwd": "~",
+            "ended_at": null,
+            "estimated_cost_usd": 0.0,
+            "git_branch": null,
+            "git_repo_root": null,
+            "id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+            "input_tokens": 30,
+            "is_active": false,
+            "last_active": 1796919761.950421,
+            "message_count": 6,
+            "model": "alpha",
+            "output_tokens": 9,
+            "parent_session_id": null,
+            "pinned": false,
+            "preview": "Hello from the replay recorder",
+            "profile": "default",
+            "project_id": null,
+            "source": "local",
+            "started_at": 1796919758.416179,
+            "title": "Replay rename",
+            "title_source": "user",
+            "tool_call_count": 1
+          }
+        ],
+        "repos": [
+          {
+            "groups": [
+              {
+                "id": "__no_project__",
+                "isKanban": false,
+                "isMain": false,
+                "label": "Home",
+                "path": null,
+                "sessions": []
+              }
+            ],
+            "id": "__no_project__",
+            "label": "Home",
+            "path": null,
+            "sessionCount": 1
+          }
+        ],
+        "sessionCount": 1,
+        "sessionIds": [
+          "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4"
+        ],
+        "totalCostUsd": 0.0,
+        "totalTokens": 39
+      }
+    ],
+    "scoped_session_ids": [
+      "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4"
+    ]
+  }
+}

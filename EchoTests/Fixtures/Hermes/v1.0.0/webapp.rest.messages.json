@@ -1,0 +1,80 @@
+{
+  "body": {
+    "messages": [
+      {
+        "absorbed_message_uids": null,
+        "active": 1,
+        "api_content": null,
+        "codex_message_items": null,
+        "codex_reasoning_items": null,
+        "compacted": 0,
+        "content": "Hello from the replay recorder",
+        "display_kind": null,
+        "display_metadata": {
+          "gateway_input_owner": "7ca9320e-e2cc-5e08-87da-7ef23d478a81",
+          "submission_id": "00000000-0000-4000-8000-000000000002"
+        },
+        "effect_disposition": null,
+        "finish_reason": null,
+        "id": 19,
+        "message_uid": "ae7f7cc559c04d0aac4d05e3fb55a0f9",
+        "observed": 0,
+        "platform_message_id": "c564d15b7ae84687889e934f450f2448",
+        "reasoning": null,
+        "reasoning_content": null,
+        "reasoning_details": null,
+        "role": "user",
+        "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34",
+        "timestamp": 1796919785.786021,
+        "token_count": null,
+        "tool_call_id": null,
+        "tool_call_uid": null,
+        "tool_call_uids": null,
+        "tool_calls": null,
+        "tool_name": null
+      },
+      {
+        "absorbed_message_uids": null,
+        "active": 1,
+        "api_content": null,
+        "codex_message_items": null,
+        "codex_reasoning_items": null,
+        "compacted": 0,
+        "content": "[A:alpha]",
+        "display_kind": null,
+        "display_metadata": null,
+        "effect_disposition": null,
+        "finish_reason": "stop",
+        "id": 20,
+        "message_uid": "376c7e9959e14005853cf0d8d7e8cecf",
+        "observed": 0,
+        "platform_message_id": null,
+        "reasoning": null,
+        "reasoning_content": null,
+        "reasoning_details": null,
+        "role": "assistant",
+        "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34",
+        "timestamp": 1796919785.9350579,
+        "token_count": null,
+        "tool_call_id": null,
+        "tool_call_uid": null,
+        "tool_call_uids": null,
+        "tool_calls": null,
+        "tool_name": null
+      }
+    ],
+    "pagination": {
+      "has_more": false,
+      "limit": 500,
+      "next_cursor": null,
+      "offset": 0,
+      "order": "latest",
+      "returned": 2
+    },
+    "profile": "default",
+    "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34"
+  },
+  "kind": "rest",
+  "request": "GET /api/sessions/local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34/messages?order=latest&limit=500",
+  "status": 200
+}

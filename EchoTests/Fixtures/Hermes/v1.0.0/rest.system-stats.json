@@ -1,0 +1,43 @@
+{
+  "body": {
+    "arch": "arm64",
+    "cpu_count": 10,
+    "cpu_percent": 42.7,
+    "disk": {
+      "free": 18158559232,
+      "percent": 98.1,
+      "total": 994662584320,
+      "used": 942091329536
+    },
+    "hermes_version": "1.0.0",
+    "hostname": "<host>",
+    "load_avg": [
+      11.2138671875,
+      10.54638671875,
+      14.7431640625
+    ],
+    "memory": {
+      "available": 14248034304,
+      "percent": 79.3,
+      "total": 68719476736,
+      "used": 45835354112
+    },
+    "os": "Darwin",
+    "os_release": "27.0.0",
+    "os_version": "Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+    "process": {
+      "create_time": 1796919749,
+      "num_threads": 11,
+      "pid": 91377,
+      "rss": 362577920
+    },
+    "psutil": true,
+    "python_impl": "CPython",
+    "python_version": "3.14.6",
+    "uptime_seconds": 508545
+  },
+  "kind": "rest",
+  "request": "GET /api/system/stats",
+  "status": 200
+}

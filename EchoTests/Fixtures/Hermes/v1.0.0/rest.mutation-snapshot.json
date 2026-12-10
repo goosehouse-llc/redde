@@ -1,0 +1,12 @@
+{
+  "body": {
+    "exists": true,
+    "project_id": null,
+    "runtime_generation": 2,
+    "runtime_revision": 2,
+    "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4"
+  },
+  "kind": "rest",
+  "request": "GET /api/sessions/local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4/mutation-snapshot",
+  "status": 200
+}

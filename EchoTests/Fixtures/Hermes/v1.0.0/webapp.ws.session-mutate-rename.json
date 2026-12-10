@@ -1,0 +1,20 @@
+{
+  "kind": "ws",
+  "method": "session.mutate",
+  "params": {
+    "expected_revision": 1,
+    "operation": "rename",
+    "payload": {
+      "title": "Replay rename on the Webapp"
+    },
+    "request_id": "00000000-0000-4000-8000-000000000003",
+    "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34"
+  },
+  "result": {
+    "execution_generation": 1,
+    "operation": "rename",
+    "revision": 2,
+    "session_id": "local-8a837b2fe3e21fe1206aed1a7e3e8c9dd05e8e24981a30c87734348024a4ad34",
+    "title": "Replay rename on the Webapp"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "body": {
+    "error": {
+      "code": "session_active_turn",
+      "message": "session 'api_1796919781_49456d36' (or a delegate child) has an active turn lease or compression lock",
+      "param": null,
+      "type": "invalid_request_error"
+    }
+  },
+  "kind": "api",
+  "request": "DELETE /api/sessions/api_1796919781_49456d36",
+  "status": 409
+}

@@ -1,0 +1,6 @@
+{
+  "kind": "api",
+  "request": "GET /v1/runs/run_f5b8fbdcb5964570837b96dbd33619af/events",
+  "status": 200,
+  "text": ": open\n\nid: 0\ndata: {\"event\": \"message.delta\", \"run_id\": \"run_f5b8fbdcb5964570837b96dbd33619af\", \"timestamp\": 1796919780.1155682, \"delta\": \"[A:alpha]\", \"seq\": 0}\n\nid: 1\ndata: {\"event\": \"run.completed\", \"run_id\": \"run_f5b8fbdcb5964570837b96dbd33619af\", \"timestamp\": 1796919780.194512, \"output\": \"[A:alpha]\", \"usage\": {\"input_tokens\": 10, \"output_tokens\": 3, \"total_tokens\": 13}, \"runtime\": {\"provider\": \"\", \"model\": \"\", \"route_source\": \"global\"}, \"completed\": true, \"partial\": false, \"interrupted\": false, \"seq\": 1}\n\n: stream closed\n\n"
+}

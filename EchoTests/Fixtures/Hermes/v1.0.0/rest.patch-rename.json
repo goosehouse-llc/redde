@@ -1,0 +1,19 @@
+{
+  "body": {
+    "execution_generation": 2,
+    "ok": true,
+    "operation": "sidebar",
+    "revision": 3,
+    "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+    "title": "Replay rename"
+  },
+  "kind": "rest",
+  "request": "PATCH /api/sessions/local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+  "sent": {
+    "expected_generation": 2,
+    "expected_revision": 2,
+    "request_id": "00000000-0000-4000-8000-000000000001",
+    "title": "Replay rename"
+  },
+  "status": 200
+}

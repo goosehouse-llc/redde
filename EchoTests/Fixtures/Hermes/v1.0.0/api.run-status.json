@@ -1,0 +1,27 @@
+{
+  "body": {
+    "admission_id": "530f54bdc49746f389e77f30d529fb3e",
+    "created_at": 1796919779.8912,
+    "execution_generation": 1,
+    "model": "hermes-agent",
+    "object": "hermes.run",
+    "output": "[A:alpha]",
+    "pending_controls": [],
+    "run_id": "run_f5b8fbdcb5964570837b96dbd33619af",
+    "runtime": {
+      "model": "",
+      "provider": "",
+      "route_source": "global"
+    },
+    "session_id": "api_1796919779_d6966f6f",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 3,
+      "total_tokens": 13
+    }
+  },
+  "kind": "api",
+  "request": "GET /v1/runs/run_f5b8fbdcb5964570837b96dbd33619af",
+  "status": 200
+}

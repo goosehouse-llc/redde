@@ -1,0 +1,35 @@
+{
+  "kind": "ws",
+  "method": "profiles.list",
+  "params": {},
+  "result": {
+    "bot_mode_protocol": true,
+    "install_id": "3c6a0c860c5643a1b446c511e0d2d0eb",
+    "profiles": [
+      {
+        "canonical_session": null,
+        "description": "",
+        "display_name": "",
+        "has_avatar": false,
+        "is_default": true,
+        "last_session": {
+          "id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+          "last_active": 1796919760.519197,
+          "message_count": 6,
+          "preview": "[kept]",
+          "resolved_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+          "root_title": "Replay rename",
+          "started_at": 1796919758.416179,
+          "title": "Replay rename"
+        },
+        "model": "alpha",
+        "name": "default",
+        "path": "<run>/.hermes",
+        "provider": "custom:my-local",
+        "skill_count": 46,
+        "ui_meta_revisions": {},
+        "worker_session": null
+      }
+    ]
+  }
+}

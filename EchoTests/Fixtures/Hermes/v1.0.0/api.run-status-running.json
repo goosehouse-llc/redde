@@ -1,0 +1,19 @@
+{
+  "body": {
+    "admission_id": "b3638f21294c462d97f90be37bae36aa",
+    "created_at": 1796919781.488951,
+    "execution_generation": 1,
+    "model": "hermes-agent",
+    "object": "hermes.run",
+    "output": "",
+    "pending_controls": [],
+    "progress_at": 1796919781.645738,
+    "run_id": "run_b8248128cc1846fbbccb2633281a22ba",
+    "session_id": "api_1796919781_49456d36",
+    "status": "running",
+    "usage": {}
+  },
+  "kind": "api",
+  "request": "GET /v1/runs/run_b8248128cc1846fbbccb2633281a22ba",
+  "status": 200
+}

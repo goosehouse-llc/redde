@@ -1,0 +1,10 @@
+{
+  "body": {
+    "platform": "hermes-agent",
+    "status": "ok",
+    "version": "1.0.0"
+  },
+  "kind": "api",
+  "request": "GET /health",
+  "status": 200
+}

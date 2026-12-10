@@ -1,0 +1,19 @@
+{
+  "error": {
+    "code": 4001,
+    "data": {
+      "reason": "session_busy"
+    },
+    "message": "session_busy"
+  },
+  "kind": "ws",
+  "method": "session.mutate",
+  "params": {
+    "expected_generation": 1,
+    "expected_revision": 0,
+    "operation": "delete",
+    "payload": {},
+    "request_id": "00000000-0000-4000-8000-000000000005",
+    "session_id": "local-fa391c5277a71ee201c7efeb0df996e1ee1acd85e3aefa099ddad163486a14c9"
+  }
+}

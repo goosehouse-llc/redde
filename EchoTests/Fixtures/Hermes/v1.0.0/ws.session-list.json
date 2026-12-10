@@ -1,0 +1,22 @@
+{
+  "kind": "ws",
+  "method": "session.list",
+  "params": {
+    "limit": 50
+  },
+  "result": {
+    "scope": "live",
+    "sessions": [
+      {
+        "id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "message_count": 6,
+        "model": "alpha",
+        "running": false,
+        "session_id": "local-6b0012f49129b3194d7cfcb59f349eeaed9b268db79e8ac36729e586c8e33bf4",
+        "source": "local",
+        "started_at": 1796919758.416179,
+        "title": "Replay rename"
+      }
+    ]
+  }
+}

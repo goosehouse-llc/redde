@@ -52,6 +52,13 @@ nonisolated enum Replay {
         return names.filter { $0.hasPrefix("v") }.sorted { order($0).lexicographicallyPrecedes(order($1)) }
     }()
 
+    /// Hermes 1.0 and later hand the Dashboard's socket to the canonical session owner by default
+    /// (`dashboard.sessions: gateway`): their `ws.*` recordings are the owner's, as `webapp.ws.*` were.
+    static func dashboardIsCanonical(_ version: String) -> Bool {
+        let major = order(version).first ?? 0
+        return major >= 1 && major < 2000
+    }
+
     private static func order(_ tag: String) -> [Int] {
         let parts = tag.dropFirst().split(separator: ".").compactMap { Int($0) }
         return parts.first.map { $0 >= 2000 } == true ? [0, 21] + parts : parts
@@ -235,6 +242,15 @@ struct HermesReplayTests {
             #expect(shown.first?.role == .user && shown.first?.text == Replay.said, "\(version) \(name): \(shown.map(\.text))")
             #expect(shown.contains { $0.role == .assistant && $0.text.contains(Replay.answer) })
             _ = TodoList.list(resume["todo_state"])
+            // The to-do turn read back with its step: the canonical owner keeps the call on the
+            // assistant row and only its id and answer on the tool row (Hermes 1.0, the 0.23 Webapp).
+            if let asked = shown.firstIndex(where: { $0.role == .user && $0.text == "lab:todo" }) {
+                let reply = shown[(asked + 1)...].first { $0.role == .assistant }
+                #expect(reply?.tools.contains { $0.name.contains("todo") } == true, "\(version) \(name): \(String(describing: reply?.tools.map(\.name)))")
+                if Replay.dashboardIsCanonical(version) || name.hasPrefix("webapp.") {
+                    #expect(TodoList.answered(by: reply?.tools ?? [])?.count == 3, "\(version) \(name): the checklist, from the step's answer")
+                }
+            }
         }
     }
 
@@ -312,7 +328,8 @@ struct HermesReplayTests {
     func gatewayReadySaysWhoseSessionsTheyAre(_ version: String) throws {
         let ready = try #require(try fixture(version, "ws.gateway-ready").events.first, "\(version): no gateway.ready on connecting")
         #expect(ready["type"]?.string == "gateway.ready")
-        #expect(HermesServeClient.claimsSessionAuthority(ready: ready["payload"] ?? .null) == false, "\(version): hermes serve")
+        #expect(HermesServeClient.claimsSessionAuthority(ready: ready["payload"] ?? .null) == Replay.dashboardIsCanonical(version),
+                "\(version): the Dashboard's sessions are the owner's from 1.0, hermes serve's before")
         if let webapp = Replay.fixture(version, "webapp.ws.gateway-ready")?.events.first {
             #expect(HermesServeClient.claimsSessionAuthority(ready: webapp["payload"] ?? .null), "\(version): the Webapp's sessions are the owner's")
         }
@@ -405,6 +422,19 @@ struct HermesReplayTests {
     /// delete goes. Replayed through the app's own delete with the recorded answers.
     @Test(arguments: Replay.versions)
     func aChatStillAtWorkIsClosedThenDeleted(_ version: String) async throws {
+        if Replay.dashboardIsCanonical(version) {
+            // 1.0's Dashboard has no session.delete: the app deletes by session.mutate there
+            // (`deleteSession`), refused "session_busy" while a turn runs (below), and a session
+            // it can't find is "not_found", which that delete takes as already gone.
+            let gone = try #require(try fixture(version, "ws.session-delete").error)
+            #expect(HermesServeClient.RPCError(gone).code == -32601, "\(version): \(gone)")
+            let unknown = HermesServeClient.RPCError(try #require(try fixture(version, "ws.error.resume-unknown").error))
+            #expect(unknown.message == "not_found", "\(version): \(unknown)")
+            if let busy = Replay.fixture(version, "webapp.ws.session-mutate-delete-running")?.error {
+                #expect(HermesServeClient.isBusy(HermesServeClient.RPCError(busy)), "\(version): \(busy)")
+            }
+            return
+        }
         let refused = try #require(try fixture(version, "ws.error.delete-running").error, "\(version): the delete was taken while the turn ran")
         let deleted = try #require(try fixture(version, "ws.session-delete").json)
         #expect(HermesServeClient.RPCError(refused).code == 4023, "\(version): \(refused)")
