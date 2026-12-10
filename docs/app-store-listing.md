@@ -113,6 +113,7 @@ ALSO NEW
 • Code Blue, a new app icon, and the Code theme's accent in dark mode. Sync Appearance lets each device keep its own look.
 
 FIXES
+• Hermes 1.0: a chat Hermes stopped taking messages in carries on (GitHub #94), and bot chats, /compress, Follow-Through and workstreams work there. If workstreams are off on your Hermes, Redde can turn them on from the chat that wanted one.
 • CarPlay: a press on a bot no longer holds up the phone, and the card isn't left on Thinking (GitHub #87). The stop sound in the car no longer crackles.
 • A Local Call no longer stays on Speaking (#92).
 • A chat opened again knows it's in Redde, not a terminal (#86).
@@ -120,15 +121,15 @@ FIXES
 • iPad: Claude Code shows only its own chats.
 • On Hermes 0.23, a picture sent over the API shows once, and group chat notes work.
 
-What's new on your Hermes takes the Redde plugin 1.44 to 1.62: Settings → Redde Plugin offers the update.
+What's new on your Hermes takes the Redde plugin 1.44 to 1.65: Settings → Redde Plugin offers the update.
 
 ## Before submitting 2.8
-- The build is 2.8 (307), iPhone and iPad, archived from main once everything is committed and pushed (2026-12-08). 305 went up first and was attached; 306 added the chat background; 307 makes the Code theme's dark accent the Code blue, and replaces both. The Mac stays on 2.7 (304), still in review.
+- The build is 2.8 (308), iPhone and iPad, archived from main once everything is committed and pushed (2026-12-10). 305 went up first and was attached; 306 added the chat background; 307 makes the Code theme's dark accent the Code blue and was submitted 2026-12-08; 308 adds the Hermes 1.0 fixes (307 pulled from review for it, 2026-12-10) and replaces them all. The Mac stays on 2.7 (304), still in review.
 - In-app What's New 2.8: thirteen items in 17 languages (four places, Due Today, waiting on you, Edit a briefing, Make it a routine, designs in the chat, your own chat background, lists your way, goals as a trail, widgets, notifications that matter, more follow-through, default bot and more).
 - Screenshots: the 2.7 set with 05-goals retaken (the Trail), and a new 02-today slot (Today with Due Today) on iPhone and iPad. The iPhone App Preview is the 2.8 cut (design/redde-28-app-preview-iphone.mp4, make_28_new.py store); the iPad keeps 2.7's proactive cut.
-- Plugin 1.62.0 must be on main, and its GitHub release published at release.
+- Plugin 1.65.0 must be on main (it is). The 1.63.0 to 1.65.0 release pages went up 2026-12-10; 1.62.0's at release.
 - App Privacy stays "Data Not Collected": designs are drawn on the phone, zips are unpacked on the phone, a film's long press opens TMDb, Wikipedia or JustWatch in the browser, the appointments the phone reads go only to the person's own Hermes, and a chat background picture stays on the device it was chosen on.
-- Submit only on his word (2026-12-08: upload, then stop before Submit).
+- Submit only on his word (2026-12-08: upload, then stop before Submit; 2026-12-10: pull 2.8 and resubmit it with the Hermes 1.0 fixes).
 
 ## What's New in 2.7 (4000)
 Redde is proactive now. Tell your agent what you're up to and it works out how to help. It keeps track of what you said you'd do, and speaks up only when something needs you.
