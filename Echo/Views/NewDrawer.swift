@@ -866,6 +866,8 @@ struct DrawerTone {
             warm = Theme.arcadeHues[1]
             places = [Theme.arcadeHues[0], Theme.arcadeHues[3], Theme.arcadeHues[2], Theme.arcadeHues[1]]
         }
+        // Code's places in GitHub's own hues, not the muted mix (2026-12-10).
+        if theme.base == .claudeCode { places = Theme.codeHues }
     }
 }
 

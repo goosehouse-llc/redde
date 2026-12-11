@@ -188,11 +188,15 @@ struct NewDrawerTests {
         }
     }
 
-    @Test func arcadeGetsTheNeonItself() {
+    @Test func arcadeGetsTheNeonAndCodeGitHubsHues() {
         let tone = DrawerTone(Theme.arcade.resolved(with: nil))
         for scheme in [ColorScheme.light, .dark] {
             #expect(rgb(tone.warm, scheme) == rgb(Theme.arcadeHues[1], scheme))
             #expect(rgb(tone.places[0], scheme) == rgb(Theme.arcadeHues[0], scheme))
+        }
+        let code = DrawerTone(Theme.claudeCode.resolved(with: nil))
+        for scheme in [ColorScheme.light, .dark] {
+            for i in 0..<4 { #expect(rgb(code.places[i], scheme) == rgb(Theme.codeHues[i], scheme)) }
         }
         #expect(DrawerTone(Theme.paper.resolved(with: nil)).design == .serif)
         #expect(DrawerTone(Theme.standard.resolved(with: nil)).design == .rounded)

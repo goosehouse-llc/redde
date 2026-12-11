@@ -277,6 +277,16 @@ nonisolated enum Theme: String, CaseIterable, Identifiable, Codable {
         dyn((0.357, 0.180, 0.878), (0.659, 0.549, 1.000)),
     ]
 
+    /// Code's drawer places (2026-12-10, his pick A over the muted mix, which read drab there):
+    /// GitHub's orange, blue, green and purple, the hues Code already uses for links, ticks and
+    /// quotes; GitHub dark's lighter ones after dark. Today, Lists, Goals, Work.
+    static let codeHues: [Color] = [
+        dyn((0.882, 0.435, 0.141), (0.941, 0.533, 0.243)),   // #E16F24 / #F0883E
+        dyn((0.035, 0.412, 0.855), (0.345, 0.651, 1.000)),   // #0969DA / #58A6FF
+        dyn((0.122, 0.533, 0.239), (0.247, 0.725, 0.314)),   // #1F883D / #3FB950
+        dyn((0.510, 0.314, 0.875), (0.639, 0.443, 0.969)),   // #8250DF / #A371F7
+    ]
+
     /// This theme with the reader's color picks applied. The picks replace palette values
     /// before anything derives from them, so links, checkboxes and the rest follow a custom
     /// accent exactly as they follow the theme's own.
