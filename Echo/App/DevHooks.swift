@@ -246,6 +246,8 @@ enum DevHooks {
         // A message quoting the first reply, the last one quoted in the composer, and suggested replies.
         if has("-echo.demoQuote") { conversation.seedQuoteDemo(far: has("-echo.demoQuoteFar")) }
         if has("-echo.demoLibrary") { conversation.seedDemoLibrary() }
+        // A reply with a connection's details in a table (ReplyActionsUITests).
+        if has("-echo.demoTable") { conversation.seedTableDemo() }
         #if os(iOS)
         if has("-echo.demoWidgets") { seedWidgets() }
         #endif

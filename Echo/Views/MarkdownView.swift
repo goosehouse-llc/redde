@@ -289,6 +289,10 @@ struct MarkdownTable: View {
     let header: [String]
     let rows: [[String]]
     var alignments: [MarkdownBlock.ColumnAlignment] = []
+    /// Draws a cell's text (its Markdown, column, whether it's the header) in place of `Text`:
+    /// the long-press selection's text views (`SelectableReply`, 2026-12-10: a token in a table
+    /// couldn't be selected to copy).
+    var cellText: ((String, Int, Bool) -> AnyView)?
     @Environment(\.theme) private var theme
 
     private func inline(_ text: String) -> Text {
@@ -309,10 +313,19 @@ struct MarkdownTable: View {
         switch alignments[i] { case .leading: return .leading; case .center: return .center; case .trailing: return .trailing }
     }
 
+    @ViewBuilder
+    private func content(_ text: String, index: Int, header isHeader: Bool) -> some View {
+        if let cellText {
+            cellText(text, index, isHeader)
+        } else {
+            inline(text)
+                .font(theme.tableFont.weight(isHeader ? .semibold : .regular))
+                .multilineTextAlignment(textAlignment(index))
+        }
+    }
+
     private func cell(_ text: String, index: Int, header isHeader: Bool) -> some View {
-        inline(text)
-            .font(theme.tableFont.weight(isHeader ? .semibold : .regular))
-            .multilineTextAlignment(textAlignment(index))
+        content(text, index: index, header: isHeader)
             .padding(.horizontal, 10).padding(.vertical, isHeader ? 7 : 6)
             .frame(width: scrolls ? fixedColumn : nil, alignment: alignment(index))
             .frame(maxWidth: scrolls ? nil : .infinity, alignment: alignment(index))

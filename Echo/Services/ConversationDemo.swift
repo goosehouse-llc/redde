@@ -548,6 +548,31 @@ extension Conversation {
         showFollowUpsForDemo(["Yes, move it to Friday", "What time works best?", "Remind me Thursday too"])
     }
 
+    /// UI-test helper: a reply with a connection's details in a table, as Claude Code wrote one
+    /// (2026-12-10: on the iPad the token in it couldn't be selected to copy). The token is made up.
+    func seedTableDemo() {
+        mutateMessagesForDemo {
+            $0.append(Message(role: .user, text: "Give me the login to test with"))
+            $0.append(Message(role: .assistant, text: """
+            The bridge is already running on the Mac with OpenClaw set up as one of its agents. I'm checking that the gateway finished starting, then I'll get the bridge's address and token.
+
+            The OpenClaw gateway is running, and its connectivity check passes. Redde doesn't connect to the gateway directly. It goes through the bridge, which was already running with OpenClaw set up as one of its agents.
+
+            **To connect in Redde:** go to Settings › Connection › Set up connection… › Claude Code, Codex and others (ACP).
+
+            | | |
+            |---|---|
+            | Address | `ws://bridge.example.ts.net:8767` |
+            | Token | `Q7xJ2mWk_9pLs4Rt0VbNc-8YhDf3GzKe1AuTo5Wq` |
+            | Agent | OpenClaw (`openclaw`) |
+
+            Things to know before testing:
+
+            - The phone must be on your Tailscale network.
+            """))
+        }
+    }
+
     /// UI-test helper: the demo repeated until the transcript is many screens long, ending on a
     /// known line so a test can tell it reached the bottom.
     func seedLongDemo() {

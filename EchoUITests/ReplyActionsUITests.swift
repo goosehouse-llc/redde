@@ -205,6 +205,68 @@ final class ReplyActionsUITests: XCTestCase {
         XCTAssertGreaterThan(after.length, before.length, "Dragging the end handle didn't take in more text (\(before.length) → \(after.length))")
     }
 
+    /// A table's cells select too, and a press on a code value takes all of it (2026-12-10: on
+    /// the iPad a token in a table couldn't be selected to copy).
+    func testATableCellAndACodeValueSelect() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-echo.demo", "-echo.clearDrafts"] + XCUIApplication.straightToChat
+        app.launch()
+        // Every cell is a text view; the one with a selection says how long it is.
+        let selection = app.textViews.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND NOT identifier BEGINSWITH %@",
+                                                           "inline-selection|", "inline-selection|0|")).firstMatch
+        func selected() -> Int? { selection.identifier.split(separator: "|").compactMap { Int($0) }.first }
+
+        let cell = app.staticTexts["Quartz"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 15), "The demo's table didn't appear")
+        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.8)
+        XCTAssertTrue(selection.waitForExistence(timeout: 3), "A long-press on a table cell didn't select")
+        XCTAssertEqual(selected(), "Quartz".count, "The cell's word wasn't what was selected")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "table-cell-selected"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        app.staticTexts["Redde"].firstMatch.tap()
+        XCTAssertTrue(selection.waitForNonExistence(timeout: 3), "A tap elsewhere didn't let go of the cell")
+        // "Cabinets ordered (`ETA 09-22`)": on the code, the whole of it, not "09".
+        let item = app.text(containing: "Cabinets ordered")
+        XCTAssertTrue(item.waitForExistence(timeout: 3), "The reply wasn't drawn as before")
+        item.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).press(forDuration: 0.8)
+        XCTAssertTrue(selection.waitForExistence(timeout: 3), "A long-press on a code value didn't select")
+        XCTAssertEqual(selected(), "ETA 09-22".count, "The code value wasn't selected whole")
+    }
+
+    /// The token in a connection's table, in the Code theme after dark and in landscape, as on
+    /// his iPad (2026-12-10): a press takes all of it, ready to copy.
+    func testATokenInATableSelectsWhole() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-echo.demo", "-echo.demoShort", "-echo.demoTable", "-echo.clearDrafts",
+                               "-theme", "claudeCode", "-appearance", "dark", "-chatFont", "newYork", "-chatTextSize", "1"] + XCUIApplication.straightToChat
+        // Turned on its side: the press's point came in the screen's upright space, so on his
+        // iPad in landscape it fell outside every text and nothing was selected.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        let selection = app.textViews.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND NOT identifier BEGINSWITH %@",
+                                                           "inline-selection|", "inline-selection|0|")).firstMatch
+        let token = app.text(containing: "Q7xJ2mWk")
+        XCTAssertTrue(token.waitForExistence(timeout: 15), "The table's reply didn't appear")
+        let before = XCTAttachment(screenshot: app.screenshot())
+        before.name = "token-table"
+        before.lifetime = .keepAlways
+        add(before)
+        token.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).press(forDuration: 0.8)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "token-pressed"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(selection.waitForExistence(timeout: 3), "A long-press on the token didn't select")
+        XCTAssertEqual(selection.identifier.split(separator: "|").compactMap { Int($0) }.first,
+                       "Q7xJ2mWk_9pLs4Rt0VbNc-8YhDf3GzKe1AuTo5Wq".count, "The token wasn't selected whole")
+    }
+
     /// With Chat text size set larger, the selected text stays the reply's size (2026-11-13: it
     /// shrank to the system's size, and on the iPad the press then missed the text altogether).
     func testSelectingKeepsTheChatsTextSize() {

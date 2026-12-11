@@ -18,6 +18,10 @@ enum InlineSelection {
     static var pending: CGPoint? {
         didSet { if pending != nil { pressedAt = .now } }
     }
+    /// The press itself, while a finger is still on it: each text asks it where the finger is
+    /// in its own points, so no coordinate space is shared (2026-12-10: on his iPad the press's
+    /// point and the texts' frames never agreed, in landscape and in a window).
+    static weak var recognizer: UIGestureRecognizer?
     /// When the press was taken, for the time from it to the word being selected (logged in
     /// Debug builds: it has to stay too short to see).
     static var pressedAt: ContinuousClock.Instant?
@@ -43,7 +47,13 @@ struct ReplyLongPress: UIGestureRecognizerRepresentable {
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
-        if recognizer.state == .began { pressed(recognizer.location(in: nil)) }
+        // In the window's points through SwiftUI's converter: the recognizer's `location(in: nil)`
+        // came in the screen's upright space, so on an iPad in landscape the press fell outside
+        // every text and nothing was selected (2026-12-10).
+        if recognizer.state == .began {
+            InlineSelection.recognizer = recognizer
+            pressed(context.converter.location(in: .global))
+        }
     }
 }
 
@@ -124,6 +134,16 @@ private struct SelectableBlocks: View {
                         SelectableBlocks(blocks: inner, secondary: true, onEnd: onEnd)
                     }
                     .foregroundStyle(.secondary)
+                case let .other(.table(header, rows, alignments)):
+                    // Each cell its own text view: the press selects in the cell under it.
+                    MarkdownTable(header: header, rows: rows, alignments: alignments) { text, column, isHeader in
+                        let alignment: NSTextAlignment = switch column < alignments.count ? alignments[column] : .leading {
+                        case .leading: .natural
+                        case .center: .center
+                        case .trailing: .right
+                        }
+                        return AnyView(InlineTextView(text: ReplyText.cell(text, header: isHeader, alignment: alignment, theme: theme, size: size), onEnd: onEnd))
+                    }
                 case let .other(block):
                     MarkdownBlockView(block: block).equatable()
                 }
@@ -296,16 +316,18 @@ final class ReplyTextView: UITextView {
     /// Selects the word at the pending press, if it is on this text.
     private func takePress() {
         guard let press = InlineSelection.pending, let window, bounds.height > 0 else { return }
-        let point = convert(press, from: window)
+        let held = InlineSelection.recognizer.flatMap { $0.numberOfTouches > 0 ? $0.location(in: self) : nil }
+        let point = held ?? convert(press, from: window)
         guard bounds.insetBy(dx: -6, dy: -6).contains(point) else { return }
         InlineSelection.pending = nil
         guard let position = closestPosition(to: point) else { return finish() }
         // On a space between words, the word beside it (a lone space selected had no Ask about this).
         let near = [position, self.position(from: position, offset: -1), self.position(from: position, offset: 1)].compactMap(\.self)
-        let word = near.lazy.compactMap { at in
-            self.tokenizer.rangeEnclosingPosition(at, with: .word, inDirection: .storage(.forward))
-                ?? self.tokenizer.rangeEnclosingPosition(at, with: .word, inDirection: .storage(.backward))
-        }.first
+        let word = codeSpan(at: point)
+            ?? near.lazy.compactMap { at in
+                self.tokenizer.rangeEnclosingPosition(at, with: .word, inDirection: .storage(.forward))
+                    ?? self.tokenizer.rangeEnclosingPosition(at, with: .word, inDirection: .storage(.backward))
+            }.first
             ?? textRange(from: position, to: self.position(from: position, offset: 1) ?? position)
         guard let word, !word.isEmpty else { return finish() }
         becomeFirstResponder()
@@ -318,6 +340,27 @@ final class ReplyTextView: UITextView {
         UISelectionFeedbackGenerator().selectionChanged()
         watchTaps()
         showMenu()
+    }
+
+    /// The whole code span under the press (a token, an address, a command), which the word
+    /// tokenizer cut at its dashes and dots: a value pressed is a value to copy (2026-12-10).
+    private func codeSpan(at point: CGPoint) -> UITextRange? {
+        guard let under = characterRange(at: point) else { return nil }
+        let index = offset(from: beginningOfDocument, to: under.start)
+        let all = attributedText ?? NSAttributedString()
+        guard index >= 0, index < all.length else { return nil }
+        var span = NSRange()
+        guard all.attribute(ReplyText.codeSpan, at: index, longestEffectiveRange: &span,
+                                    in: NSRange(location: 0, length: all.length)) != nil,
+              let start = position(from: beginningOfDocument, offset: span.location),
+              let end = position(from: start, offset: span.length) else { return nil }
+        // Without the spaces a code span is padded with.
+        let text = (all.string as NSString).substring(with: span)
+        let lead = text.prefix(while: \.isWhitespace).utf16.count
+        let trail = text.reversed().prefix(while: \.isWhitespace).reduce(0) { $0 + $1.utf16.count }
+        guard lead + trail < span.length,
+              let from = position(from: start, offset: lead), let to = position(from: end, offset: -trail) else { return nil }
+        return textRange(from: from, to: to)
     }
 
     #if DEBUG
@@ -462,6 +505,19 @@ enum ReplyText {
         return out
     }
 
+    /// Marks a code span's text, which a press selects whole (`ReplyTextView.codeSpan(at:)`).
+    static let codeSpan = NSAttributedString.Key("ReddeCodeSpan")
+
+    /// A table cell's text as `MarkdownTable` draws it: the theme's table face, the header's
+    /// semibold, aligned as its column.
+    static func cell(_ text: String, header: Bool, alignment: NSTextAlignment, theme: ResolvedTheme, size: DynamicTypeSize) -> NSAttributedString {
+        let fonts = Fonts(theme: theme, size: size)
+        let style = NSMutableParagraphStyle()
+        style.alignment = alignment
+        return inline(text, font: header ? fonts.table.weighted(.semibold) : fonts.table, colour: UIColor(theme.textColor),
+                      theme: theme, fonts: fonts, style: style)
+    }
+
     private static func listItem(_ item: MarkdownBlock.ListItem, last: Bool, after: CGFloat, colour: UIColor, theme: ResolvedTheme, fonts: Fonts) -> NSAttributedString {
         let lead = CGFloat(item.indent) * 16
         let marker: NSAttributedString
@@ -506,6 +562,7 @@ enum ReplyText {
             if intent.contains(.code) {
                 attributes[.font] = fonts.code
                 attributes[.backgroundColor] = UIColor(theme.linkColor.opacity(0.12))
+                attributes[codeSpan] = true
             } else {
                 var traits: UIFontDescriptor.SymbolicTraits = []
                 if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
@@ -525,6 +582,8 @@ enum ReplyText {
         let body: UIFont
         let code: UIFont
         let marker: UIFont
+        /// `ResolvedTheme.tableFont`'s.
+        let table: UIFont
         private let theme: ResolvedTheme
         private let traits: UITraitCollection
 
@@ -539,6 +598,8 @@ enum ReplyText {
                 code = .monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize, weight: .regular)
             }
             marker = body.monospacedDigits()
+            table = Self.font(.footnote, custom: 13, name: theme.proseFontName,
+                              design: theme.palette.monoTables ? .monospaced : .default, traits: traits)
         }
 
         func heading(_ level: Int) -> UIFont {
