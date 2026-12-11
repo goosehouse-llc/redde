@@ -1,9 +1,10 @@
 # Redde for Mac 2.8 — GitHub release
 
-Title: **Redde for Mac 2.8**. Tag: `redde-mac-2.8`, on 943d886, the commit that carries 2.8 (308) in
+Title: **Redde for Mac 2.8**. Tag: `redde-mac-2.8`, on 9d235ac, the commit that carries 2.8 (310) in
 `project.yml`. Published 2026-12-10 and marked Latest, with `Redde-2.8-mac.dmg` attached (built by
-`tmp/build-mac-github.sh`: Developer ID, notarized, `DIRECT_DOWNLOAD`). Everything below the line is
-the release's text.
+`tmp/build-mac-github.sh`: Developer ID, notarized, `DIRECT_DOWNLOAD`). First published as 2.8 (308)
+from 943d886; the same day the DMG was replaced by 310 (Code's pastel drawer circles) and the tag
+moved. Everything below the line is the release's text.
 
 ---
 
@@ -34,7 +35,7 @@ It needs macOS 26, on Apple silicon or Intel.
 - **Designs in the chat:** a page or a drawing your agent makes in HTML or SVG is drawn right
   there. Zips you send are unpacked.
 - **On the Mac:** ⌘V pastes files copied in Finder, and pictures, as attachments.
-- **Also:** a default bot, your own chat background, and search across every setting.
+- **Also:** a default bot, your own chat background, search across every setting, and soft pastel drawer circles in the Code theme.
 - **Hermes 1.0:** a chat Hermes stopped taking messages in carries on (#94), and bot chats,
   /compress, Follow-Through and workstreams work there. If workstreams are off on your Hermes,
   Redde can turn them on from the chat that wanted one.
@@ -51,4 +52,4 @@ It needs macOS 26, on Apple silicon or Intel.
 - Hermes is an open-source project by Nous Research. Redde is an independent client, not
   affiliated with it.
 
-SHA-256 of Redde-2.8-mac.dmg: `236d7f69f44bae194d8d7820983fa274799da801d96c6e9c5c748e612521afe3`
+SHA-256 of Redde-2.8-mac.dmg: `2dd168191984344612dec4af6f2809f08083ac4951e0372883ced0062e158b0d`
