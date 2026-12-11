@@ -749,10 +749,10 @@ private struct TodayPageHero: View {
             HStack(spacing: 14) {
                 Image(systemName: "sun.max.fill")
                     .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(tone.page)
+                    .foregroundStyle(tone.glyph)
                     .symbolEffect(.bounce, value: due)
                     .frame(width: 58, height: 58)
-                    .background(tone.places[0], in: .rect(cornerRadius: 18, style: .continuous))
+                    .background(tone.fills[0], in: .rect(cornerRadius: 18, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(now.formatted(.dateTime.weekday(.wide)))
                         .font(.system(.title, design: tone.design, weight: .heavy))

@@ -287,6 +287,18 @@ nonisolated enum Theme: String, CaseIterable, Identifiable, Codable {
         dyn((0.510, 0.314, 0.875), (0.639, 0.443, 0.969)),   // #8250DF / #A371F7
     ]
 
+    /// Code's place circles (2026-12-10, trying his pick F): soft peach, sky, mint and lilac, the
+    /// same in light and dark, with the glyph in ink (`codeGlyph`). Too pale for words, so the
+    /// counts and the board keep `codeHues`.
+    static let codePastels: [Color] = [
+        dyn((0.980, 0.702, 0.529), (0.980, 0.702, 0.529)),   // #FAB387
+        dyn((0.537, 0.706, 0.980), (0.537, 0.706, 0.980)),   // #89B4FA
+        dyn((0.651, 0.890, 0.631), (0.651, 0.890, 0.631)),   // #A6E3A1
+        dyn((0.796, 0.651, 0.969), (0.796, 0.651, 0.969)),   // #CBA6F7
+    ]
+    /// The glyph on Code's pastel circles: its ink by day, its page after dark.
+    static let codeGlyph: Color = dyn((0.122, 0.137, 0.157), (0.051, 0.067, 0.090))
+
     /// This theme with the reader's color picks applied. The picks replace palette values
     /// before anything derives from them, so links, checkboxes and the rest follow a custom
     /// accent exactly as they follow the theme's own.

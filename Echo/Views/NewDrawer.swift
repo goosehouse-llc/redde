@@ -652,10 +652,10 @@ extension ConversationsList {
     // cheap to scroll.
     private func drawerPlaces(_ tone: DrawerTone) -> some View {
         HStack(spacing: 0) {
-            drawerPlace(.today, "sun.max.fill", tone.places[0], tone)
-            drawerPlace(.lists, "checklist", tone.places[1], tone)
-            drawerPlace(.goals, "flag.checkered", tone.places[2], tone)
-            drawerPlace(.work, "briefcase.fill", tone.places[3], tone)
+            drawerPlace(.today, "sun.max.fill", tone.fills[0], tone)
+            drawerPlace(.lists, "checklist", tone.fills[1], tone)
+            drawerPlace(.goals, "flag.checkered", tone.fills[2], tone)
+            drawerPlace(.work, "briefcase.fill", tone.fills[3], tone)
         }
         .drawerRow(top: 4, bottom: 10, side: 8)
         .sensoryFeedback(.impact(weight: .light), trigger: drawerPage)
@@ -666,7 +666,7 @@ extension ConversationsList {
             VStack(spacing: 6) {
                 Image(systemName: symbol)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(tone.page)
+                    .foregroundStyle(tone.glyph)
                     .symbolEffect(.bounce, value: drawerPage == page)
                     .frame(width: 58, height: 58)
                     .background(color, in: .circle)
@@ -844,6 +844,10 @@ struct DrawerTone {
     let accent, page, surface, ink: Color
     var warm: Color
     var places: [Color]
+    /// The place circles and Today's tile, and the glyph drawn on them: the places and the page
+    /// colour, but for Code's pastels with ink glyphs.
+    var fills: [Color]
+    var glyph: Color
     let design: Font.Design
 
     init(_ theme: ResolvedTheme) {
@@ -868,6 +872,12 @@ struct DrawerTone {
         }
         // Code's places in GitHub's own hues, not the muted mix (2026-12-10).
         if theme.base == .claudeCode { places = Theme.codeHues }
+        fills = places
+        glyph = theme.pageColor
+        if theme.base == .claudeCode {
+            fills = Theme.codePastels
+            glyph = Theme.codeGlyph
+        }
     }
 }
 

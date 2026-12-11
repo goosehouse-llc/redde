@@ -182,8 +182,13 @@ struct NewDrawerTests {
         for scheme in [ColorScheme.light, .dark] {
             let name = "\(theme.rawValue) \(scheme == .dark ? "dark" : "light")"
             #expect(contrast(tone.page, tone.warm, scheme) >= 3, "\(name): the button's words")
+            // Page-coloured words on the places' hues (the board's columns).
             for (i, fill) in tone.places.enumerated() {
                 #expect(contrast(tone.page, fill, scheme) >= 2.2, "\(name): place \(i)'s symbol")
+            }
+            // The place circles' glyphs (Code's pastels take ink).
+            for (i, fill) in tone.fills.enumerated() {
+                #expect(contrast(tone.glyph, fill, scheme) >= 2.2, "\(name): place circle \(i)'s glyph")
             }
         }
     }
@@ -196,7 +201,10 @@ struct NewDrawerTests {
         }
         let code = DrawerTone(Theme.claudeCode.resolved(with: nil))
         for scheme in [ColorScheme.light, .dark] {
-            for i in 0..<4 { #expect(rgb(code.places[i], scheme) == rgb(Theme.codeHues[i], scheme)) }
+            for i in 0..<4 {
+                #expect(rgb(code.places[i], scheme) == rgb(Theme.codeHues[i], scheme))
+                #expect(rgb(code.fills[i], scheme) == rgb(Theme.codePastels[i], scheme))
+            }
         }
         #expect(DrawerTone(Theme.paper.resolved(with: nil)).design == .serif)
         #expect(DrawerTone(Theme.standard.resolved(with: nil)).design == .rounded)
