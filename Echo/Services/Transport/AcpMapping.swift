@@ -898,6 +898,8 @@ nonisolated enum AcpSessions {
         if let title = row["title"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty { fields["title"] = .string(title) }
         // A name given on this device to a chat its agent keeps none for (`AcpTitles`).
         if let named = AcpTitles.title(for: id) { fields["title"] = .string(named) }
+        // Pinned in Redde, which keeps pins for ACP chats (`AcpPins`).
+        if AcpPins.contains(id) { fields["pinned"] = .bool(true) }
         if let cwd = row["cwd"]?.string { fields["cwd"] = .string(cwd) }
         if let at = row["updatedAt"]?.string.flatMap(date) {
             fields["last_active"] = .number(at.timeIntervalSince1970)
@@ -912,6 +914,16 @@ nonisolated enum AcpSessions {
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return fractional.date(from: text) ?? ISO8601DateFormatter().date(from: text)
+    }
+}
+
+/// The ACP chats pinned in Redde (`Settings.acpPins`, synced with the settings), read where
+/// rows are made, off the main actor.
+nonisolated enum AcpPins {
+    static let key = "acpPins"
+
+    static func contains(_ session: String) -> Bool {
+        UserDefaults.standard.stringArray(forKey: key)?.contains(session) ?? false
     }
 }
 

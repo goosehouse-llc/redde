@@ -48,6 +48,7 @@ extension Settings {
         static let apiBots = "apiBots"
         static let botVoices = "botVoices"
         static let pinnedModels = "pinnedModels"
+        static let acpPins = AcpPins.key
         static let mutes = "mutes"
         static let agentCalls = "agentCalls"
         static let callsWhileLocked = "callsWhileLocked"
@@ -137,7 +138,7 @@ extension Settings {
     static let syncedKeys: [String] = [
         Keys.displayName, Keys.theme, Keys.themeColors, Keys.appearance, Keys.chatTextSize, Keys.chatFont, Keys.botColors, Keys.eventColor, Keys.cardColor, Keys.todayColor, Keys.todayTileColors, Keys.listLayouts, Keys.todayTileOrder, Keys.todayUpNext, Keys.cardAppearance, Keys.agendaCalendars, Keys.newEventsCalendar, Keys.linkPreviews, Keys.addressMaps, Keys.botFaces, Keys.botPictures, Keys.replyCards, Keys.returnSends,
         Keys.voiceOrb, Keys.orbLight, Keys.carPlayCards, Keys.carPlayVoice, Keys.carPlayBots, Keys.showBots, Keys.projectsInChatList, Keys.notifyWhereYouAre, Keys.hiddenChatListCards,
-        Keys.fastLaneURL, Keys.fastLaneModel, Keys.pinnedModels, Keys.reasoningEffort, Keys.replyLanguage, Keys.measureUnits, Keys.contextWindow,
+        Keys.fastLaneURL, Keys.fastLaneModel, Keys.pinnedModels, Keys.acpPins, Keys.reasoningEffort, Keys.replyLanguage, Keys.measureUnits, Keys.contextWindow,
         Keys.suggestFollowUps, Keys.agentsAskEachOther, Keys.hermesBotsTalk, Keys.askBeforeAgentsAsk, Keys.suggestionsFromFastLane, Keys.showLiveActivity, Keys.keepRepliesInBackground, Keys.notificationSound, Keys.noteLevels, Keys.announceOnAirPods, Keys.briefingTapsOpenRun, Keys.earpieceAtEar,
         Keys.handsFreeByDefault, Keys.newConversationForVoice, Keys.talkOver, Keys.interruption, Keys.stopAndSkipInCar, Keys.stopPhrases,
         Keys.answerRequestsByVoice, Keys.shortAnswersInCar, Keys.thinkingSound, Keys.voiceEngine, Keys.liveVoice, Keys.liveVoices, Keys.liveHangUp, Keys.liveWhenLocked, Keys.liveGroupCalls,
@@ -184,6 +185,7 @@ extension Settings {
         case Keys.agendaCalendars: agendaCalendars = value as? [String] ?? []
         case Keys.newEventsCalendar: newEventsCalendar = value as? String ?? ""
         case Keys.pinnedModels: pinnedModels = decoded([:])
+        case Keys.acpPins: acpPins = value as? [String] ?? []
         case Keys.linkPreviews: linkPreviews = flag()
         case Keys.addressMaps: addressMaps = flag(true)
         case Keys.botFaces: botFaces = flag(true)

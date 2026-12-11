@@ -246,8 +246,10 @@ extension ConversationsList {
         let kind = own?.transport ?? settings.transport
         let home = session.otherServer == nil
         let canMark = home && session.id != conversation.serverSessionID && settings.transport.isHermes
-        // ACP version 1 has no pins, archive or forks for a chat (`SessionBackend.acp`).
+        // ACP version 1 has no archive or forks for a chat (`SessionBackend.acp`); its pins are
+        // Redde's own (`AcpPins`), in every list it shows in.
         let hermes = kind.isHermes
+        let pins = hermes || kind == .acp
         return Button { if !selecting { open(session) } } label: { ledgerRow(session, hasDraft: hasDraft, marks: marks) }
             .buttonStyle(.plain)
             .opensConversation()
@@ -263,7 +265,7 @@ extension ConversationsList {
                     }
                     .tint(Settings.shared.resolvedTheme.accent)
                 }
-                if hermes {
+                if pins {
                     Button { setPinned(session, !(session.pinned ?? false)) } label: {
                         Label(session.pinned == true ? String(localized: "Unpin") : String(localized: "Pin", comment: "Pins the conversation to the top of the list"),
                               systemImage: session.pinned == true ? "pin.slash" : "pin")
@@ -295,6 +297,8 @@ extension ConversationsList {
                     // Every bridge chat can be named: on the agent where it keeps names (or the
                     // bridge keeps them for it), on this device where neither does (`AcpTitles`).
                     Button("Rename", systemImage: "pencil") { renameText = session.title ?? ""; renaming = session }
+                    Button(session.pinned == true ? String(localized: "Unpin") : String(localized: "Pin", comment: "Pins the conversation to the top of the list"),
+                           systemImage: "pin") { setPinned(session, !(session.pinned ?? false)) }
                     if home, AcpClient.current(settings)?.info?.canFork == true {
                         Button("Fork", systemImage: "arrow.triangle.branch") { fork(session) }
                     }

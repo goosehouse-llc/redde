@@ -7,8 +7,8 @@ import Foundation
 enum SessionBackend {
     case serve(HermesServeClient)
     case ledger(HermesSessionsAPI)
-    /// An ACP agent's own sessions (`session/list`, `session/load`): no titles to set, pins,
-    /// unread marks or archive, which ACP version 1 hasn't got.
+    /// An ACP agent's own sessions (`session/list`, `session/load`): no unread marks or archive,
+    /// which ACP version 1 hasn't got; pins are Redde's own (`AcpPins`).
     case acp(AcpClient)
 
     /// The backend for the active transport, or nil when it isn't configured yet.
@@ -179,7 +179,11 @@ enum SessionBackend {
         switch self {
         case .serve(let client): try await client.updateSession(stored: id, pinned: pinned)
         case .ledger(let api): try await api.updateSession(id: id, pinned: pinned)
-        case .acp: throw Self.notOnACP
+        case .acp:
+            // ACP keeps no pins: Redde does, and syncs them (`Settings.acpPins`).
+            let settings = Settings.shared
+            settings.acpPins.removeAll { $0 == id }
+            if pinned { settings.acpPins.append(id) }
         }
     }
 

@@ -168,6 +168,9 @@ extension ConversationsList {
     }
 
     func setPinned(_ session: HermesSessionsAPI.SessionSummary, _ pinned: Bool) {
+        // A bridge chat's pin is Redde's own: the row moves at once (in every list it is in).
+        let kind = session.otherServer.flatMap { tag in settings.servers.first { $0.id == tag.id }?.transport } ?? settings.transport
+        if kind == .acp, let i = ledger.firstIndex(where: { $0.id == session.id }) { ledger[i].pinned = pinned }
         housekeeping(session) {
             try await SessionBackend.owning(session, conversation)?.setPinned(session.id, pinned)
         }
@@ -279,6 +282,7 @@ extension ConversationsList {
 
     func delete(_ session: HermesSessionsAPI.SessionSummary) {
         ledger.removeAll { $0.id == session.id }
+        settings.acpPins.removeAll { $0 == session.id }   // a bridge chat's pin goes with it
         housekeeping(session) {
             try await SessionBackend.owning(session, conversation)?.delete(session.id)
             if let local = store.summaries.first(where: { $0.serverSessionID == session.id }) { conversation.delete(id: local.id) }

@@ -249,6 +249,12 @@ final class Settings: ServeEndpoint {
     var pinnedModels: [String: [ModelChoice]] {
         didSet { store(try? JSONEncoder().encode(pinnedModels), forKey: Keys.pinnedModels) }
     }
+    /// Chats with an ACP agent (Claude Code, Codex…) pinned at the top of the chat list, by
+    /// session id: ACP keeps no pins, so Redde does, and they go to the person's other devices
+    /// with the settings (asked 2026-12-10). Read by `AcpSessions` as rows are made.
+    var acpPins: [String] {
+        didSet { store(acpPins, forKey: Keys.acpPins) }
+    }
     /// Bots and group chats muted, per server (its id), then `BotListItem` id: until when
     /// (`Date.distantFuture`: until turned back on). See `Mutes`.
     var mutes: [String: [String: Date]] {
@@ -699,6 +705,7 @@ final class Settings: ServeEndpoint {
             .flatMap { try? JSONDecoder().decode([String: [APIBot]].self, from: $0) } ?? [:]
         botVoices = defaults.data(forKey: Keys.botVoices)
             .flatMap { try? JSONDecoder().decode([String: [String: BotVoice]].self, from: $0) } ?? [:]
+        acpPins = defaults.stringArray(forKey: Keys.acpPins) ?? []
         pinnedModels = defaults.data(forKey: Keys.pinnedModels)
             .flatMap { try? JSONDecoder().decode([String: [ModelChoice]].self, from: $0) } ?? [:]
         mutes = defaults.data(forKey: Keys.mutes)

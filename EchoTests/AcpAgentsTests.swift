@@ -83,6 +83,27 @@ struct AcpAgentsTests {
     }
 }
 
+/// A bridge chat pinned in Redde (`Settings.acpPins`, asked 2026-12-10) is listed as pinned,
+/// wherever it is listed, and the pins go to the other devices with the settings.
+@MainActor
+struct AcpPinsTests {
+    @Test func aChatPinnedHereIsListedPinned() {
+        let id = "s-\(UUID().uuidString)"
+        let row = JSONValue.object(["sessionId": .string(id), "title": .string("Fix the build")])
+        #expect(AcpSessions.summary(row)?.pinned != true)
+        Settings.shared.acpPins.append(id)
+        defer { Settings.shared.acpPins.removeAll { $0 == id } }
+        #expect(AcpSessions.summary(row)?.pinned == true)
+        Settings.shared.acpPins.removeAll { $0 == id }
+        #expect(AcpSessions.summary(row)?.pinned != true)
+    }
+
+    @Test func pinsSyncWithTheSettings() {
+        #expect(Settings.syncedKeys.contains(Settings.Keys.acpPins))
+        #expect(!Settings.lookKeys.contains(Settings.Keys.acpPins))
+    }
+}
+
 /// A bridge chat named on this device (`AcpTitles`) is listed by that name.
 struct AcpTitlesTests {
     @Test func aNameGivenHereIsTheListsName() {
