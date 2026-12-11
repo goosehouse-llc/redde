@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Redde: Every AI agent, one app</title>
-<meta name="description" content="Redde: every AI agent, one app. Voice and chat for your self-hosted Hermes agent and its crew of bots, plus Claude Code, Codex and other agents on your computer, on iPhone, iPad, CarPlay and Apple Watch, and soon the Mac. Tell it what you're up to and it works out how to help. No account, no cloud, no tracking.">
+<meta name="description" content="Redde: every AI agent, one app. Voice and chat for your self-hosted Hermes agent and its crew of bots, plus Claude Code, Codex and other agents on your computer, on iPhone, iPad, CarPlay, Apple Watch and the Mac. Tell it what you're up to and it works out how to help. No account, no cloud, no tracking.">
 <meta name="theme-color" content="#f6f3ee">
 <meta name="color-scheme" content="light">
 <meta property="og:title" content="Redde: Every AI agent, one app">
-<meta property="og:description" content="Your Hermes agent and its crew of bots, plus Claude Code and Codex, by voice or chat on iPhone, iPad, CarPlay and Apple Watch, and soon the Mac.">
+<meta property="og:description" content="Your Hermes agent and its crew of bots, plus Claude Code and Codex, by voice or chat on iPhone, iPad, CarPlay, Apple Watch and the Mac.">
 <meta property="og:image" content="https://redde.goosehouse.org/assets/crew.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/icon.png">
@@ -158,6 +158,8 @@
   /* ── Mac ── */
   .mac { background: var(--teal); color: #fff; border-radius: 40px; padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px) 0; overflow: hidden; text-align: center; }
   .mac p { color: #b2e4e2; margin-left: auto; margin-right: auto; }
+  .mac .ghost { color: var(--ink); }
+  .mac .fine { color: #b2e4e2; }
   .mac img { margin: 48px auto 0; width: min(1000px, 100%); margin-bottom: -6%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.35)); }
 
   /* ── privacy, the goose ── */
@@ -215,7 +217,7 @@
     <img src="assets/faces/planner.png" alt="">
   </div>
   <h1>Every AI agent, one app.</h1>
-  <p class="lede">Your Hermes agent and its crew of bots, plus Claude Code, Codex and the rest, by voice or chat on iPhone, iPad, CarPlay and Apple Watch, and soon the Mac.</p>
+  <p class="lede">Your Hermes agent and its crew of bots, plus Claude Code, Codex and the rest, by voice or chat on iPhone, iPad, CarPlay, Apple Watch and the Mac.</p>
   <div class="buttons">
     <a class="store" href="https://apps.apple.com/app/id6810900557">
       <svg width="19" height="23" viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
@@ -325,9 +327,17 @@
 
 <section class="sec wrap" aria-labelledby="mac-title">
   <div class="mac">
-    <span class="pill">Coming soon</span>
+    <span class="pill">New: Redde for Mac</span>
     <h2 id="mac-title">On your Mac, too.</h2>
     <p class="lede">The same agents, chats and plans in a native Mac app. Your servers, keys and settings follow you with iCloud.</p>
+    <div class="buttons">
+      <a class="store" href="https://github.com/goosehouse-llc/redde/releases/download/redde-mac-2.8/Redde-2.8-mac.dmg">
+        <svg width="19" height="23" viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        <span><small>Download for</small>Mac</span>
+      </a>
+      <a class="ghost" href="https://github.com/goosehouse-llc/redde/releases/tag/redde-mac-2.8">What’s in 2.8</a>
+    </div>
+    <p class="fine">Free. macOS 26 or later, Apple silicon or Intel. Notarized by Apple.</p>
     <img src="assets/27/mac.png" width="1600" height="1000" loading="lazy" alt="Redde on the Mac: the chat list beside a plan for the drive to Montreal">
   </div>
 </section>
@@ -367,7 +377,7 @@
       <span><small>Download on the</small>App Store</span>
     </a>
   </div>
-  <p class="fine">iPhone · iPad · CarPlay · Apple Watch · Mac soon · Free</p>
+  <p class="fine">iPhone · iPad · CarPlay · Apple Watch · <a href="https://github.com/goosehouse-llc/redde/releases/download/redde-mac-2.8/Redde-2.8-mac.dmg">Mac</a> · Free</p>
 </section>
 </main>
 
