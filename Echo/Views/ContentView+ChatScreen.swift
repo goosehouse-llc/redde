@@ -22,6 +22,21 @@ extension ContentView {
         transcriptChrome(AnyView(transcriptPage), showListButton: showListButton)
     }
 
+    /// The chat, for the screens of MCP tools in its replies (`McpAppSlot`).
+    private var mcpAppsContext: McpAppsContext {
+        let conversation: Conversation = conversation
+        let chat: @MainActor () -> McpApps.Chat? = { conversation.mcpAppChat }
+        let messages: @MainActor () -> [Message] = { conversation.messages }
+        var say: (@MainActor (String) -> Bool)? = nil
+        if !conversation.isWorkerTranscript {
+            say = { (text: String) -> Bool in
+                _ = conversation.send(text)
+                return true
+            }
+        }
+        return McpAppsContext(conversation: conversation.id, chat: chat, messages: messages, say: say)
+    }
+
     private var transcriptPage: some View {
         TranscriptView(showSetup: $showSetup, showSearch: $showSearch, onEdit: beginEditing, onEditQueued: editQueued)
             .modifier(TapHidesKeyboard(focused: $composerFocused))
@@ -33,6 +48,8 @@ extension ContentView {
                          : CardAnswerer(answer: conversation.answerCard, busy: conversation.isStreaming))
             .environment(\.sayToAgent, conversation.isWorkerTranscript ? nil
                          : AgentSayer { [conversation] text in _ = conversation.send(text) })
+            .environment(\.mcpApps, mcpAppsContext)
+            .modifier(McpAppsRefresh(conversation: conversation))
             .chatTextSize()
             // The theme's colour, or a picture of your own under it (Settings › Appearance › Chat background).
             .background { ChatBackdrop() }

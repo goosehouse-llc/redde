@@ -573,6 +573,21 @@ extension Conversation {
         }
     }
 
+    /// UI-test helper (`-echo.demoMcpApp`): a reply that called an MCP tool with a screen, the
+    /// lab's counter, its screen handed over by a stand-in for the plugin (McpAppUITests).
+    func seedMcpAppDemo() {
+        let demo = McpAppDemo()
+        McpApps.shared.demo = .init(session: McpAppDemo.session, profile: "default")
+        McpApps.shared.plugin = { words in demo.answer(words) }
+        mutateMessagesForDemo {
+            $0.append(Message(role: .user, text: "Show me the lab counter, starting at 3"))
+            var reply = Message(role: .assistant, text: "Here's the counter, at 3. Add to it on its screen.")
+            reply.tools = [ToolActivity(name: "mcp__labapps__lab_counter", preview: nil, status: .completed, args: "start: 3",
+                                        output: "The counter is at 3.")]
+            $0.append(reply)
+        }
+    }
+
     /// UI-test helper: a reply with React components to draw, as Claude writes them (2026-12-11):
     /// a counter that keeps its count (`window.storage`) and a chart.
     func seedReactDemo() {

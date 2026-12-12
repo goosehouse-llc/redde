@@ -43,6 +43,7 @@ from . import asks, calls, cards, core, facts, followups, goals, handoffs, heads
 from . import models as model_settings   # (the Models & Providers route, 1.26.0)
 from . import tasks as task_reports   # (reports of handed-off tasks, 1.27.0)
 from . import device as phone_tools   # (`device` is a paired phone, in this file)
+from . import mcp_apps   # (MCP tools' own screens, 1.66.0)
 
 log = logging.getLogger("redde_push")
 
@@ -585,14 +586,20 @@ def _on_answer(session_id: str = "", platform: str = "", assistant_message=None,
         log.debug("redde-push: answer hook failed", exc_info=True)
 
 
-def _on_tool_done(tool_name: str = "", args=None, result=None, session_id: str = "", **_) -> None:
+def _on_tool_done(tool_name: str = "", args=None, result=None, session_id: str = "", tool_call_id: str = "", **_) -> None:
     """`post_tool_call`: a reminder, timer, alarm or job tool finished; its job id goes onto the
     reminder card that follows (1.14.6); a bot's hand-off is kept past its chat's close
-    (`handoffs`, 1.23.1). Nothing else, and quickly: it runs after every tool."""
+    (`handoffs`, 1.23.1); an MCP tool with a screen of its own is kept for the app to draw
+    (`mcp_apps`, 1.66.0). Nothing else, and quickly: it runs after every tool."""
     try:
         cards.saw_result(session_id, tool_name, args, result)
     except Exception:
         log.debug("redde-push: tool result watch failed", exc_info=True)
+    try:
+        if isinstance(tool_name, str) and tool_name.startswith(mcp_apps.PREFIX):
+            mcp_apps.saw(calls.caller(_home())[1], session_id, tool_name, args, result, tool_call_id)
+    except Exception:
+        log.debug("redde-push: MCP screen keep failed", exc_info=True)
     try:
         handoffs.keep(tool_name)
     except Exception:
@@ -825,6 +832,10 @@ def _slash(raw_args: str = "") -> str:
     if words[:1] == ["calls"]:
         # Which agents may ring the phone (calls.py): kept in the main home, with the phones.
         return calls.slash(_store_in(calls.caller(_home())[1]), words[1:])
+    if words[:1] == ["apps"]:
+        # MCP tools' own screens (mcp_apps.py, 1.66.0): which tools have one, the calls of them in a
+        # chat, a screen's page, and what a screen asks its own server for.
+        return mcp_apps.slash(calls.caller(_home())[1], words[1:], model_settings.scoped, core.unb64u)
     if words[:1] == ["work"]:
         # Workstreams (work.py): the app's Work sheet lists them and stops one, per profile.
         return work.slash(calls.caller(_home())[1], words[1:])

@@ -12,6 +12,7 @@
 #   scripts/hermes-lab/lab.sh todos [tag ...]      the agent's task list as a checklist, live and reopened, on both Hermes connections
 #   scripts/hermes-lab/lab.sh files [tag ...]      the file browser: list, upload, download, edit text, make folders, delete
 #   scripts/hermes-lab/lab.sh plugin [tag ...]     the notification plugin installed through the Dashboard (fetches it from GitHub)
+#   scripts/hermes-lab/lab.sh apps [tag ...]       MCP Apps: a tool's own screen listed, its call kept, its page and calls, on both connections
 #   scripts/hermes-lab/lab.sh push [tag ...]       the push plugin: pairing, and a note for everything it announces
 #   scripts/hermes-lab/lab.sh grouppush [tag ...]  the push plugin's group chat notes: bots' messages and waits
 #   scripts/hermes-lab/lab.sh leave [tag ...]      Leave-By Alerts' traffic re-check: wakes said over the Dashboard, sent to one device
@@ -129,6 +130,8 @@ up() {
     "HERMES_DASHBOARD_BASIC_AUTH_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef" >> "$HERMES_HOME/.env"
   # An MCP server for the admin scenario to switch and test: the lab's own stand-in, off at first.
   [[ "$scenario" == admin ]] && print -l "mcp_servers:" "  lab-notes:" "    command: python3" "    args: [\"$HERE/mcp_stub.py\"]" "    enabled: false" >> "$HERMES_HOME/config.yaml"
+  # MCP Apps (lab.sh apps): a server whose tool has a screen of its own.
+  [[ -n "$LAB_APPS" && "$scenario" != admin ]] && print -l "mcp_servers:" "  labapps:" "    command: python3" "    args: [\"$HERE/mcp_apps_stub.py\"]" >> "$HERMES_HOME/config.yaml"
   : > "$LAB_HITS"
   : > "$LAB_APNS"
   # A skill that needs a secret, for the stub's "lab:secret": opening it makes Hermes ask for one.
@@ -286,6 +289,23 @@ cards() {
   for tag in $tags; do
     echo "===== Hermes $tag / push (cards)"
     if ! up "$tag" push; then failed+=("$tag (lab)"); continue; fi
+    app_check || failed+=("$tag")
+  done
+  down
+  if (( ${#failed} )); then echo "\nFAILED: $failed"; exit 1; fi
+  echo "\nAll checks passed."
+}
+
+# MCP Apps (2026-12-11): a tool with a screen of its own (mcp_apps_stub.py), called by the agent
+# ("lab:app"); the plugin lists it, keeps the call, hands over the page, and lets the page call its
+# server's tools that screens may call, on both connections (HermesLabAppsTests).
+apps() {
+  local tags=("${@:-$DEFAULT_TAGS[@]}") failed=()
+  app_prepare HermesLabAppsTests || exit 1
+  for tag in $tags; do
+    echo "===== Hermes $tag / push (apps)"
+    if ! LAB_APPS=1 up "$tag" push; then failed+=("$tag (lab)"); continue; fi
+    (cd "$HERE" && "$LAB_HOME/hermes-$tag/.venv/bin/python" apps_check.py) || failed+=("$tag (host)")
     app_check || failed+=("$tag")
   done
   down
@@ -1131,6 +1151,7 @@ case "${1:-}" in
   status) shift; list_status "$@" ;;
   servers) shift; servers "$@" ;;
   cards) shift; cards "$@" ;;
+  apps) shift; apps "$@" ;;
   projects) shift; projects "$@" ;;
   bots) shift; bots "$@" ;;
   asks) shift; asks "$@" ;;

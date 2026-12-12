@@ -332,6 +332,8 @@ nonisolated struct TurnRequest: Sendable {
     /// The first words after the person answered an agent's call (`AgentCalls`): what the agent
     /// opened with, for it to be told so (`CallNote`), each transport in its own way.
     var answeringCall: String? = nil
+    /// What the screens of MCP tools in this chat asked the agent be told (`McpAppNote`).
+    var appContext: String? = nil
 }
 
 /// A turn GPT-Live handed to the agent: the recent spoken exchange it refers to (the person's

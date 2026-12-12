@@ -40,7 +40,7 @@ nonisolated enum ReplyLanguage {
     /// that, unless `keepingAsides` (the transcript reads them back out).
     static func stripNote(_ text: String, keepingAsides: Bool = false) -> String {
         let unreacted = DeclinedNote.strip(RosterNote.strip(ReactionNote.strip(text)))   // (anywhere among the others)
-        var text = MeasureUnits.strip(CalendarChoice.strip(CurrentLocation.strip(CarBrevity.strip(IncognitoNote.strip(LiveVoiceNote.strip(CallNote.strip(VisualsNote.strip(unreacted))))))))
+        var text = MeasureUnits.strip(CalendarChoice.strip(CurrentLocation.strip(CarBrevity.strip(IncognitoNote.strip(LiveVoiceNote.strip(CallNote.strip(VisualsNote.strip(McpAppNote.strip(unreacted)))))))))
         if text.hasSuffix(".)"), let range = text.range(of: "\n\n(Reply in ", options: .backwards),
            !text[range.upperBound...].contains("\n") {
             text = String(text[..<range.lowerBound])

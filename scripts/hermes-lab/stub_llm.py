@@ -121,6 +121,8 @@ CALLS = {
     "lab:work-slow": ("redde_work", {"action": "start", "title": "Lab slow job", "brief": "A long one, lab:slow."}),
     # A call to the person (the Redde plugin's `call_user`, lab.sh calls).
     "lab:call": ("call_user", {"line": "Lab call: the garage door is open."}),
+    # An MCP tool with a screen of its own (mcp_apps_stub.py, lab.sh apps): the counter from 3.
+    "lab:app": ("mcp__labapps__lab_counter", {"start": 3}),
     # Cards (the Redde plugin's `redde_show`): a walk on a map, and the weather.
     "lab:cards": ("redde_show", {"cards": [
         {"type": "map", "title": "Lab walk", "route": {"mode": "walking", "to": {"name": "Lab Café", "latitude": 38.7176, "longitude": -9.1404}}},
@@ -128,7 +130,7 @@ CALLS = {
 }
 #: What the model says once a phone tool has answered, by what the answer holds.
 PHONE_SAID = (('"added"', "[phone: added]"), ("file_path", "[phone: file]"), ('"saved"', "[phone: saved]"), ("said no", "[phone: no]"),
-              ("didn't answer", "[phone: no answer]"), ("turned off", "[phone: off]"), ('"shown"', "[cards: shown]"),
+              ("didn't answer", "[phone: no answer]"), ("The counter is at", "[app: counter]"), ("turned off", "[phone: off]"), ('"shown"', "[cards: shown]"),
               ('"ringing"', "[call: ringing]"), ("call again in about", "[call: not now]"), ("let you call", "[call: not let]"),
               ("ready for calls", "[call: not ready]"))
 #: "lab:plan": Sol's answer of 2026-11-26 (names changed), the plan and nothing else.
@@ -399,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif os.environ.get("LAB_DIRECT") == "1" and "tool_call" in offered:
                     # By its own name though only the bridge offers it, as the local Qwen does.
                     planned = (names[0], arguments)
-                elif (names is TODO or names[0].startswith(("phone_", "redde_", "kanban_", "call_"))) and "tool_call" in offered:
+                elif (names is TODO or names[0].startswith(("phone_", "redde_", "kanban_", "call_", "mcp__"))) and "tool_call" in offered:
                     # From Hermes 0.21.3 most tools are not offered outright: the model finds
                     # them and calls them through `tool_call`, by name. (0.21.0 does the same once
                     # enough tools are on, and its `tool_call` takes one call, not a list of them.)

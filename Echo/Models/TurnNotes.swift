@@ -24,6 +24,7 @@ nonisolated enum TurnNotes {
             + (request.live.flatMap { $0.surface ? nil : LiveVoiceNote.note(context: $0.context) } ?? "")
             + (request.answeringCall.map(CallNote.note) ?? "")
             + (request.visuals ? VisualsNote.note : "")
+            + (request.appContext.map(McpAppNote.note) ?? "")
     }
 
     // MARK: Handing them to the plugin

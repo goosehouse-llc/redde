@@ -254,6 +254,8 @@ enum DevHooks {
         if has("-echo.demoReact") { conversation.seedReactDemo() }
         // Pages loading their charts from a CDN, drawn from the app's copies (ChartPagesUITests).
         if has("-echo.demoCharts") { conversation.seedChartsDemo() }
+        // A reply that called an MCP tool with a screen of its own (McpAppUITests).
+        if has("-echo.demoMcpApp") { conversation.seedMcpAppDemo() }
         // A trip on a map, from a ```geojson block and from a map card with stops (MapTripUITests).
         if has("-echo.demoMaps") { conversation.seedMapsDemo() }
         // A packing list pinned at the top of the chat list (PinnedCardUITests: Unpin without a swipe).

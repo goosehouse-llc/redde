@@ -10,6 +10,12 @@ Settings › Redde Plugin, to a Hermes whose plugin is older than the one the ap
   lists the stops with each leg's time, and Directions opens Apple Maps with every stop on the way.
 - A recipe's steps keep their times and oven heat as written ("Simmer for 10 minutes"): Redde's
   cooking mode, a step at a time and hands-free if wanted, sets its timers from them.
+- MCP Apps: an MCP tool with a screen of its own (`_meta.ui.resourceUri`, a `ui://` page) shows it
+  under the reply that called it, as Claude does. Hermes gives the agent only the tool's text, so
+  the plugin keeps each call of such a tool (what it was given and gave back, the last 40 a chat),
+  hands Redde the page, and passes on what the page asks its own server for: a tool its server lets
+  screens call (not one that's the agent's alone), or one of its resources. Works on both
+  connections, on Hermes 0.23 and 1.0, with no change to Hermes.
 
 ## 1.65.0 (2026-12-10)
 

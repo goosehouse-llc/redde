@@ -195,7 +195,7 @@ nonisolated struct HermesSessionsTransport: HermesTransport {
                          request.location.map(CurrentLocation.instruction),
                          request.brief ? CarBrevity.instruction : nil, request.incognito ? IncognitoNote.instruction : nil,
                          request.live.map { LiveVoiceNote.instruction(context: $0.context) },
-                         request.answeringCall.map(CallNote.instruction)].compactMap { $0 })
+                         request.answeringCall.map(CallNote.instruction), request.appContext.map(McpAppNote.instruction)].compactMap { $0 })
             .joined(separator: "\n\n")
     }
 

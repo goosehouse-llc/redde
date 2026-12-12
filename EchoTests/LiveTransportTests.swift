@@ -3431,3 +3431,96 @@ struct HermesLabSkillsHubTests {
                                       "exit \(String(describing: gone.exitCode)); \(gone.lines.suffix(2))")
     }
 }
+
+/// MCP Apps against the lab (`scripts/hermes-lab/lab.sh apps`: the `push` scenario with the lab's
+/// MCP server "labapps"): a turn that calls the counter tool, then the app's own `McpApps` over the
+/// app's own plugin command finds the call under its reply, gets its screen, and lets the screen
+/// call its server's tool but not the agent's, on both connections. Skips when no such lab is up.
+@MainActor
+struct HermesLabAppsTests {
+    private static let api = URL(string: "http://127.0.0.1:18642")!
+    private static let key = "labkey-labkey-labkey"
+
+    private static func conversation(_ settings: Settings, _ transport: any HermesTransport) -> Conversation {
+        Conversation(settings: settings, store: ConversationStore(directory: FileManager.default.temporaryDirectory.appending(path: "lab-apps-\(UUID().uuidString)")),
+                     transportOverride: transport)
+    }
+
+    private static func check(_ name: String, _ conversation: Conversation, plugin: @escaping PushService.PluginCommand) async throws {
+        func report(_ ok: Bool, _ what: String, _ detail: String = "") { HermesLabApprovalTests.report(ok, "\(name): \(what)", detail) }
+        _ = conversation.send("lab:app")
+        for _ in 0 ..< 150 where conversation.serverSessionID == nil || conversation.isStreaming { try await Task.sleep(for: .milliseconds(200)) }
+        let reply = conversation.messages.last { $0.role == .assistant }
+        report(reply?.tools.contains { $0.name == "mcp__labapps__lab_counter" } == true, "the turn shows the MCP tool's step",
+               "\(reply?.tools.map(\.name) ?? []) \(reply?.text ?? "") \(reply?.error ?? "")")
+        guard let reply, let chat = conversation.mcpAppChat else { return report(false, "the chat has a session for its screens") }
+
+        let apps = McpApps()
+        apps.plugin = plugin
+        apps.serverKey = { name }
+        await apps.refresh(chat, messages: conversation.messages)
+        let calls = apps.calls(in: chat, under: reply.id)
+        report(calls.count == 1 && calls.first?.args["start"]?.int == 3, "the call is under its reply, with what it was given", "\(calls) in \(chat)")
+        report(calls.first?.result["content"]?.array?.first?["text"]?.string == "The counter is at 3."
+               && calls.first?.result["structuredContent"]?["count"]?.int == 3, "and what it gave back", "\(String(describing: calls.first?.result))")
+        report(apps.tool(named: "mcp__labapps__lab_counter", in: chat)?.uri == "ui://lab/counter.html", "the tool is listed with its screen")
+        guard let call = calls.first else { return }
+
+        do {
+            let screen = try await apps.screen(for: call, in: chat)
+            report(screen.html.contains("Lab counter") && screen.prefersBorder == true, "its screen is handed over", String(screen.html.prefix(80)))
+        } catch { report(false, "its screen is handed over", error.localizedDescription) }
+        do {
+            let added = try await apps.callTool("lab_counter_add", arguments: .object(["count": .number(3), "by": .number(2)]), server: call.server, in: chat)
+            report(added["structuredContent"]?["count"]?.int == 5, "the screen calls its server's own tool", added.displayText)
+        } catch { report(false, "the screen calls its server's own tool", error.localizedDescription) }
+        do {
+            let reset = try await apps.callTool("lab_reset", arguments: .object([:]), server: call.server, in: chat)
+            report(false, "but not one only the agent may call", reset.displayText)
+        } catch {
+            report(error.localizedDescription.contains("can't be called from a screen"), "but not one only the agent may call", error.localizedDescription)
+        }
+        do {
+            let read = try await apps.read(call.uri, server: call.server, in: chat)
+            report(read["contents"]?.array?.first?["text"]?.string?.contains("Lab counter") == true, "and reads its server's resources",
+                   String(read.displayText.prefix(120)))
+        } catch { report(false, "and reads its server's resources", error.localizedDescription) }
+    }
+
+    @Test func theDashboardsRepliesHaveTheirScreens() async throws {
+        guard let client = await HermesLabApprovalTests.client() else { return }
+        defer { client.disconnect() }
+        let plugin = PushService.command(over: client)
+        guard (try? await plugin("apps index default"))?.hasPrefix("redde-push apps ") == true else {
+            print("LAB SKIP: this lab's plugin has no MCP Apps (scripts/hermes-lab/lab.sh apps)")
+            return
+        }
+        let settings = Settings(defaults: UserDefaults(suiteName: "lab-apps-\(UUID().uuidString)")!)
+        settings.transport = .hermesServe
+        try await Self.check("Dashboard", Self.conversation(settings, HermesServeTransport(client: client)), plugin: plugin)
+    }
+
+    @Test func theHermesAPIsRepliesHaveTheirScreens() async throws {
+        let settings = Settings(defaults: UserDefaults(suiteName: "lab-apps-\(UUID().uuidString)")!)
+        settings.transport = .hermesSessions
+        settings.gatewayURL = Self.api.absoluteString
+        // The key where the app keeps it, for the server it is on now; what was there goes back.
+        let account = Keychain.account(.gatewayAPIKey)
+        let before = Keychain.read(account: account)
+        Keychain.write(account: account, value: Self.key)
+        defer { if let before { Keychain.write(account: account, value: before) } else { Keychain.delete(account: account) } }
+        // And under this server's own name, where the plugin's route reads it (`gatewayEndpoint`).
+        let own = Keychain.account(.gatewayAPIKey, server: settings.activeServerID.uuidString)
+        let ownBefore = Keychain.read(account: own)
+        Keychain.write(account: own, value: Self.key)
+        defer { if let ownBefore { Keychain.write(account: own, value: ownBefore) } else { Keychain.delete(account: own) } }
+        let plugin = PushService.command(overAPI: settings)
+        let index: String
+        do { index = try await plugin("apps index default") } catch { index = "\(error)" }
+        guard index.hasPrefix("redde-push apps ") else {
+            print("LAB SKIP: no lab with MCP Apps on 127.0.0.1:18642 (scripts/hermes-lab/lab.sh apps): \(index.prefix(160))")
+            return
+        }
+        try await Self.check("Hermes API", Self.conversation(settings, HermesSessionsTransport(baseURL: Self.api, apiKey: Self.key)), plugin: plugin)
+    }
+}

@@ -304,6 +304,8 @@ struct MessageRow: View, Equatable {
             if !isLive, !message.isSteer, message.error == nil, hasTextBubble, !(foldsWorkingText && turn?.foldsText == true) { LinkPreviewSlot(text: message.text) }
             // A map, places, the weather, the time the reply shows (`ReplyCards`), as soon as they're asked for.
             if message.role == .assistant, let cards = message.cards, !cards.isEmpty { ReplyCardsView(cards: cards, pending: isLive) }
+            // The screens of MCP tools it called (MCP Apps), once it has finished.
+            if !isLive, McpApp.mayHaveScreens(message) { McpAppSlot(message: message) }
             // Bots it handed work to (`message_agent`): each at work on it or done, a tap from its chat.
             if message.role == .assistant, message.tools.contains(where: { $0.name == "message_agent" }) {
                 ForEach(Handoff.targets(in: message), id: \.target) { HandoffRow(target: $0.target, at: $0.at) }

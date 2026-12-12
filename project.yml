@@ -245,6 +245,7 @@ targets:
       - path: Echo/Models/ReplyLanguage.swift
       - path: Echo/Models/TurnNotes.swift
       - path: Echo/Models/VisualsNote.swift
+      - path: Echo/Models/McpAppNote.swift
       - path: Echo/Models/MeasureUnits.swift
       - path: Echo/Models/CalendarChoice.swift
       - path: Echo/Models/CurrentLocation.swift

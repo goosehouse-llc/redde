@@ -121,6 +121,8 @@ extension Conversation {
             answeringCall = nil
             if Date.now.timeIntervalSince(call.at) < 600 { request.answeringCall = call.line }
         }
+        // What the screens of MCP tools here asked the agent be told (`McpApps`), once.
+        if fromPage == nil, mcpAppChat != nil { request.appContext = McpApps.shared.takeContext(session: serverSessionID) }
         // The Hermes API's run for this message, should it go again after a dropped connection.
         request.turnKey = userID.uuidString
         // A place question with Current Location on: the place kept goes with it as it is (never
