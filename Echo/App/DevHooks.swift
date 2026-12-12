@@ -256,6 +256,11 @@ enum DevHooks {
         if has("-echo.demoCharts") { conversation.seedChartsDemo() }
         // A trip on a map, from a ```geojson block and from a map card with stops (MapTripUITests).
         if has("-echo.demoMaps") { conversation.seedMapsDemo() }
+        // A packing list pinned at the top of the chat list (PinnedCardUITests: Unpin without a swipe).
+        if has("-echo.demoPin"),
+           case let .checklist(list)? = ReplyCards.parse(try? JSONValue.parse(Data(#"{"cards": [{"type": "checklist", "title": "Beach packing", "emoji": "🏕️", "items": [{"text": "Sunscreen"}, {"text": "Towels"}, {"text": "Snacks"}]}]}"#.utf8))).first {
+            PinnedCards.shared.pin(.checklist(list), title: list.title, conversation: nil, agent: nil)
+        }
         #if os(iOS)
         if has("-echo.demoWidgets") { seedWidgets() }
         #endif

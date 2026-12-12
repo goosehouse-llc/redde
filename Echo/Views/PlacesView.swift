@@ -19,6 +19,8 @@ struct PlacesView: View {
                     Button { editing = place } label: { row(place) }
                         .buttonStyle(.plain)
                         .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { places.remove(place) } }
+                        // An iPad with a mouse has no swipe (asked 2026-12-11): touch and hold, or right-click.
+                        .contextMenu { Button("Delete", systemImage: "trash", role: .destructive) { places.remove(place) } }
                 }
                 if places.places.count < Places.most {
                     Button("Add Place", systemImage: "plus") {

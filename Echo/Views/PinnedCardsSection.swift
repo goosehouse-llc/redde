@@ -15,6 +15,8 @@ struct PinnedCardsSection: View {
                         Button { pins.open = pin } label: { row(pin) }
                             .buttonStyle(.plain)
                             .swipeActions { Button("Unpin", systemImage: "pin.slash", role: .destructive) { pins.unpin(pin.key) } }
+                            // A mouse has no swipe (asked 2026-12-11): right-click, or touch and hold.
+                            .contextMenu { Button("Unpin", systemImage: "pin.slash", role: .destructive) { pins.unpin(pin.key) } }
                     }
                 }
             } header: {
