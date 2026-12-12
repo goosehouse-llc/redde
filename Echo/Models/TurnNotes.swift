@@ -23,6 +23,7 @@ nonisolated enum TurnNotes {
             + (request.incognito ? IncognitoNote.note : "")
             + (request.live.flatMap { $0.surface ? nil : LiveVoiceNote.note(context: $0.context) } ?? "")
             + (request.answeringCall.map(CallNote.note) ?? "")
+            + (request.visuals ? VisualsNote.note : "")
     }
 
     // MARK: Handing them to the plugin

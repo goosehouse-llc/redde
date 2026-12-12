@@ -252,6 +252,8 @@ enum DevHooks {
         // starts the counter's saved count over.
         if has("-echo.demoReactFresh") { _ = ArtifactStorage.shared.answer(["op": "delete", "space": "name-TapCounterDemo", "key": "count"]) }
         if has("-echo.demoReact") { conversation.seedReactDemo() }
+        // Pages loading their charts from a CDN, drawn from the app's copies (ChartPagesUITests).
+        if has("-echo.demoCharts") { conversation.seedChartsDemo() }
         #if os(iOS)
         if has("-echo.demoWidgets") { seedWidgets() }
         #endif

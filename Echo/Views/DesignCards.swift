@@ -334,10 +334,13 @@ enum DesignExport {
             view.navigationDelegate = loader
             try await loader.load(html, in: view)
             _ = try? await view.callAsyncJavaScript("if (document.fonts) { await document.fonts.ready; } return 1", contentWorld: .defaultClient)
-            // A React component draws after its libraries load (`artifact.js`), in the page's own world.
-            _ = try? await view.callAsyncJavaScript(
-                "if (window.__reddeReady) { await Promise.race([window.__reddeReady, new Promise(function (r) { setTimeout(r, 4000); })]); } return 1",
-                contentWorld: .page)
+            // A React component draws after its libraries load (`artifact.js`), in the page's own
+            // world; a page's chart (Chart.js, D3, Mermaid) once it has grown in.
+            _ = try? await view.callAsyncJavaScript("""
+                if (window.__reddeReady) { await Promise.race([window.__reddeReady, new Promise(function (r) { setTimeout(r, 4000); })]); }
+                else if (window.Chart || window.d3 || window.mermaid) { await new Promise(function (r) { setTimeout(r, 1200); }); }
+                return 1
+                """, contentWorld: .page)
             // As wide as the design is drawn, up to a poster's.
             let natural = try? await number(view, "document.documentElement.style.zoom = ''; document.documentElement.scrollWidth")
             if let natural, natural > 400 {
@@ -433,9 +436,17 @@ enum DesignExport {
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.setURLSchemeHandler(WebBlockAssets.handler, forURLScheme: WebBlockAssets.scheme)   // a React design's libraries
+        config.userContentController.addUserScript(WKUserScript(source: frames, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
         config.userContentController.addUserScript(WKUserScript(source: DesignDoc.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         return config
     }
+
+    /// Off screen a page gets no animation frames, and Chart.js draws only in one: its chart was
+    /// saved blank, D3's transitions and Recharts' bars never grew. Timers stand in for them.
+    static let frames = """
+        window.requestAnimationFrame = function (f) { return setTimeout(function () { f(performance.now()); }, 16); };
+        window.cancelAnimationFrame = function (id) { clearTimeout(id); };
+        """
 
     private static func number(_ view: WKWebView, _ script: String) async throws -> CGFloat? {
         (try await view.evaluateJavaScript(script, in: nil, contentWorld: .defaultClient) as? NSNumber).map { CGFloat(truncating: $0) }

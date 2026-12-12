@@ -302,6 +302,9 @@ nonisolated struct TurnRequest: Sendable {
     /// On a question about places, directions, maps or the weather, with Settings → Agent → Current
     /// Location on, roughly where the person is (`CurrentLocation`), as last kept; nil otherwise.
     var location: CurrentLocation.Here? { CurrentLocation.forAgent(asked: userText) }
+    /// A message that asks for a chart or something to tap, typed (not a page's, nor one heard in
+    /// the car or handed over by a live call): the agent is told what Redde draws (`VisualsNote`).
+    var visuals: Bool { !brief && live == nil && !fromPage && VisualsNote.asks(userText) }
     /// On the Dashboard, the profile a new session is made on when it isn't the selected one
     /// (`Conversation.startElsewhere`); nil for the selected one.
     var profile: String? = nil

@@ -63,11 +63,12 @@ nonisolated enum DesignDoc {
         "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>\(fragment)</body></html>"
     }
 
-    /// What a code block draws.
+    /// What a code block draws. A page's charts and the like, loaded from a CDN, come from the
+    /// app (`WebLibraries`): it is sealed, and from the web they'd never load.
     static func page(language: String?, code: String) -> String {
         if ["svg", "xml"].contains(language?.lowercased() ?? "") { return page(svg: code) }
         if ReactArtifact.languages.contains(language?.lowercased() ?? "") { return ReactArtifact.page(code: code) }
-        return isWholePage(code) ? code : page(fragment: code)
+        return WebLibraries.local(isWholePage(code) ? code : page(fragment: code))
     }
 
     /// What a page file draws.
@@ -80,7 +81,8 @@ nonisolated enum DesignDoc {
     /// It is whatever a reply happened to hold (a page quoted from a website, say), and a picture
     /// loaded from a web address tells that site the chat was opened. A page the agent wrote to a
     /// file is its own, and loads what it names, as `::preview` pages do. The libraries in the
-    /// app (`redde-web:`, `Web/artifacts`: React, charts, icons) it may load: they're on the phone.
+    /// app (`redde-web:`, `Web/artifacts`: React, charts, icons) it may load: they're on the phone,
+    /// and stand in for the same ones from a CDN (`WebLibraries`).
     static let sealed = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' redde-web:">"#
 
     // MARK: Front and back

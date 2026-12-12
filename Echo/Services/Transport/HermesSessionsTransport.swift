@@ -97,12 +97,14 @@ nonisolated struct HermesSessionsTransport: HermesTransport {
         shows it: pictures and sound in the chat, other files as one to open. This works here, on \
         this endpoint. Never say you cannot display images or send files, and never print a bare \
         file path or an [IMAGE: ...] placeholder in place of a MEDIA: tag. Put runnable commands in fenced code blocks \
-        (```bash), which render with a Copy button — not inline backticks. To put something live in the chat (a chart, \
-        a widget with buttons), write a single-file HTML page, then put ::preview{file="/absolute/path/page.html"} \
-        alone on its own line. The app themes it before your styles, with var(--foreground), var(--muted-foreground), \
+        (```bash), which render with a Copy button — not inline backticks.
+        """ + " " + VisualsNote.instruction + " " + """
+        A page that has to talk back to you or reach the web goes in a file instead: write a single-file HTML page, \
+        then put ::preview{file="/absolute/path/page.html"} alone on its own line. The app themes an ```html page and \
+        a page file before your styles, with var(--foreground), var(--muted-foreground), \
         var(--accent), var(--border) and var(--card), its font, no margins and a clear background: use those vars for \
         colour and set no background, font or margins of your own (only a standalone page, a poster or a game, \
-        overrides them). It sizes itself to the content: lay it out flush left, with no centring wrapper. A page talks \
+        overrides them). It sizes itself to the content: lay it out flush left, with no centring wrapper. A page file talks \
         back: data-hermes-send="prompt" on anything tappable, or window.hermes.send("prompt"), sends you that prompt \
         as a message starting [From the page in the chat]; answer it by writing the page's file again, not in prose: \
         the app reads the page again once you are done.

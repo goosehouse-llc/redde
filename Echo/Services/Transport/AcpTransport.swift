@@ -142,12 +142,12 @@ nonisolated struct AcpTransport: HermesTransport {
     }
 
     /// For a session's start, where the agent takes a system prompt of the client's: the person's
-    /// own instructions and reply language. Nothing is added to the messages themselves: they are
-    /// the agent's history, shown again whenever the chat is opened.
+    /// own instructions and reply language, and what Redde draws in a reply (`VisualsNote`).
+    /// Nothing is added to the messages themselves: they are the agent's history, shown again
+    /// whenever the chat is opened.
     nonisolated static func instructions(_ request: TurnRequest) -> String? {
-        let parts = [request.instructions?.nilIfEmpty, request.replyLanguage.map(ReplyLanguage.instruction),
-                     request.units.map(MeasureUnits.instruction)].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+        [request.instructions?.nilIfEmpty, request.replyLanguage.map(ReplyLanguage.instruction),
+         request.units.map(MeasureUnits.instruction), VisualsNote.instruction].compactMap { $0 }.joined(separator: "\n\n")
     }
 
     /// The message as ACP content: its text, text files inline, pictures where the agent takes

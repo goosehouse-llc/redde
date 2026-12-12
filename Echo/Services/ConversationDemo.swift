@@ -639,6 +639,87 @@ extension Conversation {
         }
     }
 
+    /// UI-test helper: pages in a reply that load their libraries from a CDN, as agents write them
+    /// (`WebLibraries`): a Chart.js chart that answers a tap, D3, React with Babel, a module's import.
+    func seedChartsDemo() {
+        mutateMessagesForDemo {
+            $0.append(Message(role: .user, text: "Chart my steps this week"))
+            $0.append(Message(role: .assistant, text: """
+            Here's your week. Tap a bar for its day:
+
+            ```html
+            <!doctype html>
+            <html><head><script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script></head>
+            <body>
+            <p id="picked">Tap a bar</p>
+            <div style="height:220px"><canvas id="steps"></canvas></div>
+            <script>
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            const pick = (items) => { if (items.length) document.getElementById('picked').textContent = 'Picked ' + days[items[0].index]; };
+            new Chart(document.getElementById('steps'), {
+              type: 'bar',
+              data: { labels: days, datasets: [{ label: 'Steps', data: [6400, 8100, 5200, 9900, 7300], backgroundColor: '#6366f1', borderRadius: 4 }] },
+              options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: false } },
+                onHover: (e, items) => pick(items), onClick: (e, items) => pick(items) }
+            });
+            </script>
+            </body></html>
+            ```
+            """))
+            $0.append(Message(role: .user, text: "And with D3, React and a module?"))
+            $0.append(Message(role: .assistant, text: """
+            D3:
+
+            ```html
+            <!doctype html>
+            <html><body>
+            <div id="d3"></div>
+            <script src="https://d3js.org/d3.v7.min.js"></script>
+            <script>
+            const data = [3, 7, 4, 9, 5];
+            const svg = d3.select('#d3').append('svg').attr('width', 300).attr('height', 110);
+            svg.selectAll('rect').data(data).join('rect')
+              .attr('x', (d, i) => i * 60).attr('y', d => 110 - d * 12).attr('width', 50).attr('height', d => d * 12).attr('fill', 'var(--accent)');
+            d3.select('#d3').append('p').text('D3 drew ' + data.length + ' bars');
+            </script>
+            </body></html>
+            ```
+
+            React, with Babel:
+
+            ```html
+            <!doctype html>
+            <html><head>
+            <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+            <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+            <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+            </head><body><div id="root"></div>
+            <script type="text/babel">
+            function Likes() {
+              const [n, setN] = React.useState(0);
+              return <button onClick={() => setN(n + 1)}>{'Liked ' + n + ' times'}</button>;
+            }
+            ReactDOM.createRoot(document.getElementById('root')).render(<Likes />);
+            </script>
+            </body></html>
+            ```
+
+            And a module:
+
+            ```html
+            <!doctype html>
+            <html><body><p id="m">Loading</p>
+            <script type="module">
+            import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+            d3.select('#m').text('Module import works: ' + d3.sum([1, 2, 3]));
+            </script>
+            </body></html>
+            ```
+            """))
+        }
+    }
+
     /// UI-test helper: the demo repeated until the transcript is many screens long, ending on a
     /// known line so a test can tell it reached the bottom.
     func seedLongDemo() {
