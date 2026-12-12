@@ -475,7 +475,7 @@ struct GoalView: View {
                     if next.index == total - 1, let target = goal.target {
                         Text(target.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                     } else {
-                        Text("Step \(next.index + 1) of \(total)", comment: "A goal's This Week: where the person's next step is in the plan")
+                        Text("Step \(next.index + 1) of \(total)", comment: "Where a step is, of how many: a goal's next step in its plan (This Week), and cooking mode's step in a recipe")
                     }
                 }
                 .font(.subheadline.weight(.semibold))

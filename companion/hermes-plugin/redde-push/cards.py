@@ -389,7 +389,8 @@ SHAPES = {
     "recipe": ("'title'; 'source' (the site) and 'url' (its page, as found); 'image' (https, the page's own picture); 'summary' "
                "(a line); 'prep', 'cook', 'total' (e.g. 25 min); 'servings' (a number: the amounts are for this many); "
                "'ingredients' (lines with the amount first, e.g. 1 1/2 cups flour, or {amount, unit, name, section}); 'steps' "
-               "(lines, in order); 'note'"),
+               "(lines, in order, each with its time and oven heat as written, e.g. Simmer for 10 minutes: Redde sets timers "
+               "from them); 'note'"),
     "delivery": ("'title' (what's in it); 'from' (the store); 'carrier'; 'tracking' (the number); 'url' (the carrier's tracking "
                  "page, as found); 'status' (the carrier's words: In transit, Out for delivery, Delivered, Delivery attempted...); "
                  "'expected' (the day, e.g. 2026-11-05, or ISO with its offset); 'window' (e.g. By 8 PM); 'delivered' (ISO, when it "

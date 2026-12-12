@@ -22,8 +22,11 @@ nonisolated enum VisualsNote {
         the code. Places on a map: a ```geojson block, drawn as a map with each place's pin (a \
         FeatureCollection of Points, [longitude, latitude], properties name and address; a Point may \
         have no geometry but an address); for a trip, "route": "driving" beside "features" makes its \
-        points the stops in order, with the roads between them. Use one when it shows more than words \
-        would, then say what it shows in a line or two.
+        points the stops in order, with the roads between them. A recipe: a ```recipe block of JSON \
+        (title, servings, ingredients as lines with the amount first, steps in order with their times \
+        and oven heat as written, source and url as found, or the page's schema.org Recipe), drawn as \
+        a card the person scales and cooks from. Use one when it shows more than words would, then \
+        say what it shows in a line or two.
         """
 
     /// On the message itself (the Dashboard takes no instructions).

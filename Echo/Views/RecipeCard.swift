@@ -13,8 +13,15 @@ struct RecipeCard: View {
     let whole: ReplyCard
     private let shown: Shown
     @State private var servings: Int
+    /// The measuring system shown (US or metric), at first the recipe's own; nil when nothing in
+    /// it is measured in either (`ReplyCard.Recipe.units`).
+    @State private var units: ReplyCard.Recipe.Units?
     @State private var lines: [Line]
+    /// The steps in the system shown.
+    @State private var stepTexts: [String]
     @State private var tab: Tab = .ingredients
+    /// Cooking mode open (`CookingView`).
+    @State private var cooking = false
     @State private var answers = CardAnswers.shared
     @State private var settings = Settings.shared
     @Environment(\.theme) private var theme
@@ -43,16 +50,27 @@ struct RecipeCard: View {
         self.whole = whole
         shown = Shown(card)
         _servings = State(initialValue: card.servings ?? 1)
+        _units = State(initialValue: card.units)
         _lines = State(initialValue: Self.lines(card, servings: card.servings ?? 1))
+        _stepTexts = State(initialValue: card.steps)
     }
 
-    /// The ingredients for `servings`, worked out from the recipe's own.
-    static func lines(_ card: ReplyCard.Recipe, servings: Int, locale: Locale = .current) -> [Line] {
+    /// The ingredients for `servings`, worked out from the recipe's own, in `units` where that
+    /// isn't the recipe's own system.
+    static func lines(_ card: ReplyCard.Recipe, servings: Int, units: ReplyCard.Recipe.Units? = nil, locale: Locale = .current) -> [Line] {
         let factor = card.servings.map { Double(servings) / Double($0) } ?? 1
+        let converting = units.flatMap { $0 == card.units ? nil : $0 }
         return card.ingredients.map { i in
-            let scaled = ReplyCard.Recipe.scaled(i, by: factor, locale: locale)
+            let scaled = converting.map { ReplyCard.Recipe.scaled(ReplyCard.Recipe.converted(i, by: factor, to: $0), by: 1, locale: locale) }
+                ?? ReplyCard.Recipe.scaled(i, by: factor, locale: locale)
             return Line(amount: scaled.amount, rest: scaled.rest)
         }
+    }
+
+    /// The steps in `units`: as written in the recipe's own system.
+    static func steps(_ card: ReplyCard.Recipe, units: ReplyCard.Recipe.Units?, locale: Locale = .current) -> [String] {
+        guard let units, units != card.units else { return card.steps }
+        return card.steps.map { ReplyCard.Recipe.converted(step: $0, to: units, locale: locale) }
     }
 
     private var done: Set<Int> { Set(answers.ticks[whole.key] ?? []) }
@@ -70,17 +88,35 @@ struct RecipeCard: View {
                 if !shown.times.isEmpty { facts }
                 if !card.ingredients.isEmpty && !card.steps.isEmpty { tabs }
                 if tab == .ingredients && !card.ingredients.isEmpty || card.steps.isEmpty {
-                    if card.servings != nil, lines.contains(where: { $0.amount != nil }) {
+                    let scales = card.servings != nil && lines.contains(where: { $0.amount != nil })
+                    if scales || units != nil {
                         HStack {
-                            Text("Amounts for", comment: "On a recipe card, before its servings control: the amounts are for this many servings")
-                                .chatFont(.subheadline).foregroundStyle(.secondary)
+                            if units != nil {
+                                unitsControl
+                            } else {
+                                Text("Amounts for", comment: "On a recipe card, before its servings control: the amounts are for this many servings")
+                                    .chatFont(.subheadline).foregroundStyle(.secondary)
+                            }
                             Spacer(minLength: 8)
-                            servingsControl
+                            if scales { servingsControl }
                         }
                     }
                     ingredients
                 } else {
+                    if units != nil, stepsMeasure { HStack { unitsControl; Spacer(minLength: 0) } }
                     steps
+                }
+                if !card.steps.isEmpty {
+                    Button { cooking = true } label: {
+                        Label(String(localized: "Start Cooking", comment: "A recipe card's button: opens cooking mode, a step at a time"), systemImage: "frying.pan")
+                            .chatFont(.subheadline, weight: .semibold)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .tint(theme.accent)
+                    .accessibilityHint(Text("A step at a time, with timers, read aloud if you like", comment: "VoiceOver hint: a recipe card's Start Cooking"))
+                    .accessibilityIdentifier("recipe.cook")
                 }
                 if let note = card.note {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -99,10 +135,37 @@ struct RecipeCard: View {
                       asked: FollowUp.asked(in:), send: { Self.ask($0, card, servings: servings, lines: lines) })
         }
         .animation(.snappy(duration: 0.25), value: tab)
-        .onChange(of: servings) { _, now in lines = Self.lines(card, servings: now) }
+        .fullScreenCover(isPresented: $cooking) {
+            CookingView(recipe: card, lines: lines, steps: stepTexts)
+                .macSheetSize(width: 760, height: 720)
+        }
+        .onChange(of: servings) { _, now in lines = Self.lines(card, servings: now, units: units) }
+        .onChange(of: units) { _, now in
+            lines = Self.lines(card, servings: servings, units: now)
+            stepTexts = Self.steps(card, units: now)
+        }
     }
 
-    // MARK: Times and servings
+    // MARK: Times, servings and units
+
+    /// Whether the steps have anything the units change (an oven's heat, a pan, an amount).
+    private var stepsMeasure: Bool {
+        guard let units else { return false }
+        return Self.steps(card, units: units.other) != card.steps
+    }
+
+    /// US | Metric: the amounts (and the steps' temperatures and pans) in either.
+    private var unitsControl: some View {
+        Picker(selection: $units) {
+            Text("US", comment: "A recipe card's units: cups, ounces, pounds and °F").tag(ReplyCard.Recipe.Units?.some(.us))
+            Text("Metric", comment: "A recipe card's units: millilitres, grams and °C").tag(ReplyCard.Recipe.Units?.some(.metric))
+        } label: {
+            Text("Units", comment: "VoiceOver: a recipe card's choice of US or metric amounts")
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .accessibilityIdentifier("recipe.units")
+    }
 
     private var facts: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -235,7 +298,7 @@ struct RecipeCard: View {
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(card.steps.enumerated()), id: \.offset) { n, step in
+            ForEach(Array(stepTexts.enumerated()), id: \.offset) { n, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(n + 1, format: .number)
                         .chatFont(.caption, weight: .bold).monospacedDigit()

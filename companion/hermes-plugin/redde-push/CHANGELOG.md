@@ -8,6 +8,8 @@ Settings › Redde Plugin, to a Hermes whose plugin is older than the one the ap
 - A map card can be a trip: a route with stops on the way (`via`, in order, up to 10), as for a
   road trip. Redde numbers the stops, draws the roads between them and how long the whole way takes,
   lists the stops with each leg's time, and Directions opens Apple Maps with every stop on the way.
+- A recipe's steps keep their times and oven heat as written ("Simmer for 10 minutes"): Redde's
+  cooking mode, a step at a time and hands-free if wanted, sets its timers from them.
 
 ## 1.65.0 (2026-12-10)
 

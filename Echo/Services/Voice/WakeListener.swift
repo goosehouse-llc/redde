@@ -26,8 +26,8 @@ final class WakeListener {
 
     /// What holds it off besides the microphone being in use: Settings open (where the phrases are
     /// changed), a voice being picked (where samples play), a wake on its way into voice mode,
-    /// the composer's dictation.
-    enum Hold: String { case settings, voicePicker, handoff, dictation }
+    /// the composer's dictation, cooking mode listening hands-free.
+    enum Hold: String { case settings, voicePicker, handoff, dictation, cooking }
 
     @ObservationIgnored private var holds: Set<Hold> = []
     @ObservationIgnored private let recognizer: SpeechRecognizer = {

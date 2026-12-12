@@ -1,0 +1,1026 @@
+{
+  "da": {
+    "after": [
+      "tak",
+      "nu"
+    ],
+    "again": [
+      "gentag",
+      "igen",
+      "sig det igen",
+      "en gang til",
+      "hvad"
+    ],
+    "back": [
+      "tilbage",
+      "gå tilbage",
+      "forrige",
+      "forrige trin"
+    ],
+    "before": [
+      "okay",
+      "ok",
+      "så",
+      "og",
+      "nu"
+    ],
+    "howMuch": [
+      "hvor meget",
+      "hvor mange"
+    ],
+    "ingredients": [
+      "ingredienser",
+      "hvad skal jeg bruge",
+      "læs ingredienserne"
+    ],
+    "next": [
+      "næste",
+      "næste trin",
+      "fortsæt",
+      "videre",
+      "færdig",
+      "klar"
+    ],
+    "step": [
+      "gå til trin",
+      "trin"
+    ],
+    "stop": [
+      "stop",
+      "stop med at lytte",
+      "afslut",
+      "luk",
+      "det var det",
+      "farvel"
+    ],
+    "timer": [
+      "timer",
+      "start timeren",
+      "sæt en timer",
+      "start en timer"
+    ]
+  },
+  "de": {
+    "after": [
+      "bitte",
+      "danke",
+      "jetzt"
+    ],
+    "again": [
+      "wiederholen",
+      "nochmal",
+      "noch einmal",
+      "sag das nochmal",
+      "wie bitte",
+      "was"
+    ],
+    "back": [
+      "zurück",
+      "geh zurück",
+      "vorheriger",
+      "vorheriger schritt",
+      "letzter schritt"
+    ],
+    "before": [
+      "okay",
+      "ok",
+      "also",
+      "so",
+      "und",
+      "jetzt"
+    ],
+    "howMuch": [
+      "wie viel",
+      "wieviel",
+      "wie viele"
+    ],
+    "ingredients": [
+      "zutaten",
+      "was brauche ich",
+      "lies die zutaten vor"
+    ],
+    "next": [
+      "weiter",
+      "nächster",
+      "nächster schritt",
+      "fortfahren",
+      "fertig",
+      "bereit"
+    ],
+    "step": [
+      "geh zu schritt",
+      "schritt"
+    ],
+    "stop": [
+      "stopp",
+      "hör auf zuzuhören",
+      "beenden",
+      "schließen",
+      "das wars",
+      "tschüss"
+    ],
+    "timer": [
+      "timer",
+      "starte den timer",
+      "stell einen timer",
+      "timer starten",
+      "wecker stellen"
+    ]
+  },
+  "es": {
+    "after": [
+      "por favor",
+      "gracias",
+      "ahora"
+    ],
+    "again": [
+      "repite",
+      "repítelo",
+      "otra vez",
+      "de nuevo",
+      "cómo",
+      "qué"
+    ],
+    "back": [
+      "atrás",
+      "vuelve",
+      "anterior",
+      "paso anterior",
+      "volver"
+    ],
+    "before": [
+      "vale",
+      "ok",
+      "bueno",
+      "y",
+      "ahora"
+    ],
+    "howMuch": [
+      "cuánto",
+      "cuánta",
+      "cuántos",
+      "cuántas"
+    ],
+    "ingredients": [
+      "ingredientes",
+      "qué necesito",
+      "lee los ingredientes"
+    ],
+    "next": [
+      "siguiente",
+      "siguiente paso",
+      "continúa",
+      "continuar",
+      "sigue",
+      "listo",
+      "hecho"
+    ],
+    "step": [
+      "ve al paso",
+      "paso"
+    ],
+    "stop": [
+      "para",
+      "deja de escuchar",
+      "salir",
+      "cierra",
+      "eso es todo",
+      "adiós"
+    ],
+    "timer": [
+      "temporizador",
+      "pon un temporizador",
+      "inicia el temporizador",
+      "pon el temporizador"
+    ]
+  },
+  "fr": {
+    "after": [
+      "s'il te plaît",
+      "s'il vous plaît",
+      "merci",
+      "maintenant"
+    ],
+    "again": [
+      "répète",
+      "répéter",
+      "encore",
+      "redis-le",
+      "encore une fois",
+      "pardon",
+      "quoi"
+    ],
+    "back": [
+      "retour",
+      "reviens",
+      "précédent",
+      "étape précédente",
+      "en arrière"
+    ],
+    "before": [
+      "ok",
+      "d'accord",
+      "bon",
+      "alors",
+      "et",
+      "maintenant"
+    ],
+    "howMuch": [
+      "combien de",
+      "combien d'",
+      "combien"
+    ],
+    "ingredients": [
+      "ingrédients",
+      "les ingrédients",
+      "de quoi ai-je besoin",
+      "lis les ingrédients"
+    ],
+    "next": [
+      "suivant",
+      "étape suivante",
+      "continue",
+      "continuer",
+      "c'est fait",
+      "prêt",
+      "fini"
+    ],
+    "step": [
+      "va à l'étape",
+      "étape"
+    ],
+    "stop": [
+      "stop",
+      "arrête d'écouter",
+      "quitter",
+      "ferme",
+      "c'est tout",
+      "au revoir"
+    ],
+    "timer": [
+      "minuteur",
+      "lance le minuteur",
+      "mets un minuteur",
+      "démarre le minuteur"
+    ]
+  },
+  "it": {
+    "after": [
+      "per favore",
+      "grazie",
+      "ora"
+    ],
+    "again": [
+      "ripeti",
+      "di nuovo",
+      "ancora",
+      "ripetilo",
+      "come",
+      "cosa"
+    ],
+    "back": [
+      "indietro",
+      "torna indietro",
+      "precedente",
+      "passo precedente"
+    ],
+    "before": [
+      "ok",
+      "va bene",
+      "allora",
+      "e",
+      "ora"
+    ],
+    "howMuch": [
+      "quanto",
+      "quanta",
+      "quanti",
+      "quante"
+    ],
+    "ingredients": [
+      "ingredienti",
+      "gli ingredienti",
+      "cosa mi serve",
+      "leggi gli ingredienti"
+    ],
+    "next": [
+      "avanti",
+      "successivo",
+      "passo successivo",
+      "continua",
+      "fatto",
+      "pronto"
+    ],
+    "step": [
+      "vai al passo",
+      "passo"
+    ],
+    "stop": [
+      "stop",
+      "smetti di ascoltare",
+      "esci",
+      "chiudi",
+      "è tutto",
+      "ciao"
+    ],
+    "timer": [
+      "timer",
+      "avvia il timer",
+      "imposta un timer",
+      "metti un timer"
+    ]
+  },
+  "ja": {
+    "after": [
+      "お願い",
+      "ください"
+    ],
+    "again": [
+      "もう一度",
+      "繰り返して",
+      "もう一回",
+      "何"
+    ],
+    "back": [
+      "戻って",
+      "戻る",
+      "前",
+      "前のステップ"
+    ],
+    "before": [
+      "えっと",
+      "じゃあ",
+      "よし"
+    ],
+    "howMuch": [
+      "どのくらい",
+      "どれくらい",
+      "何個"
+    ],
+    "ingredients": [
+      "材料",
+      "材料を読んで",
+      "何が必要"
+    ],
+    "next": [
+      "次",
+      "次へ",
+      "次のステップ",
+      "続けて",
+      "できた",
+      "オッケー"
+    ],
+    "step": [
+      "ステップ"
+    ],
+    "stop": [
+      "ストップ",
+      "止めて",
+      "終了",
+      "閉じて",
+      "おしまい"
+    ],
+    "timer": [
+      "タイマー",
+      "タイマーをセット",
+      "タイマースタート",
+      "タイマーを開始"
+    ]
+  },
+  "ko": {
+    "after": [
+      "해줘",
+      "주세요"
+    ],
+    "again": [
+      "다시",
+      "다시 말해줘",
+      "한 번 더",
+      "뭐라고"
+    ],
+    "back": [
+      "뒤로",
+      "이전",
+      "이전 단계",
+      "돌아가"
+    ],
+    "before": [
+      "자",
+      "그럼",
+      "좋아"
+    ],
+    "howMuch": [
+      "얼마나",
+      "몇 개"
+    ],
+    "ingredients": [
+      "재료",
+      "재료 알려줘",
+      "뭐가 필요해"
+    ],
+    "next": [
+      "다음",
+      "다음 단계",
+      "계속",
+      "넘어가",
+      "다 했어",
+      "됐어"
+    ],
+    "step": [
+      "단계"
+    ],
+    "stop": [
+      "그만",
+      "멈춰",
+      "종료",
+      "닫아",
+      "끝"
+    ],
+    "timer": [
+      "타이머",
+      "타이머 시작",
+      "타이머 맞춰줘",
+      "타이머 켜줘"
+    ]
+  },
+  "nb": {
+    "after": [
+      "takk",
+      "nå"
+    ],
+    "again": [
+      "gjenta",
+      "igjen",
+      "si det igjen",
+      "en gang til",
+      "hva"
+    ],
+    "back": [
+      "tilbake",
+      "gå tilbake",
+      "forrige",
+      "forrige steg"
+    ],
+    "before": [
+      "ok",
+      "okei",
+      "så",
+      "og",
+      "nå"
+    ],
+    "howMuch": [
+      "hvor mye",
+      "hvor mange"
+    ],
+    "ingredients": [
+      "ingredienser",
+      "hva trenger jeg",
+      "les ingrediensene"
+    ],
+    "next": [
+      "neste",
+      "neste steg",
+      "fortsett",
+      "videre",
+      "ferdig",
+      "klar"
+    ],
+    "step": [
+      "gå til steg",
+      "steg"
+    ],
+    "stop": [
+      "stopp",
+      "slutt å lytte",
+      "avslutt",
+      "lukk",
+      "det var alt",
+      "ha det"
+    ],
+    "timer": [
+      "timer",
+      "start timeren",
+      "sett en timer",
+      "start en timer",
+      "tidtaker"
+    ]
+  },
+  "nl": {
+    "after": [
+      "alsjeblieft",
+      "dank je",
+      "nu"
+    ],
+    "again": [
+      "herhaal",
+      "nog een keer",
+      "opnieuw",
+      "zeg dat nog eens",
+      "wat"
+    ],
+    "back": [
+      "terug",
+      "ga terug",
+      "vorige",
+      "vorige stap"
+    ],
+    "before": [
+      "oké",
+      "ok",
+      "dus",
+      "en",
+      "nu"
+    ],
+    "howMuch": [
+      "hoeveel"
+    ],
+    "ingredients": [
+      "ingrediënten",
+      "wat heb ik nodig",
+      "lees de ingrediënten"
+    ],
+    "next": [
+      "volgende",
+      "volgende stap",
+      "verder",
+      "ga door",
+      "klaar",
+      "gedaan"
+    ],
+    "step": [
+      "ga naar stap",
+      "stap"
+    ],
+    "stop": [
+      "stop",
+      "stop met luisteren",
+      "afsluiten",
+      "sluit",
+      "dat was het",
+      "doei"
+    ],
+    "timer": [
+      "timer",
+      "start de timer",
+      "zet een timer",
+      "start een timer",
+      "wekker"
+    ]
+  },
+  "pl": {
+    "after": [
+      "proszę",
+      "dzięki",
+      "teraz"
+    ],
+    "again": [
+      "powtórz",
+      "jeszcze raz",
+      "znowu",
+      "co"
+    ],
+    "back": [
+      "wstecz",
+      "cofnij",
+      "poprzedni",
+      "poprzedni krok",
+      "wróć"
+    ],
+    "before": [
+      "dobra",
+      "ok",
+      "okej",
+      "no",
+      "i",
+      "teraz"
+    ],
+    "howMuch": [
+      "ile"
+    ],
+    "ingredients": [
+      "składniki",
+      "czego potrzebuję",
+      "przeczytaj składniki"
+    ],
+    "next": [
+      "dalej",
+      "następny",
+      "następny krok",
+      "kontynuuj",
+      "gotowe",
+      "zrobione"
+    ],
+    "step": [
+      "przejdź do kroku",
+      "krok"
+    ],
+    "stop": [
+      "stop",
+      "przestań słuchać",
+      "wyjdź",
+      "zamknij",
+      "to wszystko",
+      "pa"
+    ],
+    "timer": [
+      "minutnik",
+      "timer",
+      "włącz minutnik",
+      "ustaw minutnik",
+      "nastaw minutnik"
+    ]
+  },
+  "pt": {
+    "after": [
+      "por favor",
+      "obrigado",
+      "obrigada",
+      "agora"
+    ],
+    "again": [
+      "repete",
+      "repetir",
+      "de novo",
+      "outra vez",
+      "como",
+      "o quê"
+    ],
+    "back": [
+      "voltar",
+      "volta",
+      "anterior",
+      "passo anterior"
+    ],
+    "before": [
+      "ok",
+      "beleza",
+      "então",
+      "e",
+      "agora"
+    ],
+    "howMuch": [
+      "quanto",
+      "quanta",
+      "quantos",
+      "quantas"
+    ],
+    "ingredients": [
+      "ingredientes",
+      "do que eu preciso",
+      "lê os ingredientes",
+      "leia os ingredientes"
+    ],
+    "next": [
+      "próximo",
+      "próximo passo",
+      "continua",
+      "continuar",
+      "segue",
+      "pronto",
+      "feito"
+    ],
+    "step": [
+      "vai para o passo",
+      "passo"
+    ],
+    "stop": [
+      "para",
+      "pare",
+      "parar de ouvir",
+      "sair",
+      "fecha",
+      "é isso",
+      "tchau"
+    ],
+    "timer": [
+      "timer",
+      "temporizador",
+      "liga o timer",
+      "começa o timer",
+      "põe um timer"
+    ]
+  },
+  "ru": {
+    "after": [
+      "пожалуйста",
+      "спасибо",
+      "теперь"
+    ],
+    "again": [
+      "повтори",
+      "ещё раз",
+      "еще раз",
+      "снова",
+      "что"
+    ],
+    "back": [
+      "назад",
+      "вернись",
+      "предыдущий",
+      "предыдущий шаг"
+    ],
+    "before": [
+      "окей",
+      "ок",
+      "так",
+      "и",
+      "теперь"
+    ],
+    "howMuch": [
+      "сколько"
+    ],
+    "ingredients": [
+      "ингредиенты",
+      "что мне нужно",
+      "прочитай ингредиенты"
+    ],
+    "next": [
+      "дальше",
+      "следующий",
+      "следующий шаг",
+      "продолжай",
+      "готово",
+      "сделано"
+    ],
+    "step": [
+      "перейди к шагу",
+      "шаг"
+    ],
+    "stop": [
+      "стоп",
+      "хватит слушать",
+      "выход",
+      "закрой",
+      "это всё",
+      "это все",
+      "пока"
+    ],
+    "timer": [
+      "таймер",
+      "запусти таймер",
+      "поставь таймер",
+      "включи таймер"
+    ]
+  },
+  "sv": {
+    "after": [
+      "tack",
+      "nu"
+    ],
+    "again": [
+      "upprepa",
+      "igen",
+      "säg det igen",
+      "en gång till",
+      "vad"
+    ],
+    "back": [
+      "tillbaka",
+      "gå tillbaka",
+      "föregående",
+      "föregående steg"
+    ],
+    "before": [
+      "okej",
+      "ok",
+      "så",
+      "och",
+      "nu"
+    ],
+    "howMuch": [
+      "hur mycket",
+      "hur många"
+    ],
+    "ingredients": [
+      "ingredienser",
+      "vad behöver jag",
+      "läs ingredienserna"
+    ],
+    "next": [
+      "nästa",
+      "nästa steg",
+      "fortsätt",
+      "vidare",
+      "klar",
+      "färdig"
+    ],
+    "step": [
+      "gå till steg",
+      "steg"
+    ],
+    "stop": [
+      "stopp",
+      "sluta lyssna",
+      "avsluta",
+      "stäng",
+      "det var allt",
+      "hej då"
+    ],
+    "timer": [
+      "timer",
+      "starta timern",
+      "ställ en timer",
+      "starta en timer",
+      "äggklocka"
+    ]
+  },
+  "tr": {
+    "after": [
+      "lütfen",
+      "teşekkürler",
+      "şimdi"
+    ],
+    "again": [
+      "tekrar",
+      "tekrarla",
+      "bir daha",
+      "yeniden",
+      "ne"
+    ],
+    "back": [
+      "geri",
+      "geri dön",
+      "önceki",
+      "önceki adım"
+    ],
+    "before": [
+      "tamam",
+      "peki",
+      "şimdi",
+      "ve"
+    ],
+    "howMuch": [
+      "ne kadar",
+      "kaç tane",
+      "kaç"
+    ],
+    "ingredients": [
+      "malzemeler",
+      "neye ihtiyacım var",
+      "malzemeleri oku"
+    ],
+    "next": [
+      "sonraki",
+      "sonraki adım",
+      "devam",
+      "devam et",
+      "ilerle",
+      "tamam",
+      "hazır"
+    ],
+    "step": [
+      "adıma git",
+      "adım"
+    ],
+    "stop": [
+      "dur",
+      "dinlemeyi bırak",
+      "çık",
+      "kapat",
+      "bu kadar",
+      "hoşça kal"
+    ],
+    "timer": [
+      "zamanlayıcı",
+      "zamanlayıcıyı başlat",
+      "zamanlayıcı kur",
+      "sayacı başlat"
+    ]
+  },
+  "uk": {
+    "after": [
+      "будь ласка",
+      "дякую",
+      "тепер"
+    ],
+    "again": [
+      "повтори",
+      "ще раз",
+      "знову",
+      "що"
+    ],
+    "back": [
+      "назад",
+      "повернись",
+      "попередній",
+      "попередній крок"
+    ],
+    "before": [
+      "окей",
+      "добре",
+      "так",
+      "і",
+      "тепер"
+    ],
+    "howMuch": [
+      "скільки"
+    ],
+    "ingredients": [
+      "інгредієнти",
+      "що мені потрібно",
+      "прочитай інгредієнти"
+    ],
+    "next": [
+      "далі",
+      "наступний",
+      "наступний крок",
+      "продовжуй",
+      "готово",
+      "зроблено"
+    ],
+    "step": [
+      "перейди до кроку",
+      "крок"
+    ],
+    "stop": [
+      "стоп",
+      "досить слухати",
+      "вихід",
+      "закрий",
+      "це все",
+      "бувай"
+    ],
+    "timer": [
+      "таймер",
+      "запусти таймер",
+      "постав таймер",
+      "увімкни таймер"
+    ]
+  },
+  "zh": {
+    "after": [
+      "吧",
+      "谢谢",
+      "謝謝"
+    ],
+    "again": [
+      "再说一遍",
+      "再說一遍",
+      "重复",
+      "重複",
+      "再来一次",
+      "再來一次",
+      "什么",
+      "什麼"
+    ],
+    "back": [
+      "上一步",
+      "返回",
+      "后退",
+      "後退",
+      "回去"
+    ],
+    "before": [
+      "好",
+      "那",
+      "嗯"
+    ],
+    "howMuch": [
+      "多少",
+      "几个",
+      "幾個"
+    ],
+    "ingredients": [
+      "材料",
+      "食材",
+      "配料",
+      "需要什么",
+      "需要什麼"
+    ],
+    "next": [
+      "下一步",
+      "下一个",
+      "继续",
+      "繼續",
+      "好了",
+      "做好了",
+      "下一個"
+    ],
+    "step": [
+      "第",
+      "步骤",
+      "步驟"
+    ],
+    "stop": [
+      "停止",
+      "停",
+      "退出",
+      "关闭",
+      "關閉",
+      "结束",
+      "結束",
+      "就这样",
+      "就這樣"
+    ],
+    "timer": [
+      "计时器",
+      "計時器",
+      "开始计时",
+      "開始計時",
+      "设个计时器",
+      "設個計時器",
+      "定时",
+      "定時"
+    ]
+  }
+}
