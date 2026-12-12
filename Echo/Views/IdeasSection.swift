@@ -85,7 +85,7 @@ final class IdeasInbox {
         let profile = idea.profile.isEmpty ? "default" : idea.profile
         if let last = told[profile], last.timeIntervalSinceNow > -3_600 { return }
         told[profile] = .now
-        Task { _ = try? await PushService.command(over: .shared)("ideas touched \(profile)") }
+        Task { _ = try? await PushService.command(over: Settings.shared)("ideas touched \(profile)") }
     }
 
     /// Don't Suggest This (plugin 1.36): put away, heard as Fewer Like This, and its heading kept
@@ -132,7 +132,7 @@ enum IdeasBlocked {
     /// Nil when the Hermes can't say (an older plugin, or out of reach).
     @MainActor
     static func list() async -> [String]? {
-        guard let reply = try? await PushService.command(over: .shared)("ideas blocked") else { return nil }
+        guard let reply = try? await PushService.command(over: Settings.shared)("ideas blocked") else { return nil }
         return parse(reply)
     }
 
@@ -149,7 +149,7 @@ enum IdeasBlocked {
 
     @MainActor
     private static func say(_ verb: String, _ title: String) async -> String? {
-        (try? await PushService.command(over: .shared)(line(verb, title)))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        (try? await PushService.command(over: Settings.shared)(line(verb, title)))?.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 

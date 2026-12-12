@@ -146,7 +146,7 @@ nonisolated enum Appointments {
         }
         let read = events ?? { await Appointments.read(now: $0) }
         guard let line = line(device: device, found(await read(now), now: now)) else { return }
-        let run = command ?? PushService.command(over: .shared)
+        let run = command ?? PushService.command(over: Settings.shared)
         guard (try? await run(line)) != nil else { return }   // unreached: asked again next time
         sent[server] = now.timeIntervalSince1970
         defaults.set(sent, forKey: sentKey)

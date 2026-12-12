@@ -891,8 +891,8 @@ final class MailCenter {
 
     /// When the brief was last asked for.
     @ObservationIgnored private var briefAt: Date?
-    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: .shared)
-    @ObservationIgnored var reachable: () async -> Bool = { await HermesServeClient.shared.canUse() }
+    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: Settings.shared)
+    @ObservationIgnored var reachable: () async -> Bool = { await PushService.canAskPlugin() }
 
     init() {
         if let snapshot = MailSnapshot.load() {

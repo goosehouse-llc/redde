@@ -149,8 +149,10 @@ enum Goals {
         let backend = CronBackend.current()
         let jobs = (try? await backend?.list()) ?? []
         var listed = false
-        if HermesServeClient.shared.hasCredentials, Settings.shared.serveBaseURL != nil,
-           let output = try? await PushService.command(over: .shared)("goals list"), let goals = parse(list: output) {
+        // The plugin's list, wherever it's asked (`PushService.command(over:)`: the Hermes the
+        // app is on, or the one saved beside Claude Code and the other agents).
+        if await PushService.canAskPlugin(),
+           let output = try? await PushService.command(over: Settings.shared)("goals list"), let goals = parse(list: output) {
             GoalReport.merge(goals)
             listed = true
         }
@@ -169,7 +171,7 @@ enum Goals {
         if demo { return nil }
         #endif
         let line = "goals step \(goal.profile ?? "default") \(goal.id) \(index + 1) \(done ? "done" : "undo")"
-        let reply = try? await PushService.command(over: .shared)(line)
+        let reply = try? await PushService.command(over: Settings.shared)(line)
         if reply?.hasPrefix("redde-push goals step ") == true { return nil }
         GoalsInbox.shared.setStep(goal.id, index, done: !done)
         return reply == nil
@@ -184,7 +186,7 @@ enum Goals {
         #if DEBUG
         if demo { GoalsInbox.shared.kept(goal.id); return nil }
         #endif
-        let reply = try? await PushService.command(over: .shared)("goals keep \(goal.profile ?? "default") \(goal.id)")
+        let reply = try? await PushService.command(over: Settings.shared)("goals keep \(goal.profile ?? "default") \(goal.id)")
         if reply?.hasPrefix("redde-push goals kept ") == true {
             GoalReport.keep(goal.id)
             GoalsInbox.shared.reload()
@@ -207,7 +209,7 @@ enum Goals {
         if demo { GoalsInbox.shared.told(goal.id, note); return nil }
         #endif
         let line = "goals \(answering ? "answer" : "note") \(goal.profile ?? "default") \(goal.id) \(PushSeal.base64URL(Data(text.utf8)))"
-        let reply = try? await PushService.command(over: .shared)(line)
+        let reply = try? await PushService.command(over: Settings.shared)(line)
         if reply?.hasPrefix("redde-push goals told ") == true {
             GoalsInbox.shared.told(goal.id, note)
             return nil

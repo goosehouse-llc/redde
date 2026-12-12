@@ -47,7 +47,7 @@ final class LeaveByAlerts {
     @ObservationIgnored private var places: [String: [Double]]
     @ObservationIgnored private let log = Logger(subsystem: "com.goosehouse.echo", category: "leaveby")
     /// The plugin's command on the Hermes in use, over its Dashboard (`askForWakes`).
-    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: .shared)
+    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: Settings.shared)
 
     /// The background refresh's identifier, in `BGTaskSchedulerPermittedIdentifiers`.
     nonisolated static let refreshID = "com.goosehouse.echo.leaveby"
@@ -283,7 +283,7 @@ final class LeaveByAlerts {
         let server = settings.activeServerID.uuidString   // (the plugin keeps them in the main home, whichever profile)
         let command = LeaveBy.wakeCommand(LeaveBy.wakes(for: alerts, now: now), devices: devices)
         var said = UserDefaults.standard.dictionary(forKey: LeaveBy.wakesSaidKey) as? [String: String] ?? [:]
-        guard LeaveBy.shouldSay(command, after: said[server], now: now), await HermesServeClient.shared.canUse() else { return }
+        guard LeaveBy.shouldSay(command, after: said[server], now: now), await PushService.canAskPlugin() else { return }
         do {
             let reply = try await plugin(command)
             said[server] = reply.hasPrefix("redde-push leave ") ? command : "unheard \(Int(now.timeIntervalSince1970))"

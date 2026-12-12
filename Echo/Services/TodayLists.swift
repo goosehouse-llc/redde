@@ -86,8 +86,8 @@ final class TodayLists {
     /// The last change that didn't reach the Hermes, said in the list's sheet.
     var problem: String?
 
-    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: .shared)
-    @ObservationIgnored var reachable: () async -> Bool = { await HermesServeClient.shared.canUse() }
+    @ObservationIgnored var plugin: PushService.PluginCommand = PushService.command(over: Settings.shared)
+    @ObservationIgnored var reachable: () async -> Bool = { await PushService.canAskPlugin() }
     @ObservationIgnored var defaults: UserDefaults? = TodayLists.appGroup
     /// The app group's defaults, once: the widgets hear of changes kept there, not a test's.
     private static let appGroup = NeedsYou.shared

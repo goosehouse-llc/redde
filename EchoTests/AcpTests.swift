@@ -612,3 +612,23 @@ struct AcpTests {
         #expect(AcpLimits.codex(.null) == nil)
     }
 }
+
+/// On Claude Code (or another agent, or a model straight) the plugin is asked on the Hermes saved
+/// beside it (12-11: the iPad's Inbox said it needed a Dashboard login, for good).
+struct PluginHermesTests {
+    @Test func anotherAgentAsksTheSavedHermes() {
+        var claude = HermesServer(id: UUID(), name: "Claude")
+        claude.transport = .acp
+        var model = HermesServer(id: UUID(), name: "Model")
+        model.transport = .chatCompletions
+        let home = HermesServer(id: UUID(), name: "Home")
+        var office = HermesServer(id: UUID(), name: "Office")
+        office.transport = .hermesSessions
+
+        #expect(PushService.pluginHermes(on: .acp, among: [claude, model, home, office])?.name == "Home")
+        #expect(PushService.pluginHermes(on: .chatCompletions, among: [claude, office, home])?.name == "Office", "an API one does too")
+        #expect(PushService.pluginHermes(on: .hermesServe, among: [claude, home]) == nil, "on a Hermes, that Hermes is asked")
+        #expect(PushService.pluginHermes(on: .hermesSessions, among: [home]) == nil)
+        #expect(PushService.pluginHermes(on: .acp, among: [claude, model]) == nil, "no Hermes saved: nothing to ask")
+    }
+}

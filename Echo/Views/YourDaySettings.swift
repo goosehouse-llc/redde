@@ -196,7 +196,7 @@ struct LocationSettingsView: View {
 enum KeptFacts {
     @MainActor
     static func list() async -> [String]? {
-        guard let reply = try? await PushService.command(over: .shared)("facts list") else { return nil }
+        guard let reply = try? await PushService.command(over: Settings.shared)("facts list") else { return nil }
         return parse(reply)
     }
 
@@ -214,7 +214,7 @@ enum KeptFacts {
     /// Nil when it was done; else why not.
     @MainActor
     static func change(_ verb: String, _ text: String) async -> String? {
-        guard let raw = try? await PushService.command(over: .shared)(line(verb, text)) else {
+        guard let raw = try? await PushService.command(over: Settings.shared)(line(verb, text)) else {
             return String(localized: "Couldn't reach your Hermes. Try again in a moment.", comment: "A goal's step couldn't be ticked: the server didn't answer")
         }
         let reply = raw.trimmingCharacters(in: .whitespacesAndNewlines)

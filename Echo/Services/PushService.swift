@@ -399,11 +399,27 @@ final class PushService {
     /// API server, `/v1/redde/command`), with the main profile's key: the plugin's commands name
     /// the profile they are about. An older plugin has no such route: `noPlugin`.
     static func command(overAPI settings: Settings) -> PluginCommand {
+        command(api: { settings.gatewayEndpoint(profile: "default").map { ($0.url, $0.key, settings.apiHeaders) } })
+    }
+
+    /// The same, on another saved server's Hermes API: its address, main key and headers.
+    static func command(overAPI server: HermesServer) -> PluginCommand {
+        command(api: { apiEndpoint(of: server) })
+    }
+
+    /// A saved server's Hermes API for the plugin's route: the main profile's key, the server's headers.
+    static func apiEndpoint(of server: HermesServer) -> (url: URL, key: String, headers: [String: String])? {
+        guard let base = Settings.normalizedBase(server.gatewayURL),
+              let key = Keychain.read(account: Keychain.account(.gatewayAPIKey, server: server.id.uuidString))?.nilIfEmpty else { return nil }
+        return (base, key, RemoteServer.apiHeaders(of: server))
+    }
+
+    private static func command(api endpoint: @escaping @MainActor () -> (url: URL, key: String, headers: [String: String])?) -> PluginCommand {
         { arguments in
-            guard let endpoint = await MainActor.run(body: { settings.gatewayEndpoint(profile: "default") }) else {
+            guard let endpoint = await MainActor.run(body: endpoint) else {
                 throw PushError.noDashboard(SessionBackend.notConfiguredMessage)
             }
-            let headers = await MainActor.run { settings.apiHeaders }
+            let headers = endpoint.headers
             var request = URLRequest(url: endpoint.url.appending(path: "v1/redde/command"))
             request.httpMethod = "POST"
             for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
@@ -435,12 +451,49 @@ final class PushService {
         }
     }
 
-    /// The plugin's command over the app's connection: the Dashboard's, else the Hermes API's.
+    /// The plugin's command over the app's connection: the Dashboard's, else the Hermes API's. On
+    /// a server that isn't a Hermes (Claude Code and the other ACP agents, a model straight), on
+    /// the Hermes saved beside it (`pluginHermes`): the Inbox, lists and goals are that Hermes's
+    /// plugin's, whichever agent the chat is with.
     static func command(over settings: Settings, dashboard: HermesServeClient = .shared) -> PluginCommand {
         let viaDashboard = command(over: dashboard), viaAPI = command(overAPI: settings)
         return { arguments in
-            let transport = await MainActor.run { settings.transport }
+            let (transport, saved) = await MainActor.run { (settings.transport, pluginHermes(settings)) }
+            if let saved { return try await ask(saved, arguments) }
             return try await (transport == .hermesServe ? viaDashboard : viaAPI)(arguments)
+        }
+    }
+
+    /// The plugin's command on another saved Hermes, by the connection it's saved with.
+    private static func ask(_ server: HermesServer, _ arguments: String) async throws -> String {
+        let run = server.transport == .hermesServe ? command(over: AllServers.client(for: server)) : command(overAPI: server)
+        return try await run(arguments)
+    }
+
+    /// Where the plugin is asked when the server the app is on isn't a Hermes: the first Hermes
+    /// saved on this device. Nil on a Hermes (it's asked there), or with no Hermes saved.
+    /// (12-11: with Claude Code the iPad's server, the Inbox said it needed a Dashboard login, for
+    /// good, over mail it had shown an hour before.)
+    static func pluginHermes(_ settings: Settings) -> HermesServer? {
+        pluginHermes(on: settings.transport, among: settings.servers)
+    }
+
+    nonisolated static func pluginHermes(on transport: Transport, among servers: [HermesServer]) -> HermesServer? {
+        let hermes = Transport.Kind.hermes.transports
+        guard !hermes.contains(transport) else { return nil }
+        return servers.first { hermes.contains($0.transport) }
+    }
+
+    /// Whether the plugin can be asked now, where `command(over: Settings)` asks it: a Dashboard
+    /// that lets this device in, or a Hermes API with its key.
+    static func canAskPlugin(_ settings: Settings = .shared) async -> Bool {
+        if let saved = pluginHermes(settings) {
+            return saved.transport == .hermesServe ? await AllServers.client(for: saved).canUse() : apiEndpoint(of: saved) != nil
+        }
+        switch settings.transport {
+        case .hermesServe: return await HermesServeClient.shared.canUse()
+        case .hermesSessions: return settings.gatewayEndpoint(profile: "default") != nil
+        case .acp, .chatCompletions: return false
         }
     }
 

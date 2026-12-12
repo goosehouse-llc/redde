@@ -95,7 +95,7 @@ struct FollowThrough: Equatable {
 
     @MainActor
     static func run(_ line: String) async -> FollowThrough? {
-        guard let reply = try? await PushService.command(over: .shared)(line) else { return nil }
+        guard let reply = try? await PushService.command(over: Settings.shared)(line) else { return nil }
         return parse(reply)
     }
 }
