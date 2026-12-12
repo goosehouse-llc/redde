@@ -13,6 +13,8 @@ struct ServersView: View {
     /// The server swiped away, asked about before it goes (asked 2026-11-13): removing one deletes
     /// its keys and passwords too.
     @State private var removing: HermesServer?
+    /// Remove server… is asking which one (a Mac with a mouse has no swipe).
+    @State private var choosingRemoval = false
 
     /// The name prompt is for a new server or for renaming one.
     private enum Naming: Identifiable {
@@ -34,6 +36,12 @@ struct ServersView: View {
                             .contextMenu {
                                 Button("Rename", systemImage: "pencil") { beginNaming(.rename(server.id), current: server.name) }
                                 Button("Show setup code", systemImage: "qrcode") { sharing = server }
+                                // A Mac with a mouse has no swipe (asked 2026-12-11): right-click is a
+                                // way there, and the same item is here on the phone.
+                                if !active {
+                                    Divider()
+                                    Button("Remove", systemImage: "trash", role: .destructive) { removing = server }
+                                }
                             }
                             .swipeActions {
                                 if !active {
@@ -45,7 +53,11 @@ struct ServersView: View {
                     if groups.count > 1 { Label(group.kind.title, systemImage: group.kind.symbol) }
                 } footer: {
                     if group.kind == groups.last?.kind {
+                        #if os(macOS)
+                        Text("Click a server to switch to it; that starts a new conversation. Right-click one to rename it, show its setup code for another device, or remove it. Each server keeps its own addresses, keys, profile and model.")
+                        #else
                         Text("Tap a server to switch to it; that starts a new conversation. Touch and hold to rename or to show its setup code for another device, swipe to remove one you're not using. Each server keeps its own addresses, keys, profile and model.")
+                        #endif
                     }
                 }
             }
@@ -53,8 +65,25 @@ struct ServersView: View {
             Section {
                 Button("Edit connection…", systemImage: "network") { showSetup = true }
                 Button("Add server…", systemImage: "plus") { beginNaming(.new, current: "") }
+                // Removing in plain sight, for a Mac with a mouse and no swipe (asked 2026-12-11):
+                // the servers this device isn't on, each asked about before it goes.
+                let others = settings.servers.filter { $0.id != settings.activeServerID }
+                if !others.isEmpty {
+                    Button("Remove server…", systemImage: "trash") { choosingRemoval = true }
+                        .accessibilityIdentifier("servers.remove")
+                        .confirmationDialog(String(localized: "Remove which server?", comment: "Servers: Remove server… asks which saved server to remove"),
+                                            isPresented: $choosingRemoval, titleVisibility: .visible) {
+                            ForEach(others) { server in
+                                Button(server.title, role: .destructive) { settings.removeServer(server.id) }
+                            }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("Its address, keys and passwords are deleted from Redde. The agent and its conversations on the server aren't touched.",
+                                 comment: "Servers: under the question asked before a saved server is removed")
+                        }
+                }
             } footer: {
-                Text("A new server can be filled in from a setup code: scan or paste one on its setup screen.")
+                Text("A new server can be filled in from a setup code: scan or paste one on its setup screen. To remove the server you're on, switch to another one first.")
             }
 
         }

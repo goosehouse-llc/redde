@@ -54538,6 +54538,7 @@
       }
     },
     "A new server can be filled in from a setup code: scan or paste one on its setup screen." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -54639,6 +54640,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新伺服器可從設定碼自動填寫：在其設定畫面中掃描或貼上設定碼。"
+          }
+        }
+      }
+    },
+    "A new server can be filled in from a setup code: scan or paste one on its setup screen. To remove the server you're on, switch to another one first." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny server kan udfyldes fra en opsætningskode: scan eller indsæt en på dens opsætningsskærm. For at fjerne den server, du bruger, skal du først skifte til en anden."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein neuer Server kann aus einem Einrichtungscode ausgefüllt werden: Scanne oder füge einen auf seinem Einrichtungsbildschirm ein. Um den Server zu entfernen, den du gerade nutzt, wechsle zuerst zu einem anderen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un servidor nuevo se puede rellenar con un código de configuración: escanea o pega uno en su pantalla de configuración. Para eliminar el servidor que estás usando, cambia antes a otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nouveau serveur peut être rempli à partir d’un code de configuration : scannez-en un ou collez-le sur son écran de configuration. Pour supprimer le serveur que vous utilisez, passez d’abord à un autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuovo server si può compilare da un codice di configurazione: scansionane o incollane uno nella sua schermata di configurazione. Per rimuovere il server che stai usando, passa prima a un altro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいサーバはセットアップコードから入力できます。設定画面でスキャンまたはペーストしてください。使用中のサーバを削除するには、先に別のサーバに切り替えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 코드로 새로운 서버 정보를 채울 수 있습니다. 설정 화면에서 코드를 스캔하거나 붙여넣으십시오. 사용 중인 서버를 제거하려면 먼저 다른 서버로 전환하십시오."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny tjener kan fylles ut fra en oppsettskode: skann eller lim inn en på oppsettskjermen. For å fjerne tjeneren du bruker, bytt først til en annen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuwe server kan worden ingevuld met een instelcode: scan of plak er een op het instelscherm. Om de server te verwijderen die je gebruikt, schakel je eerst over naar een andere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy serwer można wypełnić kodem konfiguracji: zeskanuj lub wklej go na ekranie konfiguracji. Aby usunąć serwer, którego używasz, najpierw przełącz się na inny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um novo servidor pode ser preenchido com um código de configuração: escaneie ou cole um na tela de configuração. Para remover o servidor que você está usando, mude para outro antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый сервер можно заполнить из кода настройки: отсканируйте или вставьте код на экране настройки. Чтобы удалить сервер, которым вы пользуетесь, сначала переключитесь на другой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny server kan fyllas i från en inställningskod: skanna eller klistra in en på dess inställningsskärm. För att ta bort servern du använder byter du först till en annan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir sunucu bir kurulum koduyla doldurulabilir: kurulum ekranında bir kod tarayın ya da yapıştırın. Kullandığınız sunucuyu kaldırmak için önce başka birine geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий сервер можна заповнити з коду налаштування: відскануйте або вставте його на екрані налаштування. Щоб видалити сервер, яким ви користуєтеся, спершу перейдіть на інший."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新服务器可以通过设置码填写：在其设置屏幕上扫描或粘贴设置码。要移除正在使用的服务器，请先切换到另一台。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新伺服器可從設定碼自動填寫：在其設定畫面中掃描或貼上設定碼。要移除正在使用的伺服器，請先切換到另一個。"
           }
         }
       }
@@ -130129,6 +130236,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更清楚的連線"
+          }
+        }
+      }
+    },
+    "Click a server to switch to it; that starts a new conversation. Right-click one to rename it, show its setup code for another device, or remove it. Each server keeps its own addresses, keys, profile and model." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik på en server for at skifte til den; det starter en ny samtale. Højreklik på en for at omdøbe den, vise dens opsætningskode til en anden enhed eller fjerne den. Hver server har sine egne adresser, nøgler, profil og model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf einen Server, um zu ihm zu wechseln; das beginnt eine neue Konversation. Klicke mit der rechten Maustaste auf einen, um ihn umzubenennen, seinen Einrichtungscode für ein anderes Gerät zu zeigen oder ihn zu entfernen. Jeder Server behält seine eigenen Adressen, Schlüssel, sein Profil und Modell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en un servidor para cambiar a él; eso empieza una conversación nueva. Haz clic derecho en uno para renombrarlo, mostrar su código de configuración para otro dispositivo o eliminarlo. Cada servidor conserva sus propias direcciones, claves, perfil y modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un serveur pour basculer dessus ; cela commence une nouvelle conversation. Cliquez dessus avec le bouton droit pour le renommer, afficher son code de configuration pour un autre appareil ou le supprimer. Chaque serveur garde ses propres adresses, clés, profil et modèle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su un server per passare a quello; si avvia una nuova conversazione. Fai clic con il tasto destro su un server per rinominarlo, mostrare il suo codice di configurazione per un altro dispositivo o rimuoverlo. Ogni server mantiene i propri indirizzi, chiavi, profilo e modello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバをクリックすると切り替わり、新しい会話が始まります。右クリックすると、名前の変更、別のデバイス用のセットアップコードの表示、削除ができます。各サーバはアドレス、キー、プロファイル、モデルを個別に保持します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 클릭하여 전환하면 새로운 대화가 시작됩니다. 서버를 오른쪽 클릭하여 이름을 변경하거나, 다른 기기용 설정 코드를 보거나, 제거하십시오. 각 서버는 고유 주소, 키, 프로필 및 모델을 유지합니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikk på en tjener for å bytte til den; det starter en ny samtale. Høyreklikk på en for å endre navn, vise oppsettskoden for en annen enhet eller fjerne den. Hver tjener beholder sine egne adresser, nøkler, profil og modell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op een server om ernaar over te schakelen; dat begint een nieuw gesprek. Klik met de rechtermuisknop op een server om de naam te wijzigen, de instelcode voor een ander apparaat te tonen of hem te verwijderen. Elke server houdt zijn eigen adressen, sleutels, profiel en model."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij serwer, aby się na niego przełączyć; rozpocznie to nową rozmowę. Kliknij serwer prawym przyciskiem, aby zmienić nazwę, pokazać kod konfiguracji dla innego urządzenia lub go usunąć. Każdy serwer ma własne adresy, klucze, profil i model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em um servidor para mudar para ele; isso inicia uma nova conversa. Clique com o botão direito em um servidor para renomear, mostrar o código de configuração para outro dispositivo ou removê-lo. Cada servidor mantém os próprios endereços, chaves, perfil e modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на сервер, чтобы переключиться на него; при этом начнется новый разговор. Нажмите на сервер правой кнопкой мыши, чтобы переименовать его, показать его код настройки для другого устройства или удалить его. У каждого сервера свои адреса, ключи, профиль и модель."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicka på en server för att byta till den; det startar en ny konversation. Högerklicka på en för att byta namn, visa dess inställningskod för en annan enhet eller ta bort den. Varje server behåller sina egna adresser, nycklar, profil och modell."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sunucuya geçmek için onu tıklayın; bu yeni bir konuşma başlatır. Yeniden adlandırmak, başka bir aygıt için kurulum kodunu göstermek ya da kaldırmak için bir sunucuyu sağ tıklayın. Her sunucu kendi adreslerini, anahtarlarını, profilini ve modelini korur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть сервер, щоб перейти на нього; це почне нову розмову. Клацніть сервер правою кнопкою, щоб перейменувати його, показати його код налаштування для іншого пристрою або видалити його. Кожен сервер зберігає власні адреси, ключі, профіль і модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按服务器即可切换到它，这会开始新对话。右键点按服务器可重新命名、显示供另一台设备使用的设置码或将其移除。每台服务器都保留各自的地址、密钥、配置文件和模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下伺服器即可切換過去，這會開始新對話。按右鍵可重新命名、顯示供另一部裝置使用的設定碼，或移除該伺服器。每個伺服器都保有自己的位址、金鑰、設定檔和模型。"
           }
         }
       }
@@ -391501,6 +391714,112 @@
         }
       }
     },
+    "Remove server…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern server…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server entfernen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar servidor…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer un serveur…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi server…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバを削除…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 제거…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern tjener…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder server…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń serwer…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover servidor…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить сервер…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort server…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu kaldır…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити сервер…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除服务器…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除伺服器…"
+          }
+        }
+      }
+    },
     "Remove the %@ key?" : {
       "localizations" : {
         "da" : {
@@ -391709,6 +392028,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除此伺服器"
+          }
+        }
+      }
+    },
+    "Remove which server?" : {
+      "comment" : "Servers: Remove server… asks which saved server to remove",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvilken server skal fjernes?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welchen Server entfernen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué servidor quieres eliminar?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel serveur supprimer ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale server rimuovere?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのサーバを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 서버를 제거할까요?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvilken tjener skal fjernes?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke server verwijderen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Który serwer usunąć?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual servidor remover?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какой сервер удалить?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilken server ska tas bort?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi sunucu kaldırılsın?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Який сервер видалити?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除哪台服务器？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除哪個伺服器？"
           }
         }
       }
