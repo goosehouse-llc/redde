@@ -82,6 +82,8 @@ FIELD_KINDS = ("text", "long", "number", "date", "time", "toggle", "choice")
 #: its subject and its words). Optional: the app tells an email by its fields too.
 REVIEW_KINDS = ("email", "message", "event", "purchase", "other")
 MODES = ("driving", "walking", "transit", "cycling")
+#: Stops on a route between its ends (a road trip, 1.66.0): the app looks each leg up.
+MAX_STOPS = 10
 
 # A route's ends show a name: what finds them is all they need (2026-10-30, room for five more cards).
 _END = {
@@ -119,7 +121,7 @@ SCHEMA = {
     "name": TOOL,
     "description": (
         "Shows cards under your reply in the Redde app: a map (pins or a route), places, the weather, the time. Use it "
-        "for where something is, directions, places nearby, the weather or the time. Weather and time look themselves "
+        "for directions and places nearby too. Weather and time look themselves "
         "up: give just the 'place' (a city, e.g. 'Orlando, FL'; none means theirs), call this "
         "before you answer, and answer from what it returns ('said'), never from memory or a guess: your clock may be "
         "in another zone. For a map or places, give what you found: coordinates, else a name and street address. "
@@ -148,8 +150,9 @@ SCHEMA = {
                         "places": {"type": "array", "items": _LISTED, "description": "map: its pins; places: the list"},
                         "route": {
                             "type": "object",
-                            "description": "map only: from a place (or omit 'from' for where the person is) to a place",
-                            "properties": {"from": _END, "to": _END, "mode": {"type": "string", "enum": list(MODES)}},
+                            "description": "map only: from (omit: where they are) to; a trip: 'via', stops in order",
+                            "properties": {"from": _END, "to": _END, "mode": {"type": "string", "enum": list(MODES)},
+                                           "via": {"type": "array", "items": {"type": "string"}}},
                             "required": ["to"],
                         },
                         "place": {"type": "string", "description": "weather and time: where, e.g. Lisbon, or Orlando, FL"},
@@ -276,7 +279,9 @@ def check(args) -> tuple[list[str], list[str]]:
                 problems.append(f"card {n}: a map needs 'places' with names, or a 'route' with 'to'")
                 continue
             mode = str((route or {}).get("mode") or "driving").lower()
-            shown.append(f"map: {('route to ' + to + ' (' + (mode if mode in MODES else 'driving') + ')') if to else ', '.join(pins[:4])}")
+            via = [p for p in (_place(p) for p in ((route or {}).get("via") or [])[:MAX_STOPS]) if p] if isinstance((route or {}).get("via"), list) else []
+            way = f" via {', '.join(via[:3])}{'…' if len(via) > 3 else ''}" if via else ""
+            shown.append(f"map: {('route to ' + to + way + ' (' + (mode if mode in MODES else 'driving') + ')') if to else ', '.join(pins[:4])}")
         elif kind == "places":
             names = [p for p in (_place(p) for p in (card.get("places") or [])[:MAX_PLACES]) if p]
             if not names:

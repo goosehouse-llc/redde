@@ -117,6 +117,8 @@ struct MarkdownBlockView: View, Equatable {
         case let .code(language, code):
             if language?.lowercased() == "mermaid", !trailing {
                 MermaidBlock(source: code)
+            } else if !trailing, language?.lowercased() == "geojson", let map = GeoJSONMap.map(code) {
+                GeoMapBlock(map: map, code: code)
             } else if !trailing, let drawn = DesignDoc.opensDrawn(language: language, code: code) {
                 DesignBlock(language: language, code: code, drawn: drawn)
             } else {

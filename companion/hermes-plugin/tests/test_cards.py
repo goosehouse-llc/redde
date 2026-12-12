@@ -231,6 +231,16 @@ class CardTests(unittest.TestCase):
         self.assertIn("rain likely from 03:00", cards.forecast.said(late), "it runs past the last hour: no end is made up")
         self.assertIsNone(cards.forecast.spell(cards.forecast.card_from(forecast_answer(), "Orlando FL", "F")), "40 % isn't likely")
 
+    def test_a_trip_goes_through_its_stops(self):
+        route = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"]["route"]["properties"]
+        self.assertEqual(route["via"]["items"], {"type": "string"}, "a stop by its name: the schema rides on every prompt")
+        trip = {"type": "map", "title": "Coast drive", "route": {"from": {"name": "San Francisco"}, "to": {"name": "Los Angeles"}, "mode": "driving",
+                                                                 "via": [{"name": "Monterey"}, {"name": "Big Sur"}, "San Luis Obispo", {"name": "Santa Barbara"}, {}]}}
+        answer = json.loads(cards.handle({"cards": [trip]}))
+        self.assertEqual(answer["shown"], ["map: route to Los Angeles via Monterey, Big Sur, San Luis Obispo… (driving)"],
+                         "a stop with no name is left out of what it says")
+        self.assertEqual(answer["cards"], [trip], "and the card goes to the app as it came")
+
     def test_a_list_of_places_says_what_the_card_shows_of_each(self):
         listed = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"]["places"]["items"]["properties"]
         self.assertTrue({"price", "hours", "pick", "rating"} <= set(listed))

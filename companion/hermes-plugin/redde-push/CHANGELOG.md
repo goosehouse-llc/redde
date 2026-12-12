@@ -3,6 +3,12 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.66.0 (2026-12-11)
+
+- A map card can be a trip: a route with stops on the way (`via`, in order, up to 10), as for a
+  road trip. Redde numbers the stops, draws the roads between them and how long the whole way takes,
+  lists the stops with each leg's time, and Directions opens Apple Maps with every stop on the way.
+
 ## 1.65.0 (2026-12-10)
 
 - Hermes 1.0: Redde can turn workstreams on for you. Where a Dashboard chat's workstreams can't run

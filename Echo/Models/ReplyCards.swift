@@ -493,11 +493,13 @@ nonisolated enum ReplyCard: Codable, Equatable, Sendable {
         var timeZone: String?
     }
 
-    /// Places on a map, and a way between two of them.
+    /// Places on a map, and a way between two of them, or through several (a road trip).
     nonisolated struct Map: Codable, Equatable, Sendable {
         var title: String?
         var places: [Place]
         var route: Route?
+        /// Lines and areas drawn on it, as a ```geojson block gives them (`GeoJSONMap`).
+        var shapes: [MapShape]? = nil
     }
 
     nonisolated struct Route: Codable, Equatable, Sendable {
@@ -506,6 +508,22 @@ nonisolated enum ReplyCard: Codable, Equatable, Sendable {
         var from: Place?
         var to: Place
         var mode: Mode
+        /// Stops on the way, in order (2026-12-11: a road trip, item 3 of what Claude draws).
+        var via: [Place]? = nil
+
+        /// Where it goes, in order, from its start when it names one.
+        var stops: [Place] { (from.map { [$0] } ?? []) + (via ?? []) + [to] }
+        /// Through stops of its own, not just from one place to another.
+        var isTrip: Bool { !(via ?? []).isEmpty }
+    }
+
+    /// A line (a trail, a way someone drew) or an area (a park, a district) on a map.
+    nonisolated struct MapShape: Codable, Equatable, Sendable {
+        enum Kind: String, Codable, Sendable { case line, area }
+        var kind: Kind
+        /// Its points, each `[latitude, longitude]`.
+        var points: [[Double]]
+        var name: String?
     }
 
     /// A list of places: what is near, what was found.
@@ -1184,8 +1202,12 @@ nonisolated enum ReplyCards {
         guard let value, let to = place(value["to"]) else { return nil }
         let mode = ReplyCard.Route.Mode(rawValue: text(value["mode"])?.lowercased() ?? "") ?? .driving
         let from = text(value["from"])?.lowercased() == "here" ? nil : place(value["from"])
-        return .init(from: from, to: to, mode: mode)
+        let via = Array((value["via"] ?? value["stops"] ?? value["waypoints"])?.array?.compactMap(place).prefix(maxStops) ?? [])
+        return .init(from: from, to: to, mode: mode, via: via.isEmpty ? nil : via)
     }
+
+    /// Stops on a route between its ends: Apple Maps takes more, and each leg is looked up.
+    static let maxStops = 10
 
     static func weather(_ value: JSONValue) -> ReplyCard.Weather? {
         guard let place = text(value["place"] ?? value["location"]) else { return nil }

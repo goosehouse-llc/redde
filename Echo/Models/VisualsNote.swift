@@ -19,7 +19,11 @@ nonisolated enum VisualsNote {
         data on the device. Or ```html with a whole page starting <!doctype html>: Chart.js, D3, \
         Mermaid, React with Babel, Tailwind, lodash and Papa Parse load from their usual CDN \
         addresses. Nothing else from the web loads in them and they can't fetch, so put the data in \
-        the code. Use one when it shows more than words would, then say what it shows in a line or two.
+        the code. Places on a map: a ```geojson block, drawn as a map with each place's pin (a \
+        FeatureCollection of Points, [longitude, latitude], properties name and address; a Point may \
+        have no geometry but an address); for a trip, "route": "driving" beside "features" makes its \
+        points the stops in order, with the roads between them. Use one when it shows more than words \
+        would, then say what it shows in a line or two.
         """
 
     /// On the message itself (the Dashboard takes no instructions).

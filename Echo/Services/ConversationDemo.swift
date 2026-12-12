@@ -720,6 +720,37 @@ extension Conversation {
         }
     }
 
+    /// UI-test helper: a trip on a map from a ```geojson block (any agent), and one from the
+    /// plugin's map card with stops on the way (`MapCard`, 2026-12-11).
+    func seedMapsDemo() {
+        mutateMessagesForDemo {
+            $0.append(Message(role: .user, text: "Plan a coast drive from San Francisco to LA"))
+            $0.append(Message(role: .assistant, text: """
+            Here's the drive, with three stops:
+
+            ```geojson
+            {"type": "FeatureCollection", "title": "Coast drive", "route": "driving", "features": [
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-122.4194, 37.7749]}, "properties": {"name": "San Francisco"}},
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-121.8947, 36.6002]}, "properties": {"name": "Monterey", "description": "Aquarium and lunch"}},
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-121.8081, 36.2704]}, "properties": {"name": "Big Sur", "description": "McWay Falls"}},
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-120.6596, 35.2828]}, "properties": {"name": "San Luis Obispo", "description": "Overnight"}},
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-118.2437, 34.0522]}, "properties": {"name": "Los Angeles"}}
+            ]}
+            ```
+            """))
+            var reply = Message(role: .assistant, text: "And the parks on the way back.")
+            let args = try? JSONValue.parse(Data(#"""
+            {"cards": [{"type": "map", "title": "Parks on the way back", "route": {"mode": "driving",
+              "from": {"name": "Los Angeles", "latitude": 34.0522, "longitude": -118.2437},
+              "via": [{"name": "Pinnacles National Park", "latitude": 36.4906, "longitude": -121.1825}],
+              "to": {"name": "Yosemite Valley", "latitude": 37.7456, "longitude": -119.5936}}}]}
+            """#.utf8))
+            reply.tools = [ToolActivity(name: ReplyCards.tool, preview: "map", status: .completed, args: ToolActivity.args(ReplyCards.tool, args))]
+            reply.cards = ReplyCards.parse(args)
+            $0.append(reply)
+        }
+    }
+
     /// UI-test helper: the demo repeated until the transcript is many screens long, ending on a
     /// known line so a test can tell it reached the bottom.
     func seedLongDemo() {

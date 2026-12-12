@@ -349,14 +349,24 @@ final class PlaceLookup {
 
 // MARK: - Map
 
-private struct MapCard: View {
+/// A map under a reply: its pins, a way from one place to another, or a trip through several
+/// stops in order (2026-12-11) with the roads between them, how long it all takes and the stops
+/// listed under it. A ```geojson block in a reply is drawn as one too (`GeoMapBlock`), lines and
+/// areas included. Tapped, it opens in Apple Maps; a numbered stop or a named pin, that place.
+struct MapCard: View {
     let card: ReplyCard.Map
     @State private var lookup = PlaceLookup.shared
-    @State private var route: MKRoute?
+    /// The way, a leg from each stop to the next, as Apple Maps found them (nil where it found none).
+    @State private var legs: [MKRoute?] = []
     /// Where a route from here starts, with Current Location on: a dot on the map.
     @State private var start: CLLocationCoordinate2D?
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+
+    private var trip: Bool { card.route?.isTrip == true }
 
     private var pins: [ReplyCard.Place] {
+        if let r = card.route, r.isTrip { return r.stops }
         var all = card.places
         if let r = card.route {
             if let from = r.from, !all.contains(from) { all.append(from) }
@@ -365,11 +375,19 @@ private struct MapCard: View {
         return all
     }
 
+    private var tints: [Color] { trip ? pins.indices.map { PlacesCard.tint($0, accent: theme.accent) } : [] }
+    /// Every leg found: the whole way's time and length.
+    private var found: [MKRoute]? {
+        let all = legs.compactMap(\.self)
+        return !legs.isEmpty && all.count == legs.count ? all : nil
+    }
+
     var body: some View {
         CardBox {
             if let title = card.title { Text(title).chatFont(.subheadline, weight: .semibold) }
-            MapPicture(places: pins, route: route, here: start)
-                .frame(height: 190)
+            MapPicture(places: pins, routes: legs.compactMap(\.self), tints: tints, here: start, shapes: card.shapes ?? [],
+                       onPin: trip || (card.route == nil && pins.count > 1) ? { lookup.mapItem($0)?.openInMaps() } : nil)
+                .frame(height: trip ? 220 : 190)
                 .clipShape(.rect(cornerRadius: 12))
                 .contentShape(.rect)
                 .onTapGesture { open() }
@@ -380,8 +398,12 @@ private struct MapCard: View {
             HStack(spacing: 10) {
                 if let r = card.route {
                     Label(Self.modeName(r.mode), systemImage: Self.modeSymbol(r.mode)).chatFont(.footnote, weight: .medium)
-                    if let route {
-                        Text("\(Self.duration(route.expectedTravelTime)) · \(Self.distance(route.distance))").chatFont(.footnote).foregroundStyle(.secondary)
+                    if let found {
+                        Text("\(Self.duration(found.reduce(0) { $0 + $1.expectedTravelTime })) · \(Self.distance(found.reduce(0) { $0 + $1.distance }))")
+                            .chatFont(.footnote).foregroundStyle(.secondary)
+                    } else if trip {
+                        Text("\(r.stops.count) stops", comment: "A trip on a map card: how many places it goes through")
+                            .chatFont(.footnote).foregroundStyle(.secondary)
                     } else {
                         Text("\(r.from?.name ?? String(localized: "From here")) to \(r.to.name)").chatFont(.footnote).foregroundStyle(.secondary).lineLimit(1)
                     }
@@ -398,48 +420,117 @@ private struct MapCard: View {
                         .accessibilityHint(String(localized: "Opens it in Maps"))
                 }
             }
+            if trip { stops }
         }
         .task(id: pins) {
             await lookup.look(up: pins)
             await findRoute()
         }
         // A fresher fix while the card is up: the way from here again.
-        .onChange(of: CurrentLocationService.fixedAt) { if card.route?.from == nil { Task { await findRoute() } } }
+        .onChange(of: CurrentLocationService.fixedAt) { if card.route != nil, card.route?.from == nil { Task { await findRoute() } } }
     }
 
-    /// Between two named places, the route itself on the map. From where the person is, with
-    /// Current Location on (asked 2026-10-30), from the phone's recent fix; else Maps works it
-    /// out when it opens (Redde doesn't ask for the phone's location).
+    /// A trip's stops, numbered as on the map, each with how long the leg to it takes.
+    private var stops: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(pins.enumerated()), id: \.offset) { index, place in
+                Divider()
+                Button { lookup.mapItem(place)?.openInMaps() } label: {
+                    HStack(spacing: 12) {
+                        Text("\(index + 1)")
+                            .chatFont(.caption, weight: .bold).monospacedDigit()
+                            .foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(tints[index % max(tints.count, 1)], in: .circle)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(place.name).chatFont(.callout, weight: .medium).lineLimit(1)
+                            if let note = place.note ?? place.address { Text(note).chatFont(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+                        }
+                        Spacer(minLength: 0)
+                        if let leg = leg(to: index) {
+                            Text(Self.duration(leg.expectedTravelTime)).chatFont(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(String(localized: "Opens it in Maps"))
+            }
+        }
+    }
+
+    /// The leg that ends at a stop: none to the first, unless the trip starts from here.
+    private func leg(to index: Int) -> MKRoute? {
+        let fromHere = card.route?.from == nil && start != nil
+        let i = fromHere ? index : index - 1
+        return legs.indices.contains(i) ? legs[i] : nil
+    }
+
+    /// The way on the map, leg by leg: between named places; from where the person is, with
+    /// Current Location on (asked 2026-10-30), from the phone's recent fix; else Maps works it out
+    /// when it opens (Redde doesn't ask for the phone's location).
     private func findRoute() async {
-        guard let r = card.route, let b = lookup.mapItem(r.to) else { return }
-        let a: MKMapItem
-        if let from = r.from {
-            guard let item = lookup.mapItem(from) else { return }
-            a = item
-        } else {
-            guard let fix = Self.here() else { return }
-            a = MKMapItem(location: fix, address: nil)
-            start = fix.coordinate
+        guard let r = card.route else { return }
+        var ends: [MKMapItem] = []
+        if r.from == nil {
+            if let fix = Self.here() {
+                ends.append(MKMapItem(location: fix, address: nil))
+                start = fix.coordinate
+            } else if !r.isTrip {
+                return
+            }
         }
-        let request = MKDirections.Request()
-        request.source = a
-        request.destination = b
-        request.transportType = switch r.mode {
-        case .walking: .walking
-        case .transit: .transit
-        default: .automobile
+        for stop in r.stops {
+            guard let item = lookup.mapItem(stop) else { return }
+            ends.append(item)
         }
-        route = try? await MKDirections(request: request).calculate().routes.first
+        guard ends.count >= 2 else { return }
+        var found: [MKRoute?] = []
+        for (a, b) in zip(ends, ends.dropFirst()) {
+            let request = MKDirections.Request()
+            request.source = a
+            request.destination = b
+            request.transportType = switch r.mode {
+            case .walking: .walking
+            case .transit: .transit
+            default: .automobile
+            }
+            found.append(try? await MKDirections(request: request).calculate().routes.first)
+        }
+        legs = found
     }
 
     private func open() {
-        if let r = card.route, let to = lookup.mapItem(r.to) {
+        if let r = card.route, r.isTrip {
+            if let url = Self.directions(r, coordinate: lookup.coordinate(of:)) { openURL(url) }
+        } else if let r = card.route, let to = lookup.mapItem(r.to) {
             let from = r.from.flatMap(lookup.mapItem) ?? MKMapItem.forCurrentLocation()
             MKMapItem.openMaps(with: [from, to], launchOptions: [MKLaunchOptionsDirectionsModeKey: Self.launchMode(r.mode)])
         } else {
             let items = pins.compactMap(lookup.mapItem)
             if items.count == 1 { items[0].openInMaps() } else if !items.isEmpty { MKMapItem.openMaps(with: items) }
         }
+    }
+
+    /// A trip's directions in Apple Maps, every stop on the way (its unified links, iOS 18.4 and
+    /// later: `waypoint` once a stop). Each place by its address where the agent gave one, else
+    /// where it is, else its name; with no start, from where the person is.
+    nonisolated static func directions(_ route: ReplyCard.Route, coordinate: (ReplyCard.Place) -> CLLocationCoordinate2D?) -> URL? {
+        func said(_ place: ReplyCard.Place) -> String {
+            if let address = place.address { return address.localizedCaseInsensitiveContains(place.name) ? address : place.name + ", " + address }
+            if let at = coordinate(place) { return String(format: "%.6f,%.6f", at.latitude, at.longitude) }
+            return place.name
+        }
+        var parts = URLComponents(string: "https://maps.apple.com/directions")
+        var query: [URLQueryItem] = []
+        if let from = route.from { query.append(.init(name: "source", value: said(from))) }
+        query.append(.init(name: "destination", value: said(route.to)))
+        query += (route.via ?? []).map { .init(name: "waypoint", value: said($0)) }
+        query.append(.init(name: "mode", value: route.mode.rawValue))
+        parts?.queryItems = query
+        return parts?.url
     }
 
     /// Where the person is, for a route from here: only with Current Location on, and a fix of the
@@ -482,41 +573,65 @@ private struct MapCard: View {
     }
 }
 
-/// The map itself: still (it sits in a scrolling chat), the pins, and the route when there is one.
+/// The map itself: still (it sits in a scrolling chat), the pins, and the way when there is one.
 private struct MapPicture: View {
     let places: [ReplyCard.Place]
-    let route: MKRoute?
+    var routes: [MKRoute] = []
     /// The pins numbered as the list under them is, each in its colour; none: plain pins.
     var tints: [Color] = []
     /// Where the person is, when they are near the places.
     var here: CLLocationCoordinate2D?
-    /// A numbered pin tapped: its place (asked 2026-10-30: every card fully interactive).
+    /// Lines and areas (a ```geojson block's).
+    var shapes: [ReplyCard.MapShape] = []
+    /// A pin tapped: its place (asked 2026-10-30: every card fully interactive).
     var onPin: ((ReplyCard.Place) -> Void)?
     @State private var lookup = PlaceLookup.shared
+    @Environment(\.theme) private var theme
 
     var body: some View {
         let shown = places.compactMap { place in lookup.coordinate(of: place).map { (place, $0) } }
         Map(initialPosition: .automatic, interactionModes: []) {
+            ForEach(Array(shapes.enumerated()), id: \.offset) { _, shape in
+                let points = shape.points.compactMap { $0.count >= 2 ? CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) : nil }
+                switch shape.kind {
+                case .line: MapPolyline(coordinates: points).stroke(theme.accent, lineWidth: 4)
+                case .area: MapPolygon(coordinates: points).foregroundStyle(theme.accent.opacity(0.2)).stroke(theme.accent, lineWidth: 2)
+                }
+            }
+            ForEach(Array(routes.enumerated()), id: \.offset) { _, route in
+                MapPolyline(route.polyline).stroke(.blue, lineWidth: 5)
+            }
             ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
                 if !tints.isEmpty, let number = places.firstIndex(of: item.0) {
                     Annotation(item.0.name, coordinate: item.1) {
                         NumberedPin(number: number + 1, tint: tints[number % tints.count]) { onPin?(item.0) }
                     }
                     .annotationTitles(.hidden)
+                } else if let onPin {
+                    // Several places, each its own: its name under it, and a tap opens it.
+                    Annotation(item.0.name, coordinate: item.1) {
+                        Button { onPin(item.0) } label: {
+                            Image(systemName: "mappin.circle.fill")
+                                .font(.system(size: 26)).symbolRenderingMode(.palette).foregroundStyle(.white, .red)
+                                .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                                .frame(width: 44, height: 44).contentShape(.circle)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 } else {
-                    Marker(item.0.name, systemImage: index == shown.count - 1 && route != nil ? "flag.fill" : "mappin", coordinate: item.1)
+                    Marker(item.0.name, systemImage: index == shown.count - 1 && !routes.isEmpty ? "flag.fill" : "mappin", coordinate: item.1)
                 }
             }
             if let here {
                 Annotation(coordinate: here) { HereDot() } label: { EmptyView() }
             }
-            if let route { MapPolyline(route.polyline).stroke(.blue, lineWidth: 5) }
         }
         // Numbered pins on a map of their own: the shops and stations round them would crowd them.
         .mapStyle(.standard(pointsOfInterest: tints.isEmpty ? .all : .excludingAll))
-        .id(shown.count + (route == nil ? 0 : 100) + (here == nil ? 0 : 1000))   // framed again once looked-up places arrive
+        // Framed again once looked-up places arrive, and the way.
+        .id(shown.count + routes.count * 100 + (here == nil ? 0 : 10_000) + shapes.count * 100_000)
         .overlay {
-            if shown.isEmpty { ProgressView().controlSize(.small) }
+            if shown.isEmpty && shapes.isEmpty { ProgressView().controlSize(.small) }
         }
     }
 }
@@ -563,7 +678,7 @@ private struct HereDot: View {
 /// numbered in its own colour and the person on it where Redde knows where they are; then the
 /// places with what the agent found (its pick, the price, the rating, whether open) and how far
 /// each is; Directions to the pick, and all of them in Maps.
-private struct PlacesCard: View {
+struct PlacesCard: View {
     let card: ReplyCard.Places
     @State private var lookup = PlaceLookup.shared
     @Environment(\.theme) private var theme
@@ -573,7 +688,7 @@ private struct PlacesCard: View {
         let tints = card.places.indices.map { Self.tint($0, accent: theme.accent) }
         VStack(alignment: .leading, spacing: 0) {
             if mapped {
-                MapPicture(places: card.places, route: nil, tints: tints, here: lookup.nearby(card.places)) { lookup.mapItem($0)?.openInMaps() }
+                MapPicture(places: card.places, tints: tints, here: lookup.nearby(card.places)) { lookup.mapItem($0)?.openInMaps() }
                     .frame(height: 180)
                     .contentShape(.rect)
                     .onTapGesture(perform: openAll)

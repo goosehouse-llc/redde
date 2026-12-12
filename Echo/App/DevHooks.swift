@@ -254,6 +254,8 @@ enum DevHooks {
         if has("-echo.demoReact") { conversation.seedReactDemo() }
         // Pages loading their charts from a CDN, drawn from the app's copies (ChartPagesUITests).
         if has("-echo.demoCharts") { conversation.seedChartsDemo() }
+        // A trip on a map, from a ```geojson block and from a map card with stops (MapTripUITests).
+        if has("-echo.demoMaps") { conversation.seedMapsDemo() }
         #if os(iOS)
         if has("-echo.demoWidgets") { seedWidgets() }
         #endif
