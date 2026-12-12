@@ -83,6 +83,28 @@ struct NewDrawerTests {
         #expect(CalendarUpNext.restOfDay(events, now: now).map(\.id) == ["workday", "soon", "later"])
     }
 
+    /// Up Next shows what's on and what's next, not the whole day (12-11, near 1 am on the iPad:
+    /// "displayed all of the calendar"): the rest waits behind "N more".
+    @Test func upNextIsWhatsOnAndNext() throws {
+        let cal = Calendar.current
+        let now = try #require(cal.date(bySettingHour: 14, minute: 0, second: 0, of: .now))
+        func event(_ id: String, _ from: Double, _ to: Double) -> CalendarUpNext.Event {
+            CalendarUpNext.Event(id: id, title: id, start: now.addingTimeInterval(from * 3600), end: now.addingTimeInterval(to * 3600), location: nil, color: nil)
+        }
+        let call = event("call", -0.25, 0.25), workday = event("workday", -5, 3)
+        let soon = event("soon", 1, 2), later = event("later", 3, 4), tomorrow = event("tomorrow", 20, 21)
+
+        let day = CalendarUpNext.upNext([tomorrow, later, workday, soon, call], now: now)
+        #expect(day.shown.map(\.id) == ["call", "soon"], "what's on, then the next to start")
+        #expect(day.later.map(\.id) == ["workday", "later"], "the workday is the day's background: folded with the rest")
+
+        let quiet = CalendarUpNext.upNext([workday, tomorrow], now: now)
+        #expect(quiet.shown.map(\.id) == ["workday"], "the background is shown when it's all there is")
+        #expect(quiet.later.isEmpty)
+
+        #expect(CalendarUpNext.upNext([tomorrow], now: now).shown.isEmpty, "nothing today: the tile shows the next one this week itself")
+    }
+
     /// Due Today (2026-12-06): the open dated items on every list but a watch list, due today or
     /// before, overdue first.
     @Test func dueTodayGathersEveryListsDatedItems() throws {

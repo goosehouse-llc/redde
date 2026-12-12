@@ -766,6 +766,37 @@ final class TodayStripUITests: XCTestCase {
         add(shot)
     }
 
+    /// 12-11 (on the iPad near 1 am, "displayed all of the calendar… Not just what's next"): Up
+    /// Next is the next event, the rest of the day behind "2 more", which opens and folds again.
+    func testUpNextIsWhatsNextWithTheRestFolded() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-echo.demo", "-echo.demoBriefings", "day", "-echo.drawerPage", "today",
+                               "-echo.demoDay", "drawer", "-echo.demoDayClock", "1:05"] + XCUIApplication.straightToChat
+        app.launch()
+        XCTAssertTrue(app.composerField.waitForExistence(timeout: 15), "The chat didn't open")
+        // The iPad's sidebar has Today open already (a swipe there goes back); the iPhone's drawer opens.
+        let menu = app.descendants(matching: .any)["today.upnext.menu"]
+        if !menu.waitForExistence(timeout: 3) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+            XCTAssertTrue(menu.waitForExistence(timeout: 5), "Today didn't open")
+        }
+        // (a row is a button: its title is in its label)
+        func event(_ title: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        }
+        XCTAssertTrue(event("Team standup").waitForExistence(timeout: 10), "Up Next doesn't show the next event")
+        XCTAssertFalse(event("Lunch with Dana").exists, "Up Next shows the whole day")
+        let more = app.buttons["today.upnext.more"]
+        XCTAssertTrue(more.exists, "No \"2 more\" under Up Next")
+        more.tap()
+        XCTAssertTrue(event("Lunch with Dana").waitForExistence(timeout: 3), "\"2 more\" didn't show the rest of the day")
+        XCTAssertTrue(event("Pick Milo up from soccer").exists)
+        more.tap()
+        XCTAssertTrue(waitUntil { !event("Lunch with Dana").exists }, "Show Less didn't fold the day away")
+    }
+
     /// 2026-11-12: Move Right on Up Next puts it after the next tile, Move Left brings it back, and
     /// Arrange Tiles… lists them all. Up Next is "Lunch with Ana", put on the simulator's calendar.
     func testATileMovesFromItsMenu() throws {

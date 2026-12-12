@@ -879,15 +879,17 @@ private struct TodayListItems: View {
     }
 }
 
-/// Up Next on Today (2026-12-06; one tile with the next event from 2026-11-13): what's left of
-/// the day on the calendar, a row each, the first saying how long until it. Nothing left today:
-/// the next one this week, with its day. Before Redde may read the calendars, a tap asks (or,
-/// once refused, opens Redde's settings). A tap on an event opens Calendar there.
+/// Up Next on Today (2026-12-06; one tile with the next event from 2026-11-13): what's on now
+/// and the next to start, each saying how long until it, and the rest of the day folded under
+/// "3 more" (12-11: the whole day was too much to be "next"). Nothing left today: the next one
+/// this week, with its day. Before Redde may read the calendars, a tap asks (or, once refused,
+/// opens Redde's settings). A tap on an event opens Calendar there.
 private struct TodayUpNext: View {
     let soon: [CalendarUpNext.Event]
     let reads: Bool
     let tone: DrawerTone
     let open: (CalendarUpNext.Event?) -> Void
+    @State private var unfolded = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -896,8 +898,9 @@ private struct TodayUpNext: View {
             #else
             let now = context.date
             #endif
-            let today = CalendarUpNext.restOfDay(soon, now: now)
-            let rows = today.isEmpty ? Array(soon.filter { $0.end > now }.prefix(1)) : today
+            let today = CalendarUpNext.upNext(soon, now: now)
+            let isToday = !today.shown.isEmpty
+            let rows = isToday ? today.shown : Array(soon.filter { $0.end > now }.prefix(1))
             VStack(spacing: 0) {
                 if !reads || rows.isEmpty {
                     Button { open(nil) } label: {
@@ -918,8 +921,15 @@ private struct TodayUpNext: View {
                 } else {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, event in
                         if index > 0 { Divider().padding(.leading, 30) }
-                        row(event, first: index == 0, today: !today.isEmpty, now: now)
+                        row(event, pill: true, today: isToday, now: now)
                     }
+                    if unfolded {
+                        ForEach(today.later) { event in
+                            Divider().padding(.leading, 30)
+                            row(event, pill: false, today: true, now: now)
+                        }
+                    }
+                    if !today.later.isEmpty { fold(today.later.count) }
                 }
             }
             .background(tone.surface, in: .rect(cornerRadius: 22, style: .continuous))
@@ -927,7 +937,28 @@ private struct TodayUpNext: View {
         }
     }
 
-    private func row(_ event: CalendarUpNext.Event, first: Bool, today: Bool, now: Date) -> some View {
+    /// "3 more", and "Show Less" once they're shown.
+    private func fold(_ count: Int) -> some View {
+        VStack(spacing: 0) {
+            Divider().padding(.leading, 30)
+            Button { withAnimation(.snappy) { unfolded.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Text(unfolded ? String(localized: "Show Less", comment: "Watches: folds a watch's report back to a few lines")
+                                  : String(localized: "\(count) more", comment: "A tile after the bots shown: how many more there are"))
+                    Image(systemName: unfolded ? "chevron.up" : "chevron.down").imageScale(.small)
+                    Spacer(minLength: 0)
+                }
+                .font(.system(.subheadline, design: tone.design, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.leading, 30).padding(.trailing, 14).padding(.vertical, 10)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today.upnext.more")
+        }
+    }
+
+    private func row(_ event: CalendarUpNext.Event, pill: Bool, today: Bool, now: Date) -> some View {
         let color = event.color ?? .red
         let place = event.location?.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
         return Button { open(event) } label: {
@@ -943,7 +974,7 @@ private struct TodayUpNext: View {
                         .chatFont(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                if first, today {
+                if pill, today {
                     Text(CalendarUpNext.pill(event, now: now))
                         .font(.system(.caption, design: tone.design, weight: .bold))
                         .foregroundStyle(color)

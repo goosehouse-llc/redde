@@ -100,6 +100,19 @@ final class CalendarUpNext {
             .sorted { ($0.start, $0.end) < ($1.start, $1.end) }
     }
 
+    /// Up Next on Today: what's on now and the next to start, and the rest of the day apart, for a
+    /// "3 more" row (12-11 on the iPad, near 1 am: "displayed all of the calendar… Not just what's
+    /// next": the rest of the day was all of it). A long one under way (a workday, a trip) is the
+    /// day's background, as `pick` has it: with the rest, unless it's all there is.
+    nonisolated static func upNext(_ events: [Event], now: Date, calendar: Calendar = .current) -> (shown: [Event], later: [Event]) {
+        let today = restOfDay(events, now: now, calendar: calendar)
+        let background = { (event: Event) in event.isOn(at: now) && event.end.timeIntervalSince(event.start) > 3 * 3600 }
+        var shown = today.filter { $0.isOn(at: now) && !background($0) }
+        if let next = today.first(where: { $0.start > now }) { shown.append(next) }
+        if shown.isEmpty, let first = today.first { shown = [first] }
+        return (shown, today.filter { !shown.contains($0) })
+    }
+
     /// How long until it, for a pill beside it: "until 3:00 PM" while it's on, "in 25 min" or
     /// "in 3 hr" today, else "Tomorrow" or the weekday (its time is beside it already).
     static func pill(_ event: Event, now: Date) -> String {
