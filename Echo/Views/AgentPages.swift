@@ -232,6 +232,9 @@ struct PageWebView: UIViewRepresentable {
     var side = 0
     /// How many sides the page has: 2, or 0 (`DesignDoc.script`).
     var onSides: ((Int) -> Void)? = nil
+    /// Where what a React component saves is kept (`ReactArtifact.storageSpace`), worked out
+    /// from its source here, not taken from the page; nil: the page saves nothing.
+    var storageSpace: String? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -271,6 +274,7 @@ struct PageWebView: NSViewRepresentable {
     let onSend: (String) -> Bool
     var side = 0
     var onSides: ((Int) -> Void)? = nil
+    var storageSpace: String? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -307,6 +311,7 @@ extension PageWebView {
         coordinator.width = $width
         coordinator.onSend = onSend
         coordinator.onSides = onSides
+        coordinator.storageSpace = storageSpace
         coordinator.show(side: side)
     }
 
@@ -320,11 +325,14 @@ extension PageWebView {
         #if os(iOS)
         config.dataDetectorTypes = []
         #endif
+        // The libraries in the app (`Web/artifacts`), for a React component in a reply.
+        config.setURLSchemeHandler(WebBlockAssets.handler, forURLScheme: WebBlockAssets.scheme)
         let content = config.userContentController
         content.addUserScript(WKUserScript(source: PageChrome.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
         content.addUserScript(WKUserScript(source: PageChrome.measure, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         content.addUserScript(WKUserScript(source: DesignDoc.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         content.addScriptMessageHandler(coordinator, contentWorld: .page, name: "hermes")
+        content.addScriptMessageHandler(coordinator, contentWorld: .page, name: "reddeStorage")   // `window.storage`
         content.add(coordinator, contentWorld: .defaultClient, name: "pageSize")
         content.add(coordinator, contentWorld: .defaultClient, name: "pageSides")
         return config
@@ -375,6 +383,7 @@ extension PageWebView {
         var width: Binding<CGFloat?>?
         var onSend: ((String) -> Bool)?
         var onSides: ((Int) -> Void)?
+        var storageSpace: String?
         private var lastAccepted: Date?
         /// The side asked for, and how many the page showing has.
         private var side = 0
@@ -417,6 +426,16 @@ extension PageWebView {
         // What the page sends.
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
                                    replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
+            // What a React component saves (`window.storage`), kept by Redde for it.
+            if message.name == "reddeStorage" {
+                guard message.frameInfo.isMainFrame, let storageSpace, var call = message.body as? [String: Any] else {
+                    replyHandler(["error": "Saving isn\u{2019}t available here."], nil)
+                    return
+                }
+                call["space"] = storageSpace
+                replyHandler(ArtifactStorage.shared.answer(call), nil)
+                return
+            }
             guard message.frameInfo.isMainFrame else { replyHandler(PageIntent.Ack.undelivered.object, nil); return }
             switch PageIntent.evaluate(message.body, now: .now, lastAccepted: lastAccepted) {
             case let .reject(ack):

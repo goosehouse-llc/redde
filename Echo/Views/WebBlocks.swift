@@ -7,7 +7,7 @@ import WebKit
 enum WebBlockAssets {
     /// Pages load from this origin; the scheme handler maps paths onto the bundled Web folder.
     static let scheme = "redde-web"
-    static let baseURL = URL(string: "\(scheme)://assets/")!
+    static let baseURL = URL(string: WebAssets.base)!
     static let handler = BundleSchemeHandler()
 
     /// Serves files under Resources/Web to the page. WebKit refuses file:// subresources from
@@ -24,8 +24,8 @@ enum WebBlockAssets {
             }
             let type: String
             switch file.pathExtension {
-            case "js": type = "application/javascript"
-            case "css": type = "text/css"
+            case "js": type = "application/javascript; charset=utf-8"
+            case "css": type = "text/css; charset=utf-8"
             case "woff2": type = "font/woff2"
             case "svg": type = "image/svg+xml"
             default: type = "application/octet-stream"

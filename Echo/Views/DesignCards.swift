@@ -10,6 +10,8 @@ struct DesignSource: Equatable {
     let id: String
     let filename: String
     let load: () -> String
+    /// A React component's: where what it saves is kept (`ReactArtifact.storageSpace`).
+    var storageSpace: String? = nil
 
     static func == (a: DesignSource, b: DesignSource) -> Bool { a.id == b.id }
 
@@ -23,6 +25,7 @@ struct DesignSource: Equatable {
         id = WebBlockHeights.key(kind: "design", source: code)
         filename = "design." + (["svg", "xml"].contains(language?.lowercased() ?? "") ? "svg" : "html")
         load = { DesignDoc.page(language: language, code: code) }
+        if ReactArtifact.languages.contains(language?.lowercased() ?? "") { storageSpace = ReactArtifact.storageSpace(code) }
     }
 }
 
@@ -197,7 +200,8 @@ struct DesignBlock: View {
                 Button(String(localized: "Design", comment: "A design the agent drew (a page or an SVG): its name when saved, and the button that shows it again after its source")) { showSource = false }
                     .chatFont(.caption2).buttonStyle(.plain).foregroundStyle(.secondary)))
         } else {
-            DesignCard(title: (language ?? "html").uppercased(), sources: [DesignSource(language: language, code: code)],
+            DesignCard(title: ReactArtifact.languages.contains(language?.lowercased() ?? "") ? "REACT" : (language ?? "html").uppercased(),
+                       sources: [DesignSource(language: language, code: code)],
                        heightID: WebBlockHeights.key(kind: "design", source: code), sealed: true, boxed: true, code: code) {
                 Button(String(localized: "Source", comment: "Button: shows a diagram's text")) { showSource = true }
                     .chatFont(.caption2)
@@ -261,11 +265,12 @@ struct DesignPageView: View {
 
     private var key: Key { Key(page: shown, dark: (drawnScheme ?? colorScheme) == .dark, theme: theme) }
 
+
     var body: some View {
         Group {
             if !lazy || nearViewport, !html.isEmpty {
                 PageWebView(html: html, heightKey: heightKey, height: $height, width: $width, onSend: onSend,
-                            side: ownPages ? -1 : side, onSides: onSides)
+                            side: ownPages ? -1 : side, onSides: onSides, storageSpace: shown?.storageSpace)
             } else {
                 RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.04))
             }
@@ -329,6 +334,10 @@ enum DesignExport {
             view.navigationDelegate = loader
             try await loader.load(html, in: view)
             _ = try? await view.callAsyncJavaScript("if (document.fonts) { await document.fonts.ready; } return 1", contentWorld: .defaultClient)
+            // A React component draws after its libraries load (`artifact.js`), in the page's own world.
+            _ = try? await view.callAsyncJavaScript(
+                "if (window.__reddeReady) { await Promise.race([window.__reddeReady, new Promise(function (r) { setTimeout(r, 4000); })]); } return 1",
+                contentWorld: .page)
             // As wide as the design is drawn, up to a poster's.
             let natural = try? await number(view, "document.documentElement.style.zoom = ''; document.documentElement.scrollWidth")
             if let natural, natural > 400 {
@@ -423,6 +432,7 @@ enum DesignExport {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.setURLSchemeHandler(WebBlockAssets.handler, forURLScheme: WebBlockAssets.scheme)   // a React design's libraries
         config.userContentController.addUserScript(WKUserScript(source: DesignDoc.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient))
         return config
     }

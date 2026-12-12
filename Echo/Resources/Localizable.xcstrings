@@ -384655,7 +384655,11 @@
         }
       }
     },
+    "Redde renders diagrams with mermaid and math with KaTeX, runs the React components agents write with React, Sucrase, Tailwind CSS, Recharts, Lucide, Lodash, D3, Chart.js and Papa Parse, shows the agent's screen with noVNC, and draws its terminal with SwiftTerm over Apple's SwiftNIO SSH. All are used unmodified in function, under their licences below." : {
+
+    },
     "Redde renders diagrams with mermaid and math with KaTeX, shows the agent's screen with noVNC, and draws its terminal with SwiftTerm over Apple's SwiftNIO SSH. All are used unmodified in function, under their licences below." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {

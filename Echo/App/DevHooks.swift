@@ -248,6 +248,10 @@ enum DevHooks {
         if has("-echo.demoLibrary") { conversation.seedDemoLibrary() }
         // A reply with a connection's details in a table (ReplyActionsUITests).
         if has("-echo.demoTable") { conversation.seedTableDemo() }
+        // Replies with React components to draw (ReactArtifactUITests); `-echo.demoReactFresh`
+        // starts the counter's saved count over.
+        if has("-echo.demoReactFresh") { _ = ArtifactStorage.shared.answer(["op": "delete", "space": "name-TapCounterDemo", "key": "count"]) }
+        if has("-echo.demoReact") { conversation.seedReactDemo() }
         #if os(iOS)
         if has("-echo.demoWidgets") { seedWidgets() }
         #endif

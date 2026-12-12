@@ -23,6 +23,7 @@ nonisolated enum DesignDoc {
         case "svg": return code.range(of: "<svg", options: .caseInsensitive) != nil ? true : nil
         case "xml": return code.range(of: "<svg", options: .caseInsensitive) != nil ? true : nil
         case "html", "htm", "xhtml": return isWholePage(code)
+        case let language? where ReactArtifact.languages.contains(language): return ReactArtifact.isDrawable(language: language, code: code) ? true : nil
         default: return nil
         }
     }
@@ -65,6 +66,7 @@ nonisolated enum DesignDoc {
     /// What a code block draws.
     static func page(language: String?, code: String) -> String {
         if ["svg", "xml"].contains(language?.lowercased() ?? "") { return page(svg: code) }
+        if ReactArtifact.languages.contains(language?.lowercased() ?? "") { return ReactArtifact.page(code: code) }
         return isWholePage(code) ? code : page(fragment: code)
     }
 
@@ -77,8 +79,9 @@ nonisolated enum DesignDoc {
     /// A code block reaches nothing outside itself: no pictures, fonts or scripts from the web.
     /// It is whatever a reply happened to hold (a page quoted from a website, say), and a picture
     /// loaded from a web address tells that site the chat was opened. A page the agent wrote to a
-    /// file is its own, and loads what it names, as `::preview` pages do.
-    static let sealed = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">"#
+    /// file is its own, and loads what it names, as `::preview` pages do. The libraries in the
+    /// app (`redde-web:`, `Web/artifacts`: React, charts, icons) it may load: they're on the phone.
+    static let sealed = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' redde-web:">"#
 
     // MARK: Front and back
 

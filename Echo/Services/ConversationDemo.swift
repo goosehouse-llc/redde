@@ -573,6 +573,72 @@ extension Conversation {
         }
     }
 
+    /// UI-test helper: a reply with React components to draw, as Claude writes them (2026-12-11):
+    /// a counter that keeps its count (`window.storage`) and a chart.
+    func seedReactDemo() {
+        mutateMessagesForDemo {
+            $0.append(Message(role: .user, text: "Make me a tap counter that remembers, and a chart of my week"))
+            $0.append(Message(role: .assistant, text: """
+            Here's the counter. It keeps its count when you come back:
+
+            ```jsx
+            import React, { useState, useEffect } from 'react';
+            import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+            import { Button } from '@/components/ui/button';
+            import { Plus } from 'lucide-react';
+
+            export default function TapCounterDemo() {
+              const [count, setCount] = useState(0);
+              useEffect(() => {
+                window.storage.get('count').then(r => { if (r) setCount(Number(r.value)); }).catch(() => {});
+              }, []);
+              const add = () => {
+                const next = count + 1;
+                setCount(next);
+                window.storage.set('count', String(next));
+              };
+              return (
+                <Card className="max-w-xs">
+                  <CardHeader><CardTitle>Tap counter</CardTitle></CardHeader>
+                  <CardContent className="flex items-center gap-4">
+                    <span className="text-3xl font-bold">{`Count: ${count}`}</span>
+                    <Button onClick={add}><Plus className="h-4 w-4" /> Add one</Button>
+                  </CardContent>
+                </Card>
+              );
+            }
+            ```
+
+            And your week:
+
+            ```tsx
+            import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+
+            const data: { day: string; steps: number }[] = [
+              { day: 'Mon', steps: 6400 }, { day: 'Tue', steps: 8100 }, { day: 'Wed', steps: 5200 },
+              { day: 'Thu', steps: 9900 }, { day: 'Fri', steps: 7300 },
+            ];
+
+            export default function WeekDemo() {
+              return (
+                <div className="p-2">
+                  <h2 className="text-lg font-semibold mb-2">Steps this week</h2>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={data}>
+                      <XAxis dataKey="day" />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="steps" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              );
+            }
+            ```
+            """))
+        }
+    }
+
     /// UI-test helper: the demo repeated until the transcript is many screens long, ending on a
     /// known line so a test can tell it reached the bottom.
     func seedLongDemo() {
