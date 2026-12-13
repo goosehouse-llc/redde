@@ -851,8 +851,13 @@ struct MessageRow: View, Equatable {
         }
         #else
         // The Mac selects a reply's text with a drag, as text on a Mac does (2026-11-12: it had
-        // no way to but Select text). A long-press there is a menu, not a selection.
-        MarkdownView(text: said, isLive: isLive, selectable: true, linkPaths: !isLive)
+        // no way to but Select text). A long-press there is a menu, not a selection. Finished,
+        // a drag goes across its paragraphs (`MacReplyText`); while it's written, as it comes.
+        if isLive {
+            MarkdownView(text: said, isLive: true, selectable: true, linkPaths: false)
+        } else {
+            MacReplyText(text: said, linkPaths: true)
+        }
         #endif
     }
 
@@ -1316,9 +1321,11 @@ private struct ReplyPress<Menu: View, Palette: View>: ViewModifier {
             .contextMenu(inline ? nil : ContextMenu { menu() })
             #if os(iOS)
             .gesture(ReplyLongPress { if inline { onPress($0) } })
-            #endif
+            // Not on the Mac, where a double-click selects a word in the reply's text view
+            // (`MacReplyText`) and the reactions are in the menu.
             .simultaneousGesture(TapGesture(count: 2).onEnded { if reacts { showReactions = true } })
             .popover(isPresented: $showReactions) { reactions().presentationCompactAdaptation(.popover) }
+            #endif
     }
 }
 
