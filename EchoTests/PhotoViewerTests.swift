@@ -81,4 +81,14 @@ struct PhotoViewerTests {
         // Something that is not a picture gives none, and the page says so.
         #expect(await ViewerPhoto(Echo.Attachment(kind: .image, filename: "broken.jpg", mimeType: "image/jpeg", data: Data([1, 2, 3]))).load() == nil)
     }
+
+    /// Save to Photos stopped Redde (2.8 build 310 on the iPad, 2026-12-15): its change was a block
+    /// written in main-actor code, and Photos runs it on a queue of its own, where the runtime's
+    /// isolation check traps. Run on another queue, it must not.
+    @Test func savingsChangeRunsOffTheMainActor() async {
+        let change = SavedPictures.adding([])
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue(label: "redde.test.photos-transaction").async { change(); done.resume() }
+        }
+    }
 }

@@ -43,12 +43,17 @@ enum SavedPictures {
             return String(localized: "That picture couldn't be saved.", comment: "Saving a picture failed")
         }
         do {
-            try await PHPhotoLibrary.shared().performChanges {
-                for bytes in pictures { PHAssetCreationRequest.forAsset().addResource(with: .photo, data: bytes, options: nil) }
-            }
+            try await PHPhotoLibrary.shared().performChanges(adding(pictures))
             return String(localized: "Saved to Photos", comment: "Saving a picture: done")
         } catch {
             return String(localized: "That picture couldn't be saved.", comment: "Saving a picture failed")
         }
+    }
+
+    /// The change that adds them, made outside the main actor: Photos runs it on a queue of its own,
+    /// and a block written in main-actor code (as this enum is, by default) stopped Redde there
+    /// with the runtime's isolation check, on Save to Photos (2026-12-15, iPad).
+    nonisolated static func adding(_ pictures: [Data]) -> @Sendable () -> Void {
+        { for bytes in pictures { PHAssetCreationRequest.forAsset().addResource(with: .photo, data: bytes, options: nil) } }
     }
 }
