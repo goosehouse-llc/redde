@@ -15,6 +15,29 @@ struct AgentIdeasTests {
         return try JSONDecoder().decode(PushNote.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
+    /// Done on a card ticks off the to-do or reminder it's about (plugin 1.67.0, asked 2026-12-17:
+    /// "pressing done should check it off as done"): the item the agent named comes with the card,
+    /// and the plugin is told the card's heading and item.
+    @Test func aCardKeepsTheItemDoneTicksOff() throws {
+        let store = defaults()
+        AgentIdea.take(try note([["t": "Renew your passport", "r": "Help me renew my passport", "i": " Renew passport "],
+                                 ["t": "Order coffee", "r": "Order more coffee beans", "i": "  "]]), in: store)
+        #expect(AgentIdea.all(in: store).map(\.item) == ["Renew passport", nil])
+        // Cards kept by a build from before items still open.
+        let old = #"[{"id":"o/0","profile":"default","agent":"Sol","title":"Water the plants","request":"Water the plants","at":0}]"#
+        let older = defaults()
+        older.set(Data(old.utf8), forKey: "agentIdeas")
+        #expect(AgentIdea.all(in: older, now: Date(timeIntervalSinceReferenceDate: 60)).map(\.item) == [nil])
+
+        for (item, said) in [("Renew passport", ["t": "Renew your passport", "i": "Renew passport"]), (nil, ["t": "Renew your passport"])] {
+            let line = IdeasInbox.doneLine(title: "Renew your passport", item: item)
+            #expect(line.hasPrefix("ideas done "))
+            let word = String(line.dropFirst("ideas done ".count))
+            let data = try #require(PushSeal.data(base64URL: word))
+            #expect(try JSONSerialization.jsonObject(with: data) as? [String: String] == said)
+        }
+    }
+
     @Test func aNoteOfIdeasBecomesCards() throws {
         let store = defaults()
         let offered = try note([["t": "Book the vet for Pickles", "w": "His jab is due Friday", "r": "Book Pickles in at the vet on Thursday"],

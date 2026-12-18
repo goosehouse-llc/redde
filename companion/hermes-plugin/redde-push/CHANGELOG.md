@@ -24,6 +24,11 @@ Settings › Redde Plugin, to a Hermes whose plugin is older than the one the ap
   platform, "cli" (1.0.3) or "local" (1.0.4), so the note came with no Approve button. Those names
   count only in the gateway or `hermes serve`; a terminal's own Hermes still can't be answered from
   the phone.
+- Done on an idea's card checks off what it was about. An idea can name the to-do or reminder it is
+  about (`suggest_to_user`'s `item`). Done ticks that reminder off in the phone's Reminders and that
+  item on a Redde list (`ideas done`). For a week after, no idea like it is offered, and a run that
+  offers ideas is told, so it ticks off one still open somewhere only the agent reaches. Before,
+  Done only put the card away, and the same idea came back the next morning.
 
 ## 1.66.0 (2026-12-11)
 

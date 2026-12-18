@@ -152,6 +152,8 @@ nonisolated struct PushNote: Codable, Equatable, Sendable {
         var t: String?
         var w: String?
         var r: String?
+        /// The to-do or reminder it's about, by its title, which Done ticks off (plugin 1.67.0).
+        var i: String?
     }
 
     /// Nil for a kind a newer plugin sends and this build doesn't know.

@@ -51,6 +51,8 @@ TITLE = "What you would do, in a few words, as a card's heading (\"Book the vet 
 WHY = "One short line on why now (\"His jab is due Friday and Thursday is free\")."
 REQUEST = ("The request you would carry out if they take the card, as they would say it to you, complete in itself "
            "(\"Book Pickles in at the vet on Thursday afternoon and add it to my calendar\").")
+ITEM = ("Only when the idea is about one of their open to-dos or reminders: that item's exact title, as your tools "
+        "showed it (\"Renew passport\"). Done on the card then ticks it off there.")
 
 
 #: Redde's own jobs whose ideas are the point (Settings, Agent: Morning Ideas, Routine
@@ -159,25 +161,73 @@ def unwanted(idea: dict, titles: list[str]) -> bool:
     return False
 
 
-def wanted(home: Path, ideas: list[dict]) -> list[dict]:
-    titles = blocked(home)
-    return [idea for idea in ideas if not unwanted(idea, titles)] if titles else ideas
+def wanted(home: Path, ideas: list[dict], now: float | None = None) -> list[dict]:
+    """The ideas left once those like one they said not to suggest, or did lately, are out."""
+    gone = blocked(home) + [words for entry in done_lately(home, now) for words in (entry.get("t"), entry.get("i")) if words]
+    return [idea for idea in ideas if not unwanted(idea, gone)] if gone else ideas
 
 
 def run_note(home: Path, message, platform: str = "") -> str | None:
     """For `pre_llm_call`: a run that offers ideas (it names the tool or is one of Redde's idea
-    jobs), told what not to suggest."""
+    jobs), told what not to suggest, and what they did themselves lately."""
     if platform != "cron":
         return None
     text = message if isinstance(message, str) else " ".join(
         str(p.get("text") or "") for p in message or [] if isinstance(p, dict)) if isinstance(message, list) else ""
     if TOOL not in text and "IDEA:" not in text:
         return None
+    notes = []
     titles = blocked(home)
-    if not titles:
+    if titles:
+        notes.append("[Redde: they asked not to be offered ideas like these again: " + "; ".join(f"\"{t}\"" for t in titles[:20])
+                     + ". Leave anything like them out.]")
+    done = done_lately(home)
+    if done:
+        notes.append("[Redde: they marked these ideas done themselves this week: "
+                     + "; ".join(f"\"{e['t']}\"" + (f" (the item \"{e['i']}\")" if e.get("i") else "") for e in done[:20])
+                     + ". If one is still open on their reminders or to-do lists, tick it off there now. Don't offer "
+                       "them again.]")
+    return " ".join(notes) or None
+
+
+# ---- done (1.67.0, asked 2026-12-17: "pressing done should check it off as done") -----------------
+#: Done on an idea's card in Redde: the person saw to it themselves. The to-do or reminder it names
+#: (`item`) is ticked off: in the phone's Reminders by the app, on a Redde list here. For a week no
+#: idea like it is offered, and a run that offers ideas is told, so one still open elsewhere (a
+#: reminder only the agent's tools reach) is ticked off then.
+
+DONE = "ideas-done.json"
+DONE_FOR = 7 * DAY
+DONE_MOST = 50
+
+
+def done_lately(home: Path, now: float | None = None) -> list[dict]:
+    """The ideas marked done in the last week, newest first: `t` the heading, `i` the item, `at`."""
+    now = time.time() if now is None else now
+    try:
+        kept = json.loads((Path(home) / "redde-push" / DONE).read_text())
+    except Exception:
+        return []
+    return [e for e in kept if isinstance(e, dict) and e.get("t") and 0 <= now - float(e.get("at") or 0) < DONE_FOR]
+
+
+def mark_done(home: Path, title: str, item: str = "", now: float | None = None) -> list[str] | None:
+    """Done on a card: kept for a week, and the Redde list item it names ticked off. The titles of
+    the lists that had it; None for a card with no words to keep."""
+    from . import lists
+    now = time.time() if now is None else now
+    title = core.clipped(" ".join(str(title or "").split()), 60)
+    item = core.clipped(" ".join(str(item or "").split()), 120)
+    if not _words(title) and not _words(item):
         return None
-    return ("[Redde: they asked not to be offered ideas like these again: " + "; ".join(f"\"{t}\"" for t in titles[:20])
-            + ". Leave anything like them out.]")
+    entry = {"t": title or item, "at": int(now), **({"i": item} if item else {})}
+    kept = [entry] + [e for e in done_lately(home, now) if str(e.get("t")).lower() != entry["t"].lower()]
+    path = Path(home) / "redde-push" / DONE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".new")
+    tmp.write_text(json.dumps(kept[:DONE_MOST], ensure_ascii=False))
+    tmp.replace(path)
+    return lists.tick(home, item) if item else []
 
 
 # ---- left alone (1.36.0, after Heartbeat 2.0's mute after unanswered messages, 2026-11-22) ------
@@ -229,7 +279,8 @@ def touched(home: Path, profile: str) -> None:
 
 
 def cleaned(ideas) -> list[dict]:
-    """What the phone is given of each idea: `t` the heading, `w` why now, `r` the request."""
+    """What the phone is given of each idea: `t` the heading, `w` why now, `r` the request, `i` the
+    to-do or reminder it is about, which Done ticks off (1.67.0)."""
     kept = []
     for idea in ideas if isinstance(ideas, list) else []:
         if not isinstance(idea, dict):
@@ -242,6 +293,9 @@ def cleaned(ideas) -> list[dict]:
         why = core.clipped(str(idea.get("why") or ""), 120)
         if why:
             made["w"] = why
+        item = core.clipped(" ".join(str(idea.get("item") or "").split()), 120)
+        if item:
+            made["i"] = item
         kept.append(made)
     return kept[:MOST]
 
@@ -259,10 +313,10 @@ def offer(store: core.Store, home: Path, profile: str, name: str, ideas, now: fl
         if refused:
             return {"error": refused}
     given = cleaned(ideas)
-    kept = wanted(home, given)
+    kept = wanted(home, given, now)
     if given and not kept:
-        return {"error": "They asked not to be offered ideas like these (Don't Suggest This in Redde): offer something "
-                         "else, or nothing."}
+        return {"error": "They asked not to be offered ideas like these (Don't Suggest This in Redde), or did them "
+                         "themselves this week (Done): offer something else, or nothing."}
     if not kept:
         return {"error": "No ideas to send: give each one a \"request\" (and a \"title\")."}
     if len(sent_lately(home, profile, now)) >= HOURLY:
@@ -317,7 +371,8 @@ def register(ctx, home_of, store_in) -> None:
 
     idea = {"type": "object", "properties": {"title": {"type": "string", "description": TITLE},
                                              "why": {"type": "string", "description": WHY},
-                                             "request": {"type": "string", "description": REQUEST}},
+                                             "request": {"type": "string", "description": REQUEST},
+                                             "item": {"type": "string", "description": ITEM}},
             "required": ["title", "request"]}
     schema = {"name": TOOL, "description": DESCRIPTION,
               "parameters": {"type": "object",

@@ -19,6 +19,9 @@ nonisolated struct AgentIdea: Codable, Identifiable, Equatable, Sendable {
     var at: Date
     /// Put off until then ("Later"): out of the deck till it comes round.
     var snoozedUntil: Date?
+    /// The to-do or reminder it's about, by the title the agent's tools showed it (plugin 1.67.0):
+    /// what Done ticks off.
+    var item: String? = nil
 
     private static let key = "agentIdeas"
     static let most = 20
@@ -63,8 +66,10 @@ nonisolated struct AgentIdea: Codable, Identifiable, Equatable, Sendable {
         let at = note.at.map { Date(timeIntervalSince1970: $0) } ?? now
         let new = offered.enumerated().compactMap { index, idea -> AgentIdea? in
             guard let request = idea.r?.trimmingCharacters(in: .whitespacesAndNewlines), !request.isEmpty else { return nil }
+            let item = idea.i?.trimmingCharacters(in: .whitespacesAndNewlines)
             return AgentIdea(id: "\(offer)/\(index)", profile: profile, agent: note.d ?? "", title: idea.t ?? request,
-                             why: idea.w.flatMap { $0.isEmpty ? nil : $0 }, request: request, at: at)
+                             why: idea.w.flatMap { $0.isEmpty ? nil : $0 }, request: request, at: at,
+                             item: item?.isEmpty == false ? item : nil)
         }
         guard !new.isEmpty else { return false }
         let before = all(in: defaults, now: now).filter { old in !new.contains { $0.id == old.id } }

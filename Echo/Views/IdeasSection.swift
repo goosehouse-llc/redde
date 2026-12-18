@@ -100,6 +100,33 @@ final class IdeasInbox {
         Task { _ = await IdeasBlocked.block(title) }
     }
 
+    /// Done: they saw to it themselves (asked 2026-12-17: "pressing done should check it off as
+    /// done"). Put away, and the to-do or reminder it's about ticked off: in Reminders here, the
+    /// reminder of exactly the title the agent named (else the card's heading), only where Redde may
+    /// read reminders already; and on a Redde list by the plugin (1.67.0), which also keeps ideas
+    /// like it from coming back for a week and has the next ideas run tick off one still open.
+    func done(_ idea: AgentIdea) {
+        remove(idea)
+        #if DEBUG
+        if DemoDay.on || DevHooks.has("-echo.demoIdeas") { return }
+        #endif
+        let title = idea.title, item = idea.item
+        Task {
+            if await !DeviceCalendar.tick(item ?? title, done: true), item != nil {
+                await DeviceCalendar.tick(title, done: true)
+            }
+            _ = try? await PushService.command(over: Settings.shared)(Self.doneLine(title: title, item: item))
+        }
+    }
+
+    /// `ideas done <base64url JSON {"t": heading, "i": item}>`, for the plugin.
+    nonisolated static func doneLine(title: String, item: String?) -> String {
+        var said = ["t": title]
+        if let item { said["i"] = item }
+        let data = (try? JSONSerialization.data(withJSONObject: said, options: [.sortedKeys])) ?? Data()
+        return "ideas done \(PushSeal.base64URL(data))"
+    }
+
     /// Taken or put away.
     func remove(_ idea: AgentIdea) {
         touched(idea)
@@ -207,7 +234,7 @@ struct IdeasSection: View {
     }
 
     private var deck: some View {
-        IdeaDeck(ideas: inbox.ideas, take: take, put: { idea in inbox.remove(idea) },
+        IdeaDeck(ideas: inbox.ideas, take: take, put: { idea in inbox.remove(idea) }, done: { inbox.done($0) },
                  later: { inbox.later($0, until: $1) }, said: { inbox.said($0, liked: $1) }, block: { inbox.block($0) })
             .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 10, trailing: 16))
             .listRowBackground(Color.clear)
@@ -218,8 +245,10 @@ struct IdeasSection: View {
 private struct IdeaDeck: View {
     let ideas: [AgentIdea]
     let take: (AgentIdea) -> Void
-    /// Put away: Not Now, or Done.
+    /// Put away: Not Now.
     let put: (AgentIdea) -> Void
+    /// Done: put away, and what it's about ticked off (`IdeasInbox.done`).
+    let done: (AgentIdea) -> Void
     /// Hold a card: Later, and More or Fewer Like This (asked 2026-10-28, "Proactive").
     let later: (AgentIdea, Date) -> Void
     let said: (AgentIdea, Bool) -> Void
@@ -239,7 +268,7 @@ private struct IdeaDeck: View {
             // order, 2026-10-28); the bolt says "let's do it" more than sparkles did.
             buttons: [.init(symbol: "xmark", label: String(localized: "Not Now"), color: .red, fly: -1, act: put),
                       .init(symbol: "bolt.fill", label: String(localized: "Do It"), color: .green, size: 64, fly: 1, act: take),
-                      .init(symbol: "checkmark", label: done, color: .blue, fly: -1, act: put)],
+                      .init(symbol: "checkmark", label: doneWord, color: .blue, fly: -1, act: done)],
             actions: [(String(localized: "Later"), { later($0, Later.soon()) }),
                       (String(localized: "More Like This"), { said($0, true); noted += 1 }),
                       (String(localized: "Fewer Like This"), { said($0, false) }),
@@ -257,7 +286,7 @@ private struct IdeaDeck: View {
             })
         .sensoryFeedback(.success, trigger: noted)
         .sheet(item: $reading) { idea in
-            IdeaDetail(idea: idea, take: take, put: put, later: later, block: block)
+            IdeaDetail(idea: idea, take: take, put: put, done: done, later: later, block: block)
         }
     }
 
@@ -297,7 +326,7 @@ private struct IdeaDeck: View {
     }
 
     /// "Done" as a thing finished, the word a finished task and the Kanban column have.
-    private var done: String {
+    private var doneWord: String {
         String(localized: "task.done", defaultValue: "Done", comment: "A task, finished (not the Done button): a ticked checklist item, the agent's finished task, the Kanban column, the title after a plugin change")
     }
 }
@@ -310,6 +339,7 @@ private struct IdeaDetail: View {
     let idea: AgentIdea
     let take: (AgentIdea) -> Void
     let put: (AgentIdea) -> Void
+    let done: (AgentIdea) -> Void
     let later: (AgentIdea, Date) -> Void
     let block: (AgentIdea) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -382,10 +412,11 @@ private struct IdeaDetail: View {
             .buttonStyle(.bordered)
             .tint(.red)
             .accessibilityIdentifier("idea-not-now")
-            Button { act { put(idea) } } label: {
-                Text(verbatim: done).frame(maxWidth: .infinity)
+            Button { act { done(idea) } } label: {
+                Text(verbatim: doneWord).frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
+            .accessibilityIdentifier("idea-done")
             Button { act { take(idea) } } label: {
                 Label { Text("Do It") } icon: { Image(systemName: "bolt.fill") }.frame(maxWidth: .infinity)
             }
@@ -404,7 +435,7 @@ private struct IdeaDetail: View {
         choice()
     }
 
-    private var done: String {
+    private var doneWord: String {
         String(localized: "task.done", defaultValue: "Done", comment: "A task, finished (not the Done button): a ticked checklist item, the agent's finished task, the Kanban column, the title after a plugin change")
     }
 }

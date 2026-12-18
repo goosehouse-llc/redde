@@ -866,6 +866,9 @@ def _slash(raw_args: str = "") -> str:
     if words[:1] == ["proactive"]:
         # Agents Bring Up (proactive.py, 1.58.0): `proactive`, `proactive set off|less|normal|more`.
         return proactive.slash(calls.caller(_home())[1], words[1:])
+    if len(words) == 3 and words[:2] == ["ideas", "done"]:
+        # Done on an idea's card (ideas.py, 1.67.0): `ideas done <base64url JSON {"t", "i"}>`.
+        return _idea_done_slash(words[2])
     if words[:1] == ["ideas"] and len(words) in (2, 3) and words[1] in ("blocked", "block", "unblock"):
         # Don't Suggest This (ideas.py, 1.36.0): `ideas block|unblock <heading, base64url>`, and
         # `ideas blocked` for the list, as base64url JSON.
@@ -1035,6 +1038,22 @@ def _ideas_slash(words: list[str]) -> str:
         return "redde-push ideas: this command is for the Redde app."
     done = ideas.block(home, title) if words[0] == "block" else ideas.unblock(home, title)
     return f"redde-push ideas {words[0]}ed" if done else "redde-push ideas unknown"
+
+
+def _idea_done_slash(word: str) -> str:
+    """`ideas done <base64url JSON {"t": heading, "i": item}>`: kept for a week, and the item ticked
+    off a Redde list: "redde-push ideas done <base64url JSON list of the lists it was ticked on>",
+    or "redde-push ideas unknown" for a card with no words."""
+    try:
+        said = json.loads(core.unb64u(word).decode())
+    except Exception:
+        said = None
+    if not isinstance(said, dict):
+        return "redde-push ideas: this command is for the Redde app."
+    ticked = ideas.mark_done(calls.caller(_home())[1], str(said.get("t") or ""), str(said.get("i") or ""))
+    if ticked is None:
+        return "redde-push ideas unknown"
+    return f"redde-push ideas done {core.b64u(json.dumps(ticked, ensure_ascii=False).encode())}"
 
 
 def _keep_goal_slash(words: list[str], resume=None) -> str:

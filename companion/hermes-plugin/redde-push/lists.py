@@ -912,6 +912,22 @@ def _about(item: dict, found, at: int) -> None:
         item["page"] = found.page
 
 
+def tick(home: Path, text: str, by: str = "phone") -> list[str]:
+    """The item of this title not yet done, ticked on whichever list has it (Done on an idea's
+    card, ideas.py 1.67.0): only an item whose words are the title's (any case or spacing), and
+    none when more than one list has one. The titles of the lists it was ticked on."""
+    wanted = _clean(text, TEXT).casefold()
+    if not wanted:
+        return []
+    found = [(kept, item) for kept in load(home) for item in kept.get("items") or []
+             if not item.get("done") and _clean(item.get("text"), TEXT).casefold() == wanted]
+    if len({kept["id"] for kept, _ in found}) != 1:
+        return []
+    kept, item = found[0]
+    said = change(home, {"action": "check", "list": kept["id"], "items": [item["id"]]}, by=by)
+    return [str(kept.get("title") or "")] if said.get("checked") else []
+
+
 def slash(home: Path, words: list[str]) -> str:
     """`/redde-push lists list`: "redde-push lists <JSON>", every list. `lists do <base64url JSON>`:
     one change, `redde_list`'s arguments (items by id), then the lists as they are now. `lists nights

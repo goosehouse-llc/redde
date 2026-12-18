@@ -91,6 +91,62 @@ class IdeasTests(unittest.TestCase):
         finally:
             plugin._home = original
 
+    # Done on a card (1.67.0, asked 2026-12-17: "pressing done should check it off as done").
+
+    def test_an_idea_keeps_the_to_do_or_reminder_it_is_about(self):
+        made = ideas.cleaned([{"title": "Renew your passport", "request": "Help me renew my passport", "item": "  Renew   passport "}])
+        self.assertEqual(made[0]["i"], "Renew passport")
+        self.assertNotIn("i", ideas.cleaned(self.offered())[0], "none named, none sent")
+
+    def test_done_ticks_its_list_item_and_keeps_ideas_like_it_away_for_a_week(self):
+        lists = plugin.lists
+        lists.change(self.main, {"action": "make", "title": "To Do", "items": ["Renew passport", "Call the bank"]})
+        self.assertEqual(ideas.mark_done(self.main, "Renew your passport", "renew  PASSPORT", now=1000), ["To Do"])
+        shown = lists.load(self.main)[0]["items"]
+        self.assertEqual([(i["text"], bool(i.get("done"))) for i in shown], [("Renew passport", True), ("Call the bank", False)])
+        self.assertEqual(ideas.mark_done(self.main, "Renew your passport", "Renew passport", now=1001), [], "done already")
+        self.assertEqual([e["t"] for e in ideas.done_lately(self.main, now=1002)], ["Renew your passport"], "kept once")
+        offered = ideas.cleaned([{"title": "Renew your passport", "request": "Start my passport renewal"},
+                                 {"title": "Call the bank", "request": "Call the bank about the card"}])
+        self.assertEqual([i["t"] for i in ideas.wanted(self.main, offered, now=2000)], ["Call the bank"])
+        self.assertEqual(len(ideas.wanted(self.main, offered, now=1000 + ideas.DONE_FOR + 1)), 2, "a week on, it may come again")
+
+    def test_done_ticks_nothing_it_cannot_tell_apart(self):
+        lists = plugin.lists
+        lists.change(self.main, {"action": "make", "title": "Home", "items": ["Fix the tap"]})
+        lists.change(self.main, {"action": "make", "title": "Weekend", "items": ["Fix the tap", "Fix the tap and the sink"]})
+        self.assertEqual(ideas.mark_done(self.main, "Fix the tap", "Fix the tap"), [], "on two lists: neither")
+        self.assertEqual(ideas.mark_done(self.main, "Mow", "Mow the lawn"), [], "on none")
+        self.assertFalse(any(i.get("done") for kept in lists.load(self.main) for i in kept["items"]))
+        self.assertIsNone(ideas.mark_done(self.main, "  the a ", ""), "no words, nothing kept")
+
+    def test_idea_runs_are_told_what_was_done_and_to_tick_it_off(self):
+        self.assertIsNone(ideas.run_note(self.main, "Use suggest_to_user", "cron"))
+        ideas.mark_done(self.main, "Renew your passport", "Renew passport")
+        note = ideas.run_note(self.main, "Look at my day and use suggest_to_user", "cron")
+        self.assertIn('"Renew your passport" (the item "Renew passport")', note)
+        self.assertIn("tick it off", note)
+        ideas.block(self.main, "Tidy the garage")
+        both = ideas.run_note(self.main, "Look at my day and use suggest_to_user", "cron")
+        self.assertIn('"Tidy the garage"', both)
+        self.assertIn("Renew passport", both)
+        self.assertIn("did them themselves", ideas.offer(self.store, self.main, "default", "Sol",
+                      [{"title": "Renew your passport", "request": "Renew my passport"}], now=None)["error"])
+
+    def test_the_app_marks_one_done_over_either_connection(self):
+        plugin.lists.change(self.main, {"action": "make", "title": "To Do", "items": ["Renew passport"]})
+        original = plugin._home
+        plugin._home = lambda: self.main
+        try:
+            word = core.b64u(json.dumps({"t": "Renew your passport", "i": "Renew passport"}).encode())
+            said = plugin._slash(f"ideas done {word}")
+            self.assertTrue(said.startswith("redde-push ideas done "), said)
+            self.assertEqual(json.loads(core.unb64u(said.split()[-1])), ["To Do"])
+            self.assertEqual(plugin._slash(f"ideas done {core.b64u(json.dumps({'t': ' '}).encode())}"), "redde-push ideas unknown")
+            self.assertIn("for the Redde app", plugin._slash("ideas done !!!"))
+        finally:
+            plugin._home = original
+
     def test_a_long_offer_is_cut_to_fit_a_notification(self):
         long = [{"title": "T" * 60, "why": "W" * 120, "request": "R" * 300} for _ in range(5)]
         made = core.ideas_note("default", "Sol", ideas.cleaned(long), "0123456789abcdef")
