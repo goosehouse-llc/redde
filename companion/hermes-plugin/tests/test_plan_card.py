@@ -49,7 +49,7 @@ class PlanCardTests(unittest.TestCase):
         action = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"]["actions"]["items"]
         self.assertEqual(sorted(action["properties"]), ["picked", "request", "title", "when", "why"])
         self.assertEqual(action["required"], ["title", "request"])
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
 
     def test_a_plan_is_shown_with_its_actions(self):
         shown, problems = cards.check({"cards": [PLAN]})
@@ -141,7 +141,7 @@ class PlanCardTests(unittest.TestCase):
         row = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"]["rows"]["items"]
         self.assertEqual(sorted(row["properties"]), ["best", "criterion", "values"])
         self.assertEqual(row["properties"]["values"]["type"], "array")
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
 
 
 if __name__ == "__main__":

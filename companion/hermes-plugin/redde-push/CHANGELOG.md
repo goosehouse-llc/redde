@@ -3,6 +3,23 @@
 What changed in each version of the Redde plugin (`redde-push`). Redde offers an update, in
 Settings › Redde Plugin, to a Hermes whose plugin is older than the one the app goes with.
 
+## 1.67.0 (2026-12-14)
+
+- Cards come through whole from models that keep strictly to the tool's definition. Hermes sends a
+  list of objects with no fields named as objects that can hold nothing, so such a model filled a
+  home card's devices as `[{}]` and could never send a conversion's amount, a recipe's ingredients
+  or a flight's legs. The definition now names every field of every card (with no words about them,
+  about a thousand tokens more a prompt). This is a fix first made by hand on one server on
+  2026-11-21, and lost to every update since.
+- A conversion between units of three letters (mph, psi, tsp, qts, min…) is no longer taken for
+  money and refused for want of a rate: only real currency codes are, as in the app.
+- "1,000" is a thousand, not 1, and reaches the app as a number.
+- A card's list sent as one object (an agenda's `events`, `places`, an inbox's emails) is shown as
+  a list of one, where the tool failed before. An inbox pile written in words ("Needs Reply") is
+  shown, and a card's `type` in capitals reaches the app in small letters.
+- Products sent with only a checklist's `text`, or as a choice's `options`, are shown as products,
+  and a film or series in `text` is shown under its title.
+
 ## 1.66.0 (2026-12-11)
 
 - A map card can be a trip: a route with stops on the way (`via`, in order, up to 10), as for a

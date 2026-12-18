@@ -19,10 +19,11 @@ checks and passes them on, as for a map.
 From 1.12.0 (asked 2026-10-30), five more: a `purchase` card (products to buy, the pick first), a
 `home` card (the smart-home devices the agent touched or was asked about, with controls that ask
 it back), a `reminder` card (a reminder, timer, alarm or scheduled message it set), a `compare`
-card (two to four things side by side) and a `score` card (games). Their fields are not in the
-schema, whose description is in every prompt: each card's shape is in a turn note added only when
-the person's message asks for that kind of thing (`turn_note`), and in this tool's error when a
-card comes without it (`_more`), so a wrong card is right on the first retry.
+card (two to four things side by side) and a `score` card (games). What their fields hold isn't in
+the schema, whose description is in every prompt: each card's shape is in a turn note added only
+when the person's message asks for that kind of thing (`turn_note`), and in this tool's error when a
+card comes without it (`_more`), so a wrong card is right on the first retry. From 1.67.0 the schema
+names every field, with no words about them: a model held to it sends no field it doesn't name.
 
 From 1.13.0 (asked 2026-10-31), six more the same way: a `recipe` (servings Redde scales on the
 phone, ingredients to tick, steps), a `delivery` (a package's tracking), a `flight` (a flight or a
@@ -117,6 +118,49 @@ _LISTED = {**_PLACE, "properties": {
     "pick": {"type": "boolean", "description": "your pick of them"},
 }}
 
+# Every field of every card is named below, with no words about it (1.67.0, from dchermes's own fix
+# of 2026-11-21, lost to each update since). Hermes sends an object with no fields of its own as
+# {"type": "object", "properties": {}} (its tools/schema_sanitizer.py), and a model whose output is
+# held to the definition can fill that only with {}: Home's 'devices' came as [{}] over and over, Sol's
+# plan 'actions' as [] and [{}] (2026-11-23), and products as the checklist's {text, note}, then the
+# only item fields named (15 times, 11-20 and 11-21). A field named nowhere can't come at all, so a
+# new card field goes in here too, not only in SHAPES and its turn note.
+_S, _N, _B = {"type": "string"}, {"type": "number"}, {"type": "boolean"}
+_SS = {"type": "array", "items": _S}
+
+
+def _fields(strings: str, **typed) -> dict:
+    """An object with these text fields (written with spaces between) and these others."""
+    return {"type": "object", "properties": {**{k: _S for k in strings.split()}, **typed}}
+
+
+def _rows(strings: str, **typed) -> dict:
+    return {"type": "array", "items": _fields(strings, **typed)}
+
+
+# An item, of every kind with items: a checklist's, a product, a film or series, a share's quote.
+_ITEM = _fields("text section note name brand currency retailer url image badge why title year format overview director "
+                "creator poster trailer symbol exchange day_range year_range market_cap volume as_of market",
+                done=_B, pick=_B, delayed=_B, price=_N, was_price=_N, rating=_N, reviews=_N, seasons=_N, runtime=_N,
+                change=_N, percent=_N, open=_N, pros=_SS, cons=_SS, genres=_SS, cast=_SS, watch=_SS,
+                points={"type": "array", "items": _N}, ratings=_rows("source value"),
+                specs={"type": "object", "additionalProperties": _S})
+_DEVICE = _fields("name area kind state unit entity", brightness=_N, temperature=_N, target=_N)
+_TEAM = _fields("name short color record", score=_N)
+_GAME = _fields("league status period clock start venue broadcast", home=_TEAM, away=_TEAM)
+_AIRPORT = _fields("code city name terminal gate time new_time")
+#: The newer cards' own fields, beyond the ones every card has.
+_MORE_FIELDS = {
+    **{k: _S for k in ("duration source url image summary prep cook total from to carrier tracking status expected window "
+                       "delivered confirmation as_of account").split()},
+    "usual_price": _N, "servings": _N, "amount": _N, "rate": _N, "result": _N, "ingredients": _SS, "steps": _SS,
+    "history": _rows("text place at"),
+    "legs": _rows("airline number status seat duration", **{"from": _AIRPORT, "to": _AIRPORT}),
+    "buckets": _rows("bucket", count=_N, threads=_rows("id from subject summary", unread=_B)),
+    # An email's review, as redde_mail made it (mail.draft_card).
+    "draft": _fields("id subject body reply_to account hash", to=_SS, cc=_SS),
+}
+
 SCHEMA = {
     "name": TOOL,
     "description": (
@@ -167,16 +211,17 @@ SCHEMA = {
                             "kind": {"type": "string", "enum": list(FIELD_KINDS)}, "options": {"type": "array", "items": {"type": "string"}},
                             "required": {"type": "boolean"}}, "required": ["label"]}},
                         "options": {"type": "array", "items": {"type": "object", "properties": {
-                            "title": {"type": "string"}, "detail": {"type": "string"}, "image": {"type": "string"}}, "required": ["title"]}},
+                            "title": {"type": "string"}, "detail": {"type": "string"}, "image": {"type": "string"},
+                            "pros": _SS, "cons": _SS}, "required": ["title"]}},
                         "multiple": {"type": "boolean"},
                         # (its fields spelled out: with a bare object Sol sent [] and [{}] three times, 2026-11-23)
                         "actions": {"type": "array", "items": {"type": "object", "properties": {
                             "title": {"type": "string"}, "why": {"type": "string"}, "when": {"type": "string"},
                             "request": {"type": "string"}, "picked": {"type": "boolean"}}, "required": ["title", "request"]}},
-                        # (no fields of its own: every kind has items. 2026-11-22 they were the checklist's {text,
-                        # done, section, note}, and a model kept to them for a show card, {"text": "Donnie Brasco"},
-                        # refused five times for want of a title)
-                        "items": {"type": "array", "items": {"type": "object"}},
+                        # (every kind's fields: 2026-11-22 they were the checklist's {text, done, section, note}
+                        # alone, and a model kept to them for a show card, {"text": "Donnie Brasco"}, refused five
+                        # times for want of a title; 1.36.0 to 1.66.0 named none, which a held model fills as {})
+                        "items": {"type": "array", "items": _ITEM},
                         "emoji": {"type": "string"},
                         "events": {"type": "array", "items": {
                             "type": "object", "properties": {
@@ -189,8 +234,8 @@ SCHEMA = {
                         "date": {"type": "string"},
                         "dates": {"type": "array", "items": {"type": "string"}},
                         "note": {"type": "string"},
-                        "devices": {"type": "array", "items": {"type": "object"}},
-                        "games": {"type": "array", "items": {"type": "object"}},
+                        "devices": {"type": "array", "items": _DEVICE},
+                        "games": {"type": "array", "items": _GAME},
                         "rows": {"type": "array", "items": {"type": "object", "properties": {
                             "criterion": {"type": "string"}, "values": {"type": "array", "items": {"type": "string"}},
                             "best": {"type": "integer"}}}},
@@ -200,6 +245,7 @@ SCHEMA = {
                         "id": {"type": "string"},
                         "verdict": {"type": "string"},
                         "pick": {"type": "integer"},
+                        **_MORE_FIELDS,
                     },
                     "required": ["type"],
                 },
@@ -210,14 +256,19 @@ SCHEMA = {
 }
 
 
+#: A number written with thousands' commas, "1,000" or "12,500.75": read as 1 before (2026-11-21).
+_THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+
+
 def _number(value) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
+        text = value.strip().rstrip("°%CFcf ").strip()
         try:
-            return float(value.strip().rstrip("°%CFcf ").strip())
+            return float(text.replace(",", "") if _THOUSANDS.fullmatch(text) else text)
         except ValueError:
             return None
     return None
@@ -598,7 +649,16 @@ def _show(card: dict, needs: str) -> tuple[str, str | None]:
     return said, None
 
 
-_CURRENCY = re.compile(r"^[A-Za-z]{3}$")
+#: The currencies a conversion can be in: the app's own list (Locale.commonISOCurrencyCodes), so a
+#: unit of three letters isn't taken for money and refused without a rate, as mph, lbs, tsp, qts,
+#: psi or min were (2026-11-21).
+CURRENCIES = frozenset("""
+    AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY
+    COP CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR
+    ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP
+    MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG
+    SEK SGD SHP SLE SLL SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VEF VES VND VUV WST
+    XAF XCD XCG XOF XPF YER ZAR ZMW ZWG""".split())
 
 
 def _conversion(card: dict, needs: str) -> tuple[str, str | None]:
@@ -611,7 +671,7 @@ def _conversion(card: dict, needs: str) -> tuple[str, str | None]:
     if not source or not target:
         return "", needs
     amount = 1 if amount is None else amount
-    money = bool(_CURRENCY.match(source) and _CURRENCY.match(target)) and source.lower() not in ("cup", "gal", "kcal")
+    money = source.strip().upper() in CURRENCIES and target.strip().upper() in CURRENCIES
     if money:
         rate = _number(card.get("rate"))
         result = _number(card.get("result"))
@@ -649,7 +709,7 @@ def _inbox(card: dict, needs: str) -> tuple[str, str | None]:
         if not isinstance(b, dict) or not re.fullmatch(r"important|needs_reply|fyi|receipts|notifications|promotions|newsletters|p-[a-z0-9-]{1,24}",
                                                        str(b.get("bucket") or "")):
             continue
-        threads = [t for t in (b.get("threads") or [])[:5] if isinstance(t, dict) and t.get("id") and (t.get("subject") or t.get("from"))]
+        threads = [t for t in _list(b, "threads")[:5] if isinstance(t, dict) and t.get("id") and (t.get("subject") or t.get("from"))]
         count = b.get("count") if isinstance(b.get("count"), int) else len(threads)
         said.append(f"{b['bucket'].replace('_', ' ')} {count}")
     if not said:
@@ -760,10 +820,31 @@ def _unreadable(text) -> str | None:
     return None
 
 
+#: A card's lists, by the definition: one object sent where a list goes is a list of one (2026-11-21:
+#: an 'events' or a 'places' sent as one object stopped this tool with an error of its own).
+_LISTS = frozenset(k for k, v in SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"].items() if v.get("type") == "array")
+
+
+def _pile(name: str) -> str:
+    """An inbox pile's id from its name as written: "Needs Reply" is needs_reply (refused, 2026-11-21)."""
+    name = name.strip().lower()
+    return name if name.startswith("p-") else re.sub(r"[\s-]+", "_", name)
+
+
+def _named(rows, key: str):
+    """Items that came with only a checklist's 'text' for their name, given it as `key`: products sent
+    as {text, note} (15 times on 11-20 and 11-21), a show's {"text": "Donnie Brasco"} (11-22)."""
+    if not isinstance(rows, list):
+        return rows
+    return [{**r, key: r["text"]} if isinstance(r, dict) and not _name(r, "name", "title") and _name(r, "text") else r for r in rows]
+
+
 def unpacked(args):
     """The cards with their lists as lists. 2026-11-05: Sol sent a review's 'fields' as a JSON string;
     the check read its characters as labels and said it was shown, and the app, which wants a
-    list, drew nothing."""
+    list, drew nothing. From 1.67.0 (dchermes's fix of 2026-11-21) what a model got wrong is mended
+    too, in the cards the app draws: a 'type' in capitals, one object for a list, an inbox pile in
+    words, a conversion's "1,000", and a product's or a show's name in 'text'."""
     if not isinstance(args, dict):
         return args
     args = {k: _decoded(v) if k == "cards" else v for k, v in args.items()}
@@ -771,11 +852,30 @@ def unpacked(args):
         if not isinstance(c, dict):
             return c
         c = {k: _decoded(v) for k, v in c.items()}
+        c = {k: [v] if isinstance(v, dict) and k in _LISTS else v for k, v in c.items()}
+        if isinstance(c.get("type"), str):
+            c["type"] = c["type"].strip().lower()
         # 2026-11-09: a reminder's card came with its 'kind' (reminder, timer...) and no 'type' in
         # five runs of twenty-seven (Qwen 3.6, the lab): refused, and sent again a model step later.
         # No other card has those kinds.
         if not c.get("type") and str(c.get("kind") or "").lower() in REMINDER_KINDS:
             c["type"] = "reminder"
+        kind = c.get("type")
+        if kind == "purchase":
+            # Products sent as a choice's 'options' (2026-11-21) are its items: checked, and their pages read.
+            if not c.get("items") and not c.get("products") and isinstance(c.get("options"), list):
+                c["items"] = c.pop("options")
+            c.update({k: _named(c[k], "name") for k in ("items", "products") if k in c})
+        elif kind == "show":
+            c.update({k: _named(c[k], "title") for k in ("items", "titles", "shows", "movies") if k in c})
+        elif kind == "conversion":
+            for k in ("amount", "rate", "result"):
+                if isinstance(c.get(k), str) and _number(c[k]) is not None:
+                    c[k] = _number(c[k])
+        elif kind == "inbox" and isinstance(c.get("buckets"), list):
+            c["buckets"] = [{**b, **({"bucket": _pile(b["bucket"])} if isinstance(b.get("bucket"), str) else {}),
+                             **({"threads": [b["threads"]]} if isinstance(b.get("threads"), dict) else {})}
+                            if isinstance(b, dict) else b for b in c["buckets"]]
         return c
     if isinstance(args.get("cards"), list):
         args["cards"] = [card(c) for c in _unwrapped(args["cards"])]

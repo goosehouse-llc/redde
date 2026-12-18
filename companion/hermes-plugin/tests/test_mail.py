@@ -646,7 +646,7 @@ class MailTests(unittest.TestCase):
         self.assertEqual(shown, ["inbox: needs reply 3, newsletters 20"])
         shown, problems = cards.check({"cards": [{"type": "inbox", "buckets": []}]})
         self.assertIn("'buckets'", problems[0])
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
 
     def test_brief_note_counts_from_what_was_sorted(self):
         self.server.add(1)

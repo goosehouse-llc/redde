@@ -312,7 +312,7 @@ class CardTests(unittest.TestCase):
 
     def test_the_schema_is_small_and_valid_json(self):
         text = json.dumps(cards.SCHEMA)
-        self.assertLess(len(text), 6000, "its description rides on every prompt")
+        self.assertLess(len(text), 11500, "it rides on every prompt: every card field named (1.67.0), no more")
         self.assertEqual(cards.SCHEMA["name"], "redde_show")
 
 
@@ -398,7 +398,9 @@ class AnswerCardTests(unittest.TestCase):
         self.assertEqual(props["kind"]["enum"], list(cards.REVIEW_KINDS + cards.REMINDER_KINDS), "a review's kinds, and from 1.12.0 a reminder's")
         self.assertIn("subtitle", props)
         self.assertIn("verb", props)
-        self.assertNotIn("properties", props["items"]["items"], "items take each kind's own fields, a show's title too")
+        named = props["items"]["items"]["properties"]
+        for field in ("text", "section", "name", "price", "title", "poster", "symbol"):
+            self.assertIn(field, named, "items name every kind's own fields, a show's title too (1.67.0)")
         self.assertIn("each {text, section, a short note}", cards.SCHEMA["description"], "the checklist's are said in words")
 
 
@@ -593,7 +595,7 @@ class MoreCardsTests(unittest.TestCase):
         self.assertIn("shown", json.loads(cards.handle({"cards": [review]}, session_id="s1")), "an order to place is a review again")
 
     def test_the_schema_stays_small_with_five_more_cards(self):
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
         self.assertLess(len(cards.SCHEMA["description"]), 1700)
         # 1.14.4: things to buy are a card in every turn, however they were asked for.
         self.assertIn("suggest things to buy: a card, never a table", cards.SCHEMA["description"])
@@ -726,15 +728,16 @@ class NewestCardsTests(unittest.TestCase):
         return cards.turn_note(self.home, text, platform="desktop") or ""
 
     def test_the_schema_stays_small_with_six_more(self):
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
         self.assertLess(len(cards.SCHEMA["description"]), 1700)
         props = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]["properties"]
         for kind in ("recipe", "delivery", "flight", "show", "conversion", "stock"):
             self.assertIn(kind, props["type"]["enum"])
             self.assertIn(kind, cards.MORE)
             self.assertIn(f"'{kind}'", cards.SCHEMA["description"])
-        for field in ("ingredients", "legs", "symbol", "rate"):
-            self.assertNotIn(field, props, "a card's fields are in its note, not in every prompt")
+        for field in ("ingredients", "legs", "rate"):
+            self.assertIn(field, props, "named, so a model held to the definition can send it (1.67.0)")
+            self.assertNotIn("description", props[field], "what it holds is in the card's note, not in every prompt")
 
     def test_they_are_checked_and_said_back(self):
         shown, problems = cards.check({"cards": [
@@ -1134,7 +1137,7 @@ class ProductCheckTests(unittest.TestCase):
         self.web.fetched.clear()
         json.loads(cards.handle({"cards": [{"type": "purchase", "items": [{"name": "No link", "pick": True}]}]}))
         self.assertEqual(self.web.fetched, [], "no links, nothing read")
-        self.assertLess(len(json.dumps(cards.SCHEMA)), 6000)
+        self.assertLess(len(json.dumps(cards.SCHEMA)), 11500)
 
 
 class ReminderSetTests(unittest.TestCase):
@@ -1273,6 +1276,151 @@ class TurnTextTests(unittest.TestCase):
             self.assertIsNotNone(cards._ASKS_ACTION.search(text), text)
         for text in ("schedule a daily brief", "every morning tell me the news", "make a cron job for it"):
             self.assertIsNotNone(plugin.routines._SCHEDULED.search(text), text)
+
+
+def _unnamed(value, schema, path="card"):
+    """The fields of a card the definition doesn't name, at any depth."""
+    out = []
+    if isinstance(value, dict) and isinstance(schema.get("properties"), dict):
+        for key, v in value.items():
+            out += _unnamed(v, schema["properties"][key], f"{path}.{key}") if key in schema["properties"] else [f"{path}.{key}"]
+    elif isinstance(value, list):
+        for v in value:
+            out += _unnamed(v, schema.get("items") or {}, path + "[]")
+    return out
+
+
+class HeldModelTests(unittest.TestCase):
+    """1.67.0, dchermes's own fix of 2026-11-21 taken into Redde (lost to every update since): a model
+    held to the definition sends only the fields it names (Home's 'devices' as [{}]), and what models
+    got wrong is mended in the cards the app draws."""
+
+    TEAM = {"name": "Magic", "short": "ORL", "color": "#0077C0", "score": 101, "record": "20-8"}
+    AIRPORT = {"code": "LIS", "city": "Lisbon", "name": "Humberto Delgado", "terminal": "1", "gate": "12",
+               "time": "2026-12-20T10:35:00+00:00", "new_time": "2026-12-20T10:50:00+00:00"}
+    #: One card of each kind with every field its shape (SHAPES) names.
+    FULL = [
+        {"type": "purchase", "title": "Headphones", "usual_price": 399, "note": "Checked at 9", "items": [
+            {"name": "Sony WH-1000XM5", "brand": "Sony", "price": 348, "currency": "USD", "was_price": 399, "rating": 4.6,
+             "reviews": 1200, "retailer": "Amazon", "url": "https://example.com/p", "image": "https://example.com/p.jpg", "pick": True,
+             "badge": "Best value", "why": "Quietest", "pros": ["quiet"], "cons": ["bulky"], "specs": {"Battery": "30 h"}}]},
+        {"type": "home", "title": "Lights", "devices": [{"name": "Kitchen", "area": "Kitchen", "kind": "light", "state": "on",
+                                                         "brightness": 80, "temperature": 21, "target": 20, "unit": "°C",
+                                                         "entity": "light.kitchen"}]},
+        {"type": "reminder", "title": "Pasta", "kind": "timer", "at": "2026-12-14T19:00:00-05:00", "repeat": "never",
+         "where": "Hermes", "id": "j1", "duration": "10 min"},
+        {"type": "compare", "title": "Phones", "options": [{"title": "A", "pros": ["battery"], "cons": ["heavy"]}, {"title": "B"}],
+         "rows": [{"criterion": "Battery", "values": ["2 days", "1 day"], "best": 0}], "verdict": "A", "pick": 0},
+        {"type": "score", "note": "Tonight", "games": [{"league": "NBA", "home": TEAM, "away": {**TEAM, "name": "Heat"},
+                                                         "status": "live", "period": "Q3", "clock": "4:12",
+                                                         "start": "2026-12-14T19:00:00-05:00", "venue": "Kia Center", "broadcast": "ESPN"}]},
+        {"type": "recipe", "title": "Soup", "source": "Example", "url": "https://example.com/r", "image": "https://example.com/r.jpg",
+         "summary": "Warm", "prep": "10 min", "cook": "20 min", "total": "30 min", "servings": 4,
+         "ingredients": ["2 cups stock"], "steps": ["Simmer for 10 minutes"], "note": "Freezes well"},
+        {"type": "delivery", "title": "Boots", "from": "REI", "carrier": "UPS", "tracking": "1Z999", "url": "https://example.com/t",
+         "status": "In transit", "expected": "2026-12-16", "window": "By 8 PM", "delivered": "2026-12-16T15:00:00-05:00",
+         "history": [{"text": "Departed", "place": "Atlanta", "at": "2026-12-14T08:00:00-05:00"}]},
+        {"type": "flight", "title": "Lisbon", "confirmation": "ABC123", "note": "Gate may change", "legs": [
+            {"airline": "TAP", "number": "TP 238", "from": AIRPORT, "to": {**AIRPORT, "code": "EWR"}, "status": "delayed",
+             "seat": "12A", "duration": "7h 45m"}]},
+        {"type": "show", "title": "Tonight", "note": "On now", "items": [
+            {"title": "Donnie Brasco", "year": "1997", "format": "movie", "seasons": 1, "runtime": 127, "genres": ["Crime"],
+             "ratings": [{"source": "IMDb", "value": "7.7/10"}], "overview": "An agent goes in.", "director": "Mike Newell",
+             "creator": "", "cast": ["Al Pacino"], "watch": ["Netflix"], "poster": "https://example.com/d.jpg",
+             "trailer": "https://example.com/v", "url": "https://example.com/m", "pick": True}]},
+        {"type": "conversion", "title": "Money", "note": "Mid-market", "amount": 100, "from": "USD", "to": "EUR", "rate": 0.92,
+         "as_of": "2026-12-14T09:00:00-05:00", "source": "ECB", "result": 92},
+        {"type": "stock", "note": "Delayed", "items": [
+            {"symbol": "AAPL", "name": "Apple", "exchange": "NASDAQ", "price": 190.5, "currency": "USD", "change": -1.2, "percent": -0.6,
+             "open": 191, "day_range": "187.20 - 191.05", "year_range": "160 - 200", "market_cap": "2.9T", "volume": "50M",
+             "as_of": "2026-12-14T16:00:00-05:00", "delayed": True, "market": "Closed", "points": [190, 191, 190.5]}]},
+        {"type": "inbox", "title": "Mail", "account": "Gmail", "buckets": [
+            {"bucket": "needs_reply", "count": 1, "threads": [{"id": "t1", "from": "Ana", "subject": "Lunch", "summary": "Friday?",
+                                                                "unread": True}]}]},
+        {"type": "checklist", "title": "Beach", "emoji": "🏖️", "verb": "packed",
+         "items": [{"text": "Towels", "done": False, "section": "Bags", "note": "two"}]},
+    ]
+
+    def test_every_field_of_every_card_is_named(self):
+        """A field named nowhere can't be sent by a held model at all: amount, legs, ingredients,
+        buckets weren't (2026-11-21)."""
+        schema = cards.SCHEMA["parameters"]["properties"]["cards"]["items"]
+        from redde_push import mail
+        draft = mail.draft_card({"id": "d1", "to": ["ana@example.com"], "cc": [], "subject": "Lunch", "body": "Friday?",
+                                        "reply_to": "acct:1", "account": "acct", "hash": "h"})
+        for card in self.FULL + [draft]:
+            self.assertEqual(_unnamed(card, schema), [], card["type"])
+        shown, problems = cards.check({"cards": self.FULL[:4]})
+        self.assertEqual((len(shown), problems), (4, []))
+        for card in self.FULL[4:]:
+            self.assertEqual(cards.check({"cards": [card]})[1], [], card["type"])
+        self.assertEqual(set(cards.MORE) - {c["type"] for c in self.FULL}, set(), "a card of every newer kind")
+
+    def test_no_object_is_left_without_its_fields(self):
+        """Hermes sends {"type": "object"} as {"type": "object", "properties": {}}: a held model fills it as {}."""
+        def bare(node, path):
+            if isinstance(node, list):
+                return [b for i, n in enumerate(node) for b in bare(n, f"{path}[{i}]")]
+            if not isinstance(node, dict):
+                return []
+            found = [path] if node.get("type") == "object" and not node.get("properties") and "additionalProperties" not in node else []
+            return found + [b for k, v in node.items() for b in bare(v, f"{path}.{k}")]
+        self.assertEqual(bare(cards.SCHEMA["parameters"], "parameters"), [])
+
+    def test_a_unit_of_three_letters_is_not_money(self):
+        for a, b in (("mph", "kph"), ("psi", "bar"), ("tsp", "tbs"), ("qts", "gal"), ("min", "sec"), ("lbs", "kgs")):
+            shown, problems = cards.check({"cards": [{"type": "conversion", "amount": 3, "from": a, "to": b}]})
+            self.assertEqual((shown, problems), ([f"conversion: 3 {a} to {b}"], []))
+        shown, problems = cards.check({"cards": [{"type": "conversion", "amount": 3, "from": "usd", "to": "EUR"}]})
+        self.assertIn("a currency needs the 'rate'", problems[0], "money still needs its rate")
+
+    def test_thousands_are_read_whole(self):
+        self.assertEqual(cards._number("1,000"), 1000)
+        self.assertEqual(cards._number("12,500.75"), 12500.75)
+        self.assertIsNone(cards._number("1,5"), "a decimal comma isn't guessed")
+        answer = json.loads(cards.handle({"cards": [{"type": "conversion", "amount": "1,000", "from": "km", "to": "mi"}]}))
+        self.assertEqual(answer["shown"], ["conversion: 1000 km to mi"])
+        self.assertEqual(answer["cards"][0]["amount"], 1000, "the app reads it as a number, not as 1")
+
+    def test_one_object_for_a_list_is_a_list_of_one(self):
+        """2026-11-21: 'events' or 'places' sent as one object stopped the tool."""
+        answer = json.loads(cards.handle({"cards": [
+            {"type": "agenda", "events": {"title": "Dentist", "start": "2026-12-15T09:00:00-05:00"}},
+            {"type": "places", "places": {"name": "Lupa"}},
+            {"type": "map", "places": {"name": "Rossio Roasters"}},
+            {"type": "inbox", "buckets": {"bucket": "fyi", "count": 1, "threads": {"id": "t1", "subject": "Hi"}}}]}))
+        self.assertNotIn("not_shown", answer)
+        self.assertEqual(answer["shown"], ["agenda: 1 event (Dentist 09:00)", "places: 1 (Lupa)", "map: Rossio Roasters", "inbox: fyi 1"])
+        self.assertEqual(answer["cards"][1]["places"], [{"name": "Lupa"}])
+        self.assertEqual(answer["cards"][3]["buckets"][0]["threads"], [{"id": "t1", "subject": "Hi"}])
+
+    def test_an_inbox_pile_in_words(self):
+        answer = json.loads(cards.handle({"cards": [{"type": "inbox", "buckets": [
+            {"bucket": "Needs Reply", "count": 3}, {"bucket": "needs-reply", "count": 1}, {"bucket": "P-Travel", "count": 2}]}]}))
+        self.assertEqual(answer["shown"], ["inbox: needs reply 3, needs reply 1, p-travel 2"])
+        self.assertEqual([b["bucket"] for b in answer["cards"][0]["buckets"]], ["needs_reply", "needs_reply", "p-travel"])
+
+    def test_a_type_in_capitals_reaches_the_app_in_small_letters(self):
+        answer = json.loads(cards.handle({"cards": [{"type": " Places", "places": [{"name": "Lupa"}]}]}))
+        self.assertEqual(answer["cards"][0]["type"], "places")
+
+    def test_a_name_in_text_or_products_as_options(self):
+        """Products as a checklist's {text, note} (15 times, 11-20 and 11-21) and as a choice's
+        'options'; a show's {"text": "Donnie Brasco"} (11-22)."""
+        args = cards.unpacked({"cards": [
+            {"type": "purchase", "items": [{"text": "Sony WH-1000XM5", "note": "$348"}, {"text": "Bose QC Ultra", "pick": True}]},
+            {"type": "purchase", "options": [{"title": "Kindle", "pick": True}, {"title": "Kobo"}]},
+            {"type": "show", "items": [{"text": "Donnie Brasco"}]}]})
+        self.assertEqual(args["cards"][0]["items"][0]["name"], "Sony WH-1000XM5")
+        self.assertEqual(args["cards"][1]["items"][1], {"title": "Kobo"})
+        self.assertNotIn("options", args["cards"][1])
+        self.assertEqual(args["cards"][2]["items"][0]["title"], "Donnie Brasco")
+        shown, problems = cards.check(args)
+        self.assertEqual(problems, [])
+        self.assertEqual(shown, ["purchase: 2 (Sony WH-1000XM5, Bose QC Ultra (pick))", "purchase: 2 (Kindle (pick), Kobo)",
+                                 "show: 1 (Donnie Brasco)"])
+        shown, problems = cards.check(cards.unpacked({"cards": [{"type": "purchase", "items": [{"section": "Pick", "note": "$356"}]}]}))
+        self.assertIn("a checklist's fields", problems[0], "with no name anywhere, still said what came")
 
 
 if __name__ == "__main__":

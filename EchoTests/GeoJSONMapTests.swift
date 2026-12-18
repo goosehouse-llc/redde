@@ -101,6 +101,6 @@ struct GeoJSONMapTests {
 
     @Test func agentsAreToldAMapBlockIsDrawn() {
         #expect(VisualsNote.instruction.contains("```geojson"))
-        #expect(PushPlugin.version == "1.66.0")
+        #expect(!PushPlugin.isOlder(PushPlugin.version, than: "1.66.0"), "the plugin that knows trips (1.66.0) or later")
     }
 }
