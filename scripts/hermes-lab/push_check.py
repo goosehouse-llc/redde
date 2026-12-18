@@ -182,6 +182,16 @@ async def dashboard(phone):
     report(bool(made) and made.get("h") == core.digest(waiting.get("command", "")) != core.digest(""),
            "Dashboard: the note names the waiting command by its digest", f"note {made and made.get('h')} for {waiting.get('command')!r}")
 
+    # The same in a chat the phone doesn't follow, made as Hermes Desktop makes one, naming no
+    # surface (GitHub issue 97): approvals from every chat are on by default, and one asked in the
+    # process that serves the Dashboard is answered from the notification. Hermes 1.0 names such
+    # a chat by its own process's platform ("cli" on 1.0.3, "local" on 1.0.4); older ones "tui".
+    made = await dash.call("session.create", {"close_on_disconnect": False})
+    runtime, stored = made["session_id"], made.get("stored_session_id") or made["session_id"]
+    await say(runtime, "Do the danger thing.")
+    made = await asyncio.to_thread(phone.wait_for, "approval", stored)
+    report(bool(made) and bool(made.get("h")), "Dashboard: an approval in a Desktop chat the phone doesn't follow is answered from the notification", made)
+
     async def followed(text):
         """A turn in a conversation the phone follows."""
         runtime, stored = await turn(text)

@@ -19,6 +19,11 @@ Settings › Redde Plugin, to a Hermes whose plugin is older than the one the ap
   shown, and a card's `type` in capitals reaches the app in small letters.
 - Products sent with only a checklist's `text`, or as a choice's `options`, are shown as products,
   and a film or series in `text` is shown under its title.
+- An approval asked in a Hermes Desktop chat on Hermes 1.0 can be answered from the phone again
+  (GitHub issue 97). Desktop names no surface, and Hermes 1.0 names such a chat by its own process's
+  platform, "cli" (1.0.3) or "local" (1.0.4), so the note came with no Approve button. Those names
+  count only in the gateway or `hermes serve`; a terminal's own Hermes still can't be answered from
+  the phone.
 
 ## 1.66.0 (2026-12-11)
 

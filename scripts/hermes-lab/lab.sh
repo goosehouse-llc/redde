@@ -131,7 +131,7 @@ up() {
   # An MCP server for the admin scenario to switch and test: the lab's own stand-in, off at first.
   [[ "$scenario" == admin ]] && print -l "mcp_servers:" "  lab-notes:" "    command: python3" "    args: [\"$HERE/mcp_stub.py\"]" "    enabled: false" >> "$HERMES_HOME/config.yaml"
   # MCP Apps (lab.sh apps): a server whose tool has a screen of its own.
-  [[ -n "$LAB_APPS" && "$scenario" != admin ]] && print -l "mcp_servers:" "  labapps:" "    command: python3" "    args: [\"$HERE/mcp_apps_stub.py\"]" >> "$HERMES_HOME/config.yaml"
+  [[ -n "${LAB_APPS:-}" && "$scenario" != admin ]] && print -l "mcp_servers:" "  labapps:" "    command: python3" "    args: [\"$HERE/mcp_apps_stub.py\"]" >> "$HERMES_HOME/config.yaml"
   : > "$LAB_HITS"
   : > "$LAB_APNS"
   # A skill that needs a secret, for the stub's "lab:secret": opening it makes Hermes ask for one.

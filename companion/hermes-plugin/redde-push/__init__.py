@@ -172,6 +172,10 @@ def _waits_for(kind: str) -> int | None:
 #: The platforms a turn runs on when a Dashboard client put it there: Hermes Desktop or Redde on
 #: `hermes serve` ("desktop", or "tui" when no source was given), the Webapp ("gui").
 ANSWERABLE = DASHBOARD + ("gui",)
+#: What Hermes 1.0 names a chat whose client named no surface, as Hermes Desktop names none: the
+#: platform its own process resolves, "cli" on 1.0.3 and "local" on 1.0.4 (GitHub issue 97). The
+#: same names are a terminal's own, so they count only in a process that says it is a Dashboard's.
+UNNAMED = ("cli", "local")
 #: The processes that serve a Dashboard: `hermes serve`, and the gateway with its Webapp.
 DASHBOARD_PROCESSES = ("serve", "gateway")
 #: The processes that never do: a terminal's own Hermes, its TUI, a schedule's run.
@@ -184,8 +188,9 @@ def _answers_here(platform: str) -> bool:
     asking what it waits on, so it must be waiting in the process that serves it (issue 89: a turn
     in Hermes Desktop, which the phone never opened). Hermes 0.23 says what process this is
     (`hermes serve` its own; `hermes dashboard` says nothing); where it doesn't, the Dashboard's
-    web server being loaded here says so. A terminal's own Hermes is not."""
-    if platform not in ANSWERABLE:
+    web server being loaded here says so. A terminal's own Hermes is not. A chat Hermes 1.0 names
+    "cli" or "local" (`UNNAMED`) counts only where the process says it serves the Dashboard."""
+    if platform not in ANSWERABLE + UNNAMED:
         return False
     try:
         from hermes_cli.observability.shared_metrics_process import current_process_kind
@@ -194,7 +199,7 @@ def _answers_here(platform: str) -> bool:
         kind = ""
     if kind in DASHBOARD_PROCESSES:
         return True
-    return kind not in NOT_DASHBOARD and "hermes_cli.web_server" in sys.modules
+    return platform in ANSWERABLE and kind not in NOT_DASHBOARD and "hermes_cli.web_server" in sys.modules
 
 
 def _watchers() -> tuple[core.Turns, core.Waiting]:

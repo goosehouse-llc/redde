@@ -28,13 +28,26 @@ def hermes(kind):
 class AnsweredHereTests(unittest.TestCase):
     def test_only_a_dashboard_s_own_process_answers_from_the_phone(self):
         with unittest.mock.patch.dict(sys.modules, hermes("serve")):
-            self.assertEqual([plugin._answers_here(p) for p in ("desktop", "tui", "gui", "cli", "telegram", "api_server", "")],
-                             [True, True, True, False, False, False, False])
+            self.assertEqual([plugin._answers_here(p) for p in ("desktop", "tui", "gui", "telegram", "api_server", "")],
+                             [True, True, True, False, False, False])
         with unittest.mock.patch.dict(sys.modules, hermes("gateway")):
             self.assertTrue(plugin._answers_here("gui"), "the Webapp runs in the gateway")
         for elsewhere in ("tui", "cli", "cron"):
             with unittest.mock.patch.dict(sys.modules, hermes(elsewhere)):
-                self.assertFalse(plugin._answers_here("tui"), f"a {elsewhere} process of its own can't be reached")
+                for platform in ("tui", "cli", "local"):
+                    self.assertFalse(plugin._answers_here(platform), f"a {elsewhere} process of its own can't be reached ({platform})")
+
+    def test_a_chat_hermes_1_0_names_itself_is_answered_where_the_dashboard_is(self):
+        # Issue 97: Hermes Desktop names no surface, and Hermes 1.0 names its chats by its own
+        # process's platform: "cli" on 1.0.3 (measured in the lab), "local" on 1.0.4 (the report).
+        for serving in ("gateway", "serve"):
+            with unittest.mock.patch.dict(sys.modules, hermes(serving)):
+                self.assertTrue(plugin._answers_here("local"), serving)
+                self.assertTrue(plugin._answers_here("cli"), serving)
+        # A process that can't say what it is: not on these names, whatever it loaded.
+        with unittest.mock.patch.dict(sys.modules, {**hermes("other"), "hermes_cli.web_server": module("web_server")}):
+            self.assertFalse(plugin._answers_here("local"))
+            self.assertFalse(plugin._answers_here("cli"))
 
     def test_a_process_that_doesn_t_say_answers_when_the_dashboard_s_server_is_in_it(self):
         server = {"hermes_cli.web_server": module("web_server")}
